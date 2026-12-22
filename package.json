@@ -1,6 +1,6 @@
 {
   "name": "defi-wallet",
-  "version": "4.2.5",
+  "version": "4.2.7-beta9",
   "description": "DeFi Wallet",
   "main": "./electron-app/build/electron-app/index.js",
   "author": {
@@ -11,7 +11,8 @@
   "homepage": "https://github.com/DeFiCh/defichain-app",
   "publicPath": "./",
   "config": {
-    "ainVersion": "4.2.5"
+    "ainVersion": "4.2.7-beta9",
+    "ainReleaseRepo": "ms-01/ain"
   },
   "scripts": {
     "init": "npm ci --force && cd webapp && npm run init",
