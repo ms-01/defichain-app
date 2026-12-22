@@ -44,11 +44,14 @@ export default {
     plugins: [new TsconfigPathsPlugin()],
     extensions: ['.js', '.jsx', '.json', '.ts', '.tsx'],
     modules: [path.join(__dirname, '../src'), 'node_modules'],
+    alias: {
+      'process/browser': require.resolve('process/browser.js'),
+    },
     fallback: {
       crypto: require.resolve('crypto-browserify'),
       stream: require.resolve('stream-browserify'),
       buffer: require.resolve('buffer/'),
-      process: require.resolve('process/browser'),
+      process: require.resolve('process/browser.js'),
     },
   },
   watchOptions: {
