@@ -35,7 +35,6 @@ export default {
     plugins.providePlugin,
     plugins.definePlugin,
     plugins.forkTsCheckerWebpackPlugin,
-    plugins.imageMinPlugin,
     plugins.copyPlugin,
     // plugins.esLintPlugin,
   ]),

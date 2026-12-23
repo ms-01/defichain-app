@@ -1,8 +1,35 @@
 const path = require('path');
 const fs = require('fs/promises');
-const decompress = require('decompress');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const nodePackageJson = require('../package.json');
 const Downloader = require('nodejs-file-downloader');
+
+const execFileAsync = promisify(execFile);
+
+async function extractBinary(archivePath, binDir, binFileName) {
+  if (archivePath.endsWith('.tar.gz') || archivePath.endsWith('.tgz')) {
+    await execFileAsync('tar', [
+      '-xzf',
+      archivePath,
+      '-C',
+      binDir,
+      '--strip-components=2',
+      '--wildcards',
+      `*/${binFileName}`,
+    ]);
+  } else if (archivePath.endsWith('.zip')) {
+    const tmpExtract = await fs.mkdtemp(path.join(binDir, '.extract-'));
+    try {
+      await execFileAsync('unzip', ['-o', '-j', archivePath, `*/${binFileName}`, '-d', tmpExtract]);
+      await fs.rename(path.join(tmpExtract, binFileName), path.join(binDir, binFileName));
+    } finally {
+      await fs.rm(tmpExtract, { recursive: true, force: true });
+    }
+  } else {
+    throw new Error(`Unsupported archive format: ${archivePath}`);
+  }
+}
 
 async function main() {
   // parent dir - dirname cuts out the leaf
@@ -116,11 +143,8 @@ async function downloadExtractAndCopy(
   await downloader.download();
   process.stdout.write(`\r100 % ${' '.repeat(40)}\n`);
 
-  console.log(`> decompress ${filePath} => ${binFilePath}`);
-  await decompress(filePath, binDir, {
-    filter: (file) => path.basename(file.path) == binFileName,
-    strip: 2,
-  });
+  console.log(`> extract ${filePath} => ${binFilePath}`);
+  await extractBinary(filePath, binDir, binFileName);
 
   console.log(`> set chmod 0777 => ${binFilePath}`);
   await fs.chmod(binFilePath, 0777);
