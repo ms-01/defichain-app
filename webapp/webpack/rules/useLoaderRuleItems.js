@@ -74,7 +74,7 @@ export const cssModulesSupportLoaderItems = [
       esModule: false,
       modules: {
         auto: true,
-        compileType: 'module',
+        namedExport: false,
         localIdentName: isProd ? '[hash:base64]' : '[path][name]__[local]',
         exportLocalsConvention: 'asIs',
       },

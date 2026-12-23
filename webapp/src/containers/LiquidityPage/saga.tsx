@@ -19,6 +19,7 @@ import {
   fetchTokenBalanceListRequest,
   fetchTokenBalanceListSuccess,
   fetchPoolPairListSuccess,
+  fetchPoolPairListFailure,
   addPoolLiquidityRequest,
   addPoolLiquiditySuccess,
   addPoolLiquidityFailure,
@@ -36,6 +37,7 @@ import {
   handleFetchPoolshares,
   handleRemovePoolLiquidity,
   handleFetchPoolpair,
+  handleFetchPoolPairList,
   getPoolPairsOcean,
 } from './service';
 
@@ -87,6 +89,30 @@ export function* fetchPoolPairList() {
     yield put({ type: fetchPoolPairListSuccess.type, payload: data });
   } catch (e) {
     log.error(e);
+    try {
+      const rawLocal = yield call(handleFetchPoolPairList);
+      const normalized = (rawLocal || []).map((p: any) => ({
+        ...p,
+        id: p.id ?? p.poolID,
+        totalLiquidity:
+          typeof p.totalLiquidity === 'object'
+            ? p.totalLiquidity
+            : { usd: p.totalLiquidity ?? 0 },
+        apr: typeof p.apr === 'object' ? p.apr : { total: 0 },
+        tokenA:
+          typeof p.tokenA === 'object'
+            ? p.tokenA
+            : { id: p.idTokenA, symbol: p.tokenA || (p.symbol || '').split('-')[0] || '' },
+        tokenB:
+          typeof p.tokenB === 'object'
+            ? p.tokenB
+            : { id: p.idTokenB, symbol: p.tokenB || (p.symbol || '').split('-')[1] || '' },
+      }));
+      yield put({ type: fetchPoolPairListSuccess.type, payload: normalized });
+    } catch (localErr) {
+      log.error(localErr);
+      yield put({ type: fetchPoolPairListFailure.type });
+    }
   }
 }
 

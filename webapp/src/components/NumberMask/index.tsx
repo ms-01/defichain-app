@@ -1,5 +1,5 @@
 import React from 'react';
-import NumberFormat from 'react-number-format';
+import { NumericFormat } from 'react-number-format';
 
 export interface NumberMaskProps {
   value: string;
@@ -10,12 +10,12 @@ const NumberMask: React.FunctionComponent<NumberMaskProps> = (
   props: NumberMaskProps
 ) => {
   return (
-    <NumberFormat
+    <NumericFormat
       value={props.value.toString()}
       defaultValue={props.defaultValue ?? 0}
       displayType={'text'}
       thousandSeparator={true}
-      isNumericString={true}
+      valueIsNumericString={true}
     />
   );
 };
