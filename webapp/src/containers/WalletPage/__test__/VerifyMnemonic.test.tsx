@@ -4,7 +4,7 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from '../../../app/rootStore';
 import Enzyme from '../../../utils/testUtils/enzyme';
-import { createMemoryHistory, createLocation } from 'history';
+import { createMemoryHistory } from 'history';
 const history = createMemoryHistory();
 
 describe('VerifyMnemonic component', () => {

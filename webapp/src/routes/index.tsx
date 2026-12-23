@@ -1,5 +1,6 @@
 import React from 'react';
-import { Route, Switch, Redirect } from 'react-router-dom';
+import { Route, Routes, Navigate } from 'react-router-dom';
+import { withRouter } from '../utils/routerCompat';
 import WalletPage from '../containers/WalletPage';
 import BalancesPage from '../containers/WalletPage/components/Balances';
 import WalletAddToken from '../containers/WalletPage/components/Tokens/AddToken';
@@ -73,66 +74,66 @@ import EncryptWalletPage from '../containers/WalletPage/components/EncryptWallet
 import WalletPassphrasePage from '../containers/WalletPage/components/WalletPassphrasePage';
 import SettingsChangePassphrase from '../containers/SettingsPage/components/SettingsChangePassphrase';
 
+const r = (Comp: React.ComponentType<any>) => {
+  const Wrapped = withRouter(Comp);
+  return <Wrapped />;
+};
+
 const routes = (location) => (
-  <Switch location={location}>
-    <Redirect from={INDEX_PATH} to={WALLET_TOKENS_PATH} />
-    <Route exact path={WALLET_PAGE_PATH} component={WalletPage} />
-    <Route exact path={WALLET_SEND_PATH} component={SendPage} />
-    <Route exact path={WALLET_RECEIVE_PATH} component={ReceivePage} />
-    <Route exact path={WALLET_CREATE_PATH} component={CreateWallet} />
+  <Routes location={location}>
     <Route
-      exact
-      path={WALLET_BASE_PATH}
-      component={CreateOrRestoreWalletPage}
+      path={INDEX_PATH}
+      element={<Navigate to={WALLET_TOKENS_PATH} replace />}
     />
-    <Route exact path={WALLET_RESTORE_PAGE_PATH} component={RestoreWallet} />
+    <Route path={WALLET_PAGE_PATH} element={r(WalletPage)} />
+    <Route path={WALLET_SEND_PATH} element={r(SendPage)} />
+    <Route path={WALLET_RECEIVE_PATH} element={r(ReceivePage)} />
+    <Route path={WALLET_CREATE_PATH} element={r(CreateWallet)} />
+    <Route path={WALLET_BASE_PATH} element={r(CreateOrRestoreWalletPage)} />
+    <Route path={WALLET_RESTORE_PAGE_PATH} element={r(RestoreWallet)} />
     <Route
-      exact
       path={WALLET_CREATE_RECEIVE_REQUEST}
-      component={CreateNewAddressPage}
+      element={r(CreateNewAddressPage)}
     />
     <Route
-      exact
       path={WALLET_PAYMENT_REQ_PARAMS_PATH}
-      component={PaymentRequestPage}
+      element={r(PaymentRequestPage)}
     />
     {/* NOTE: Do not remove, for future purpose */}
-    <Route exact path={MASTER_NODES_PATH} component={MasternodesPage} />
+    <Route path={MASTER_NODES_PATH} element={r(MasternodesPage)} />
     <Route
-      exact
       path={MASTER_NODES_DETAIL_PATH}
-      component={MasterNodeDetailPageProps}
+      element={r(MasterNodeDetailPageProps)}
     />
-    {/* <Route exact path={EXCHANGE_PATH} component={ExchangePage} /> */}
-    <Route exact path={BLOCKCHAIN_BASE_PATH} component={BlockchainPage} />
-    <Route exact path={TOKENS_PATH} component={TokensPage} />
-    <Route exact path={SWAP_PATH} component={SwapPage} />
-    <Route exact path={LIQUIDITY_PATH} component={LiquidityPage} />
-    <Route exact path={TRASACTIONS_PATH} component={TransactionsPage} />
-    <Route exact path={CREATE_TOKENS_PATH} component={CreateToken} />
-    <Route exact path={MINT_TOKENS_PATH} component={MintToken} />
-    <Route exact path={WALLET_TOKENS_PATH} component={BalancesPage} />
-    <Route exact path={WALLET_SYNC_PAGE_PATH} component={WalletSyncPage} />
-    <Route exact path={WALLET_ENCRYPT_PATH} component={EncryptWalletPage} />
-    <Route exact path={WALLET_UNLOCK_PATH} component={WalletPassphrasePage} />
-    <Route exact path={WALLET_ADD_TOKEN_PATH} component={WalletAddToken} />
-    <Route exact path={EDIT_TOKENS_PATH} component={CreateToken} />
-    <Route exact path={TOKENS_INFO_PATH} component={TokenInfo} />
-    <Route exact path={BLOCKCHAIN_BLOCK_PARAM_PATH} component={BlockPage} />
-    <Route exact path={BLOCKCHAIN_MINER_PARAM_PATH} component={MinerPage} />
-    <Route exact path={HELP_PATH} component={HelpPage} />
-    <Route exact path={SETTING_PATH} component={SettingsPage} />
+    {/* <Route path={EXCHANGE_PATH} element={r(ExchangePage)} /> */}
+    <Route path={BLOCKCHAIN_BASE_PATH} element={r(BlockchainPage)} />
+    <Route path={TOKENS_PATH} element={r(TokensPage)} />
+    <Route path={SWAP_PATH} element={r(SwapPage)} />
+    <Route path={LIQUIDITY_PATH} element={r(LiquidityPage)} />
+    <Route path={TRASACTIONS_PATH} element={r(TransactionsPage)} />
+    <Route path={CREATE_TOKENS_PATH} element={r(CreateToken)} />
+    <Route path={MINT_TOKENS_PATH} element={r(MintToken)} />
+    <Route path={WALLET_TOKENS_PATH} element={r(BalancesPage)} />
+    <Route path={WALLET_SYNC_PAGE_PATH} element={r(WalletSyncPage)} />
+    <Route path={WALLET_ENCRYPT_PATH} element={r(EncryptWalletPage)} />
+    <Route path={WALLET_UNLOCK_PATH} element={r(WalletPassphrasePage)} />
+    <Route path={WALLET_ADD_TOKEN_PATH} element={r(WalletAddToken)} />
+    <Route path={EDIT_TOKENS_PATH} element={r(CreateToken)} />
+    <Route path={TOKENS_INFO_PATH} element={r(TokenInfo)} />
+    <Route path={BLOCKCHAIN_BLOCK_PARAM_PATH} element={r(BlockPage)} />
+    <Route path={BLOCKCHAIN_MINER_PARAM_PATH} element={r(MinerPage)} />
+    <Route path={HELP_PATH} element={r(HelpPage)} />
+    <Route path={SETTING_PATH} element={r(SettingsPage)} />
     <Route
-      exact
       path={SETTINGS_CHANGE_PASSPHRASE}
-      component={SettingsChangePassphrase}
+      element={r(SettingsChangePassphrase)}
     />
-    <Route exact path={CONSOLE_RPC_CALL_BASE_PATH} component={ConsolePage} />
-    <Route exact path={CREATE_POOL_PAIR_PATH} component={AddLiquidityPage} />
-    <Route exact path={REMOVE_LIQUIDITY} component={RemoveLiquidityPage} />
-    <Route exact path={LIQUIDITY_INFO_PATH} component={LiquidityInfo} />
-    <Route exact component={Error404Page} />
-  </Switch>
+    <Route path={CONSOLE_RPC_CALL_BASE_PATH} element={r(ConsolePage)} />
+    <Route path={CREATE_POOL_PAIR_PATH} element={r(AddLiquidityPage)} />
+    <Route path={REMOVE_LIQUIDITY} element={r(RemoveLiquidityPage)} />
+    <Route path={LIQUIDITY_INFO_PATH} element={r(LiquidityInfo)} />
+    <Route path='*' element={r(Error404Page)} />
+  </Routes>
 );
 
 export default routes;

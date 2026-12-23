@@ -19,7 +19,8 @@ import {
   MdCheckCircle,
   MdErrorOutline,
 } from 'react-icons/md';
-import { NavLink, RouteComponentProps, Redirect } from 'react-router-dom';
+import { NavLink, Navigate } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import KeyValueLi from '../../../../components/KeyValueLi';
 import { MASTER_NODES_PATH } from '../../../../constants';
 import { MasterNodeObject } from '../../masterNodeInterface';
@@ -76,7 +77,7 @@ const MasterNodeDetailPage: React.FunctionComponent<
   } = masternode || {};
 
   if (isEmpty(masternode)) {
-    return <Redirect to={MASTER_NODES_PATH} />;
+    return <Navigate to={MASTER_NODES_PATH} replace />;
   }
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] =
     useState<string>(MasterNodesPageStates.default);

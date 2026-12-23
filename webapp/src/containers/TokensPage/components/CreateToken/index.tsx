@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { connect } from 'react-redux';
-import { RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import { TabContent, TabPane } from 'reactstrap';
 import isEmpty from 'lodash/isEmpty';
 

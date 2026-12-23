@@ -21,7 +21,7 @@ describe('Block Page', () => {
       params: { height: '12', id: '1' },
     });
     const wrapper = mount(
-      <Router keyLength={0}>
+      <Router>
         <Provider store={store}>
           <BlockPage
             history={history}

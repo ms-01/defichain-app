@@ -6,7 +6,7 @@ import { FaReddit } from 'react-icons/fa';
 import { MdBook, MdHelp, MdSearch } from 'react-icons/md';
 import { I18n } from 'react-redux-i18n';
 import Header from '../HeaderComponent';
-import { RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from '../../utils/routerCompat';
 import { Row, Col, Card, CardBody, Popover, PopoverBody } from 'reactstrap';
 import openNewTab from '../../utils/openNewTab';
 import styles from './HelpPage.module.scss';

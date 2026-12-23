@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink as RRNavLink, RouteComponentProps } from 'react-router-dom';
+import { NavLink as RRNavLink } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../../utils/routerCompat';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
 import { Helmet } from 'react-helmet';

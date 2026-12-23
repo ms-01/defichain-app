@@ -8,7 +8,7 @@ import { ButtonGroup, Button } from 'reactstrap';
 import { getPageTitle } from '../../utils/utility';
 import { startUpdateApp, openBackupWallet } from '../PopOver/reducer';
 import { connect } from 'react-redux';
-import { RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from '../../utils/routerCompat';
 import { IToken } from 'src/utils/interfaces';
 
 interface TransactionPageProps extends RouteComponentProps {

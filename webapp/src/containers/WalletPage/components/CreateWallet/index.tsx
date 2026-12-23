@@ -1,6 +1,6 @@
 import { connect } from 'react-redux';
 import React from 'react';
-import { RouteComponentProps } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import { createWalletStart, createWalletFailure } from '../../reducer';
 import EncryptWalletPage, { EncryptWalletPayload } from '../EncryptWalletPage';
 

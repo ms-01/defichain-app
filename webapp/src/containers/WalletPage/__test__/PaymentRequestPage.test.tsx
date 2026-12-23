@@ -18,7 +18,7 @@ import {
 describe('PaymentRequestPage component', () => {
   it('should check for snapshot', () => {
     const wrapper = mount(
-      <Router keyLength={0}>
+      <Router>
         <Provider store={store}>
           <PaymentRequestPage
             history={history}

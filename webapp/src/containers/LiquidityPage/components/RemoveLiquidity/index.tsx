@@ -14,7 +14,8 @@ import {
   Row,
   CustomInput,
 } from 'reactstrap';
-import { NavLink, RouteComponentProps } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import classnames from 'classnames';
 import { connect } from 'react-redux';
 
