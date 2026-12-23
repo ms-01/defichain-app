@@ -4,7 +4,8 @@ import axios from 'axios';
 
 import * as log from './electronLogger';
 import moment from 'moment';
-import { createHash } from 'crypto';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import _, { isEmpty } from 'lodash';
 import * as bitcoin from 'bitcoinjs-lib';
 import shuffle from 'shuffle-array';
@@ -164,7 +165,7 @@ export const getTxnSize = async (): Promise<number> => {
 };
 
 export const toSha256 = (value): string => {
-  return createHash('sha256').update(String(value)).digest('hex');
+  return bytesToHex(sha256(utf8ToBytes(String(value))));
 };
 
 export const getAddressAndAmount = (
