@@ -95,7 +95,11 @@ export function* getConfig() {
             yield put(setQueueReady());
             yield call(resetAppRoute);
           } else {
-            yield call(blockChainNotStarted, blockchainStatus.message);
+            const errMsg =
+              blockchainStatus?.message ||
+              blockchainStatus?.data?.message ||
+              'DeFiChain node failed to start. Check Logs → Open debug.log for details.';
+            yield call(blockChainNotStarted, errMsg);
           }
         }
       } else {

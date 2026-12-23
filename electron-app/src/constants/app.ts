@@ -1,9 +1,13 @@
+import fs from 'fs';
 import path from 'path';
 
-export const ICON = path.join(
-  __dirname,
-  '/electron-app/assets/icon/icon-512.png'
-);
+const iconCandidates = [
+  path.resolve(__dirname, '../../../../assets/icon/linux/512x512.png'),
+  path.resolve(__dirname, '../../../../assets/icon/icon-512.png'),
+  path.resolve(process.cwd(), 'electron-app/assets/icon/icon-512.png'),
+];
+export const ICON =
+  iconCandidates.find((p) => fs.existsSync(p)) || iconCandidates[0];
 export const BACKGROUND_COLOR = '#F4F3F6';
 export const TITLE_BAR_STYLE = 'hiddenInset';
 export const READY = 'ready';
