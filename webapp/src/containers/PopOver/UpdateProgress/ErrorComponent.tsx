@@ -4,8 +4,7 @@ import { connect } from 'react-redux';
 import { I18n } from '../../../utils/i18n';
 import { closeUpdateApp } from '../reducer';
 import openNewTab from '../../../utils/openNewTab';
-import { SITE_DOWNLOADS } from '@defi_types/settings';
-import { getSiteURL } from '../../../constants';
+import { RELEASES_URL, SITE_URL } from '@defi_types/settings';
 
 interface DownloadProgressComponentProps {
   isUpdateError: string;
@@ -14,8 +13,12 @@ interface DownloadProgressComponentProps {
 
 const DownloadProgressComponent = (props: DownloadProgressComponentProps) => {
   const { isUpdateError, closeUpdateApp } = props;
-  const onDownloadClick = () => {
-    openNewTab(`${getSiteURL()}${SITE_DOWNLOADS}`);
+  const onWebsiteClick = () => {
+    openNewTab(SITE_URL);
+    closeUpdateApp();
+  };
+  const onGitHubClick = () => {
+    openNewTab(RELEASES_URL);
     closeUpdateApp();
   };
   return (
@@ -25,8 +28,11 @@ const DownloadProgressComponent = (props: DownloadProgressComponentProps) => {
         <Button size='sm' color='link' onClick={closeUpdateApp}>
           {I18n.t('alerts.closeBtnLabel')}
         </Button>
-        <Button size='sm' color='primary' onClick={onDownloadClick}>
-          {I18n.t('alerts.download')}
+        <Button size='sm' color='link' onClick={onWebsiteClick}>
+          defichain.live
+        </Button>
+        <Button size='sm' color='primary' onClick={onGitHubClick}>
+          GitHub
         </Button>
       </ModalFooter>
     </>

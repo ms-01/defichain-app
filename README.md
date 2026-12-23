@@ -22,11 +22,11 @@ Use DeFi Desktop Wallet to interact with DeFiChain. It is a wallet for \$DFI, wr
 
 - [Getting started](#getting-started)
 - [Development](#development)
-- [About Us](https://defichain.com/)
+- [About Us](https://defichain.live/)
 
 # Getting Started
 
-[Download the desktop app](https://defichain.com/downloads/) or [check releases](https://github.com/ms-01/defichain-app/releases) for latest downloadable installers for Windows, Mac and Linux.
+[Download the desktop app](https://defichain.live/) or [check releases](https://github.com/ms-01/defichain-app/releases) for latest downloadable installers for Windows, Mac and Linux.
 
 # Development
 
