@@ -238,7 +238,16 @@ export default class App {
   };
 
   onMainWindowClose = async (event: Electron.Event): Promise<any> => {
-    if (this.allowQuit || !this.isAppInitialized) {
+    if (
+      this.allowQuit ||
+      !this.isAppInitialized ||
+      DefiProcessManager.isExternalNode
+    ) {
+      if (DefiProcessManager.isExternalNode) {
+        ElectronLogger.info(
+          `[${LOGGING_SHUT_DOWN}] External local node in use — closing wallet window without stopping node`
+        );
+      }
       app.quit();
       return (this.mainWindow = null);
     }
