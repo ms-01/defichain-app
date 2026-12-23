@@ -1,6 +1,6 @@
 import * as log from './electronLogger';
+import { randomBytes } from 'crypto';
 import ini from 'ini';
-import randomString from 'random-string';
 import {
   getFileData,
   checkPathExists,
@@ -53,12 +53,9 @@ export default class UiConfig {
       }
 
       // If default conf is not available
-      const username = randomString({
-        length: RANDOM_USERNAME_LENGTH,
-        numeric: false,
-        letters: true,
-        special: false,
-      });
+      const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const bytes = randomBytes(RANDOM_USERNAME_LENGTH);
+      const username = Array.from(bytes, (b) => letters[b % letters.length]).join('');
       const { rpcauth, rpcuser, rpcpassword } = getRpcAuth(username);
       const defaultConfig = {
         rpcauth,
