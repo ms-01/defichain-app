@@ -1,5 +1,5 @@
 import { createMemoryHistory, createLocation } from 'history';
-import { match } from 'react-router';
+import type { match } from 'react-router';
 const history = createMemoryHistory();
 const path = `/route/:id`;
 const match: match<{ id: string }> = {

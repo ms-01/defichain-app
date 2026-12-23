@@ -143,7 +143,7 @@ export interface CoinPriceData {
   [key: number]: number;
 }
 
-export const validateSchema = (schema, data) => {
+export const validateSchema = (schema, data): boolean => {
   const ajv = new Ajv({ allErrors: true });
   const validate = ajv.compile(schema);
   const valid = validate(data);

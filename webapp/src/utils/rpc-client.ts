@@ -71,7 +71,7 @@ export default class RpcClient {
     });
   }
 
-  call = async (path: string, method: string, params: any[] = []) => {
+  call = async (path: string, method: string, params: any[] = []): Promise<any> => {
     return await this.client.post(path, {
       jsonrpc: RPC_V,
       id: Math.random().toString().substr(2),
