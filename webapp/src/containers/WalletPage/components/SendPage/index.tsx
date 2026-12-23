@@ -24,7 +24,7 @@ import {
 } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
 import UIfx from 'uifx';
-import QrReader from 'react-qr-reader';
+import QrReader from '../../../../components/QrScanner';
 import classnames from 'classnames';
 import { I18n } from 'react-redux-i18n';
 import BigNumber from 'bignumber.js';
