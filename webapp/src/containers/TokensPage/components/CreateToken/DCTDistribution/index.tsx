@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { I18n } from 'react-redux-i18n';
 import { NavLink } from 'react-router-dom';
-import QrReader from 'react-qr-reader';
+import QrReader from '../../../../../components/QrScanner';
 import { MdFileUpload, MdAdd, MdArrowBack } from 'react-icons/md';
 import classnames from 'classnames';
 import { Row, Col, ButtonGroup, Button, Modal, ModalBody } from 'reactstrap';
