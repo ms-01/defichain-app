@@ -1,9 +1,12 @@
 import * as log from './electronLogger';
+import * as fs from 'fs';
 import * as path from 'path';
 import { spawn } from 'child_process';
 import {
+  APP_DIR,
   NODE_FILE_NAME,
   NODE_FILE_PATH,
+  NODE_LOG_FILE_NAME,
   CONFIG_FILE_NAME,
   PID_FILE_NAME,
   STOP_NODE_INTERVAL,
@@ -40,6 +43,75 @@ import {
   overwriteConfigFile,
 } from '../controllers/wallets';
 import { CONFIG_ENABLED, RPCConfigItem } from '../../../typings/rpcConfig';
+
+const DEBUG_LOG_TAIL_BYTES = 32 * 1024;
+
+export function extractDebugLogError(content: string): string {
+  if (!content) return '';
+  const lines = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(-80);
+
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    if (
+      /unable to bind|failed to listen|error:|inconsistent chainstate|permission denied|read-only file system|disk space|out of memory/i.test(
+        line
+      )
+    ) {
+      return line.replace(/^\d{4}-\d{2}-\d{2}T\S+\s+/, '');
+    }
+  }
+  return '';
+}
+
+export function formatNodeStartupError(
+  rawMessage: string,
+  exitCode?: number | null
+): string {
+  const detail = (rawMessage || '').trim();
+  if (/unable to bind|failed to listen/i.test(detail)) {
+    const portMatch = detail.match(/:(\d+)/);
+    const portHint = portMatch ? ` (port ${portMatch[1]})` : '';
+    return `Another DeFiChain node is already running or the network port${portHint} is already in use. Close the other instance or configure a different port / listen=0 in defi.conf. Details: ${detail}`;
+  }
+  if (/permission denied|read-only file system|eacces/i.test(detail)) {
+    return `Cannot write to the DeFiChain data directory. Please check folder permissions. Details: ${detail}`;
+  }
+  if (detail) {
+    const codeSuffix =
+      typeof exitCode === 'number' && exitCode !== 0
+        ? ` (exit code ${exitCode})`
+        : '';
+    return `${detail}${codeSuffix}`;
+  }
+  return `DeFiChain node exited unexpectedly${
+    typeof exitCode === 'number' ? ` with code ${exitCode}` : ''
+  }. Check Logs → Open debug.log for details.`;
+}
+
+function readLastDebugLogError(dataDir: string): string {
+  try {
+    const logPath = path.join(dataDir, NODE_LOG_FILE_NAME);
+    if (!fs.existsSync(logPath)) return '';
+    const stat = fs.statSync(logPath);
+    const start = Math.max(0, stat.size - DEBUG_LOG_TAIL_BYTES);
+    const length = stat.size - start;
+    if (length <= 0) return '';
+    const fd = fs.openSync(logPath, 'r');
+    try {
+      const buf = Buffer.alloc(length);
+      fs.readSync(fd, buf, 0, length, start);
+      return extractDebugLogError(buf.toString('utf8'));
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return '';
+  }
+}
 
 const checkIfNodeVersionChanged = (
   ainVersion: string,
@@ -261,9 +333,11 @@ export default class DefiProcessManager {
       child.on('close', (code) => {
         this.isStartedNode = false;
         this.logger(`Node is closed with code ${code}`, METHOD_NAME, false);
-        if (code !== 0 && event) {
-          const detail = lastStderrMessage ? ` — ${lastStderrMessage}` : '';
-          const message = `Node exited unexpectedly with code ${code}${detail}`;
+        const debugLogErr = readLastDebugLogError(APP_DIR);
+        const shouldReport = code !== 0 || Boolean(debugLogErr && !nodeStarted);
+        if (shouldReport && event) {
+          const raw = lastStderrMessage || debugLogErr;
+          const message = formatNodeStartupError(raw, code);
           this.logger(message, METHOD_NAME, true);
           return event.sender.send(
             START_DEFI_CHAIN_REPLY,
