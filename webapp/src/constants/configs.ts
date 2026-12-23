@@ -166,10 +166,6 @@ export const COMMUNITY_WIKI_LINK = 'https://defichain-wiki.com/';
 export const LEARN_MORE_ABOUT_BITCOIN_LINK =
   'https://en.bitcoin.it/wiki/Seed_phrase#:~:text=A%20seed%20phrase%2C%20seed%20recovery,write%20it%20down%20on%20paper';
 
-export const DEFICHAIN_DEX_YOUTUBE_LINK = 'https://youtu.be/JLu16bdlYrM';
-export const LIQUIDITY_MINING_YOUTUBE_LINK = 'https://youtu.be/G3PT0fU__mM';
-export const DEFICHAIN_IMPERMANENT_YOUTUBE_LINK =
-  'https://youtu.be/s-3kUdErY5M';
 
 export const DEFICHAIN_BLOCKS = 'https://defiscan.live/blocks';
 export const DEFICHAIN_ADDRESS = 'https://defiscan.live/address';

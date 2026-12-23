@@ -1,14 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Card,
-  Table,
-  CardBody,
-  FormGroup,
-  CustomInput,
-  Row,
-  Col,
-  Button,
-} from 'reactstrap';
+import { Card, Table, CardBody, FormGroup, Row, Col, Button } from 'reactstrap';
+import { CustomInput } from '../../../../components/BootstrapCompat';
 import { connect } from 'react-redux';
 import {
   MdArrowUpward,

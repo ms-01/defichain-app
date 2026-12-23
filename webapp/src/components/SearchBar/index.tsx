@@ -1,13 +1,7 @@
 import React from 'react';
 import { MdClose, MdSearch } from 'react-icons/md';
-import {
-  Col,
-  FormGroup,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  Button,
-} from 'reactstrap';
+import { Col, FormGroup, Input, InputGroup, Button } from 'reactstrap';
+import { InputGroupAddon } from '../BootstrapCompat';
 import classnames from 'classnames';
 import styles from './SearchBar.module.scss';
 

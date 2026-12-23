@@ -6,20 +6,11 @@ import { Button, ButtonGroup, Pagination } from 'reactstrap';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
-import {
-  CREATE_POOL_PAIR_PATH,
-  DEFICHAIN_DEX_YOUTUBE_LINK,
-  DEFICHAIN_IMPERMANENT_YOUTUBE_LINK,
-  LIQUIDITY_MINING_YOUTUBE_LINK,
-} from '../../constants';
+import { CREATE_POOL_PAIR_PATH } from '../../constants';
 import styles from './liquidity.module.scss';
 import LiquidityList from './components/LiquidityList';
 import { fetchPoolPairListRequest, fetchPoolsharesRequest } from './reducer';
 import AvailablePoolPairsList from './components/AvailablePoolPairsList';
-import LiquidityMining from '../../assets/svg/liquidity-mining.svg';
-import DefichainDEX from '../../assets/svg/defichain-dex.svg';
-import DefichainImpermanent from '../../assets/svg/defichain-impermanent.svg';
-import openNewTab from '../../utils/openNewTab';
 import Header from '../HeaderComponent';
 import { getPageTitle } from '../../utils/utility';
 
@@ -72,48 +63,7 @@ const LiquidityPage: React.FunctionComponent<LiquidityPageProps> = (
         </div>
       ) : (
         <div className='content'>
-          {!poolshares.length ? (
-            <>
-              <section>
-                <p>
-                  {I18n.t(
-                    'containers.liquidity.liquidityPage.yourLiquidityInfo'
-                  )}
-                </p>
-                <div className='d-flex justify-content-center mb-5'>
-                  <div
-                    className={styles.videoThumbnailWrapper}
-                    onClick={() => openNewTab(LIQUIDITY_MINING_YOUTUBE_LINK)}
-                  >
-                    <img
-                      src={LiquidityMining}
-                      className={styles.videoThumbnail}
-                    />
-                    {I18n.t('containers.liquidity.liquidityPage.watchVideo')}
-                  </div>
-                  <div
-                    className={styles.videoThumbnailWrapper}
-                    onClick={() => openNewTab(DEFICHAIN_DEX_YOUTUBE_LINK)}
-                  >
-                    <img src={DefichainDEX} className={styles.videoThumbnail} />
-                    {I18n.t('containers.liquidity.liquidityPage.watchVideo')}
-                  </div>
-                  <div
-                    className={styles.videoThumbnailWrapper}
-                    onClick={() =>
-                      openNewTab(DEFICHAIN_IMPERMANENT_YOUTUBE_LINK)
-                    }
-                  >
-                    <img
-                      src={DefichainImpermanent}
-                      className={styles.videoThumbnail}
-                    />
-                    {I18n.t('containers.liquidity.liquidityPage.watchVideo')}
-                  </div>
-                </div>
-              </section>
-            </>
-          ) : (
+          {poolshares.length > 0 && (
             <LiquidityList poolshares={poolshares} history={props.history} />
           )}
           <section className='mb-5'>

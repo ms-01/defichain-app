@@ -3,17 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { uid } from 'uid';
 import { connect } from 'react-redux';
 import { Helmet } from 'react-helmet-async';
-import {
-  Button,
-  Form,
-  FormGroup,
-  FormText,
-  Label,
-  Input,
-  Row,
-  Col,
-  CustomInput,
-} from 'reactstrap';
+import { Button, Form, FormGroup, FormText, Label, Input, Row, Col } from 'reactstrap';
+import { CustomInput } from '../../../../../components/BootstrapCompat';
 import { I18n } from 'react-redux-i18n';
 import { MdArrowBack, MdArrowDropDown, MdArrowDropUp } from 'react-icons/md';
 import { WALLET_RECEIVE_PATH } from '../../../../../constants';

@@ -1,14 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import BigNumber from 'bignumber.js';
 import { I18n } from 'react-redux-i18n';
-import {
-  Button,
-  Col,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  Row,
-} from 'reactstrap';
+import { Button, Col, Input, InputGroup, Row } from 'reactstrap';
+import { InputGroupAddon } from '../BootstrapCompat';
 import { debounce } from 'lodash';
 import { MdClose } from 'react-icons/md';
 import { NumericFormat } from 'react-number-format';

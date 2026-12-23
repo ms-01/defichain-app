@@ -93,6 +93,11 @@ $theme-colors: map-merge(
   $theme-colors
 );
 
+// Bootstrap 5 removed theme-color(); keep shim for legacy variable definitions.
+@function theme-color($key: 'primary') {
+  @return map-get($theme-colors, $key);
+}
+
 // Set a specific jump point for requesting color jumps
 $theme-color-interval: 8%;
 
