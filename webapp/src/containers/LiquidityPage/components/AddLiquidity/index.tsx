@@ -6,7 +6,7 @@ import {
   MdCheckCircle,
   MdErrorOutline,
 } from 'react-icons/md';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { Button, Col, Modal, ModalBody, Row } from 'reactstrap';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { connect } from 'react-redux';

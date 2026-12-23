@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MdCheck } from 'react-icons/md';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import {
   DropdownToggle,
   DropdownMenu,

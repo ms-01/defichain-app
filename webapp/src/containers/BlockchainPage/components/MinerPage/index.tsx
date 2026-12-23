@@ -4,7 +4,7 @@ import { Button } from 'reactstrap';
 import { MdArrowBack } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { BLOCKCHAIN_BASE_PATH } from '../../../../constants';
 import Header from '../../../HeaderComponent';
 import { getPageTitle } from '../../../../utils/utility';

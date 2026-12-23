@@ -9,7 +9,7 @@ import {
   MdFileDownload,
 } from 'react-icons/md';
 import styles from './WalletTxns.module.scss';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import axios from 'axios';
 import {
   fetchWalletTxnsRequest,

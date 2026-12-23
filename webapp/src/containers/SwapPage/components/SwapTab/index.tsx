@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Col, Row } from 'reactstrap';
 import { MdSwapHoriz } from 'react-icons/md';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import SwapCard from '../../../../components/SwapCard';
 import styles from './swapTab.module.scss';
 import { ITokenBalanceInfo } from '../../../../utils/interfaces';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../utils/i18n';
 import { FormGroup } from 'reactstrap';
 import { CustomInput } from '../../../../../components/BootstrapCompat';
 import styles from '../../../WalletPage.module.scss';

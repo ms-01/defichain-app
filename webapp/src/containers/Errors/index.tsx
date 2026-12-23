@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import ChaplinGif from '../../assets/gif/chaplin.gif';
 import { Row, Col, Button } from 'reactstrap';
 import styles from './ErrorPage.module.scss';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import Header from '../HeaderComponent';
 import { getPageTitle } from '../../utils/utility';
 import { history } from '../../utils/history';

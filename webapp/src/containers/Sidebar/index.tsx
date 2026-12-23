@@ -3,7 +3,7 @@ import isEmpty from 'lodash/isEmpty';
 import { Nav, NavItem, NavLink } from 'reactstrap';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { withRouter, RouteComponentProps } from '../../utils/routerCompat';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { connect } from 'react-redux';
 import {
   MdAccountBalanceWallet,

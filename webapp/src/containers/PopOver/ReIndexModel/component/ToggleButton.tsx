@@ -1,7 +1,7 @@
 import React from 'react';
 import { FormGroup, Label, Input } from 'reactstrap';
 import classnames from 'classnames';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 
 const ToggleButton = (props) => {
   const { field, fieldName, label, handleToggles, hideMinimized } = props;

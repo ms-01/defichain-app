@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { Helmet } from 'react-helmet-async';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../utils/i18n';
 import { MdSync } from 'react-icons/md';
 import Header from '../../../../HeaderComponent';
 import styles from './walletSyncPage.module.scss';

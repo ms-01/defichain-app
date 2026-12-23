@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import TransactionTable from './components/TransactionTable';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import Header from '../HeaderComponent';
 import { MdFileDownload } from 'react-icons/md';
 import { ButtonGroup, Button } from 'reactstrap';

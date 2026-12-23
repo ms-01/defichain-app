@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, ModalBody, ModalFooter } from 'reactstrap';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { sendUpdateResponse } from '../../../app/update.ipcRenderer';
 import { closePostUpdate } from '../reducer';
 

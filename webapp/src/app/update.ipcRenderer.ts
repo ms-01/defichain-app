@@ -23,7 +23,7 @@ import {
   WALLET_BACKUP,
 } from '@defi_types/ipcEvents';
 import * as log from '../utils/electronLogger';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../utils/i18n';
 import { triggerNodeShutdown } from '../worker/queue';
 
 const initUpdateAppIpcRenderers = () => {

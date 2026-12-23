@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Card, Table } from 'reactstrap';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../../utils/i18n';
 import { MdDelete, MdCropFree } from 'react-icons/md';
 
 import styles from './AddressList.module.scss';

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import BigNumber from 'bignumber.js';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { Button, Col, Input, InputGroup, Row } from 'reactstrap';
 import { InputGroupAddon } from '../BootstrapCompat';
 import { debounce } from 'lodash';

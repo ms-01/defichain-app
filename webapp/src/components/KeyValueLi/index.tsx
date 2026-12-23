@@ -3,7 +3,7 @@ import EllipsisText from '../EllipsisText';
 import CopyToClipboard from '../CopyToClipboard';
 import classnames from 'classnames';
 import QrCode from '../QrCode';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import styles from './KeyValueLi.module.scss';
 
 interface KeyValueLiProps {

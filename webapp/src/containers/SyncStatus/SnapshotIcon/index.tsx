@@ -1,7 +1,7 @@
 import React from 'react';
 import { MdInfo } from 'react-icons/md';
 import { useSelector } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { RootState } from '../../../app/rootTypes';
 import { MAIN } from '../../../constants';
 import { snapshotDownloadRequest } from '../service';

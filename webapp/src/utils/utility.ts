@@ -124,7 +124,7 @@ import {
 } from '../containers/WalletPage/service';
 import { handleFetchToken } from '../containers/TokensPage/service';
 import { handleFetchPoolshares } from '../containers/LiquidityPage/service';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from './i18n';
 import openNewTab from './openNewTab';
 import {
   AccountKeyItem,

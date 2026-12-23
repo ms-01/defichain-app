@@ -1,6 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { RiErrorWarningLine } from 'react-icons/ri';
 import Loader from '../../../components/Loader';
 import styles from '../popOver.module.scss';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../../utils/i18n';
 import { NavLink } from 'react-router-dom';
 import classnames from 'classnames';
 import { MdCheckCircle, MdErrorOutline } from 'react-icons/md';

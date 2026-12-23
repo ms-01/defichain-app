@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FaGithub, FaTelegram, FaReddit } from 'react-icons/fa';
 import { MdBook, MdHelp, MdSearch } from 'react-icons/md';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import Header from '../HeaderComponent';
 import { RouteComponentProps } from '../../utils/routerCompat';
 import { Row, Col, Card, CardBody, Popover, PopoverBody } from 'reactstrap';

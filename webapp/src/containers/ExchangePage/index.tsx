@@ -1,6 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { getPageTitle } from '../../utils/utility';
 import Header from '../HeaderComponent';
 

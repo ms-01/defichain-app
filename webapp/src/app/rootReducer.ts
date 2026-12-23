@@ -8,7 +8,7 @@ import tokensReducer from '../containers/TokensPage/reducer';
 import syncStatusReducer from '../containers/SyncStatus/reducer';
 import cliReducer from '../containers/ConsolePage/reducer';
 import popoverReducer from '../containers/PopOver/reducer';
-import { i18nReducer } from 'react-redux-i18n';
+import { i18nReducer } from '../utils/i18n';
 import swapReducer from '../containers/SwapPage/reducer';
 import liquidityReducer from '../containers/LiquidityPage/reducer';
 import transactionReducer from '../containers/TransactionsPage/reducer';

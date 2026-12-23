@@ -1,6 +1,6 @@
 import React from 'react';
 import { MdFileDownload } from 'react-icons/md';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { Modal, ModalBody, ModalFooter, Button, Col, FormGroup, Row, Alert, InputGroupText, InputGroup, Spinner } from 'reactstrap';
 import { InputGroupAddon } from '../../../../components/BootstrapCompat';
 import CsvRowInput from '../../CsvRowInput';

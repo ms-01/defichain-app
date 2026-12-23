@@ -1,6 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { RouteComponentProps } from '../../utils/routerCompat';
 import Badge from '../../components/Badge';
 import { startUpdateApp, openBackupWallet } from '../PopOver/reducer';

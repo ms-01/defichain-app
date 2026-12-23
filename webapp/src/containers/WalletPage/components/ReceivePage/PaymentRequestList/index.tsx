@@ -12,7 +12,7 @@ import {
   Button,
 } from 'reactstrap';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../utils/i18n';
 import { MdMoreHoriz, MdDelete } from 'react-icons/md';
 import styles from './PaymentRequestList.module.scss';
 import { removeReceiveTxnsRequest } from '../../../reducer';

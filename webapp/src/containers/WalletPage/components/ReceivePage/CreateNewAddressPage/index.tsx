@@ -5,7 +5,7 @@ import { connect } from 'react-redux';
 import { Helmet } from 'react-helmet-async';
 import { Button, Form, FormGroup, FormText, Label, Input, Row, Col } from 'reactstrap';
 import { CustomInput } from '../../../../../components/BootstrapCompat';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../utils/i18n';
 import { MdArrowBack, MdArrowDropDown, MdArrowDropUp } from 'react-icons/md';
 import { WALLET_RECEIVE_PATH } from '../../../../../constants';
 import { addReceiveTxnsRequest } from '../../../reducer';

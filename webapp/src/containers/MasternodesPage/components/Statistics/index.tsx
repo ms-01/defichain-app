@@ -2,7 +2,7 @@ import React from 'react';
 import { TabPane, Row, Col } from 'reactstrap';
 import KeyValueLi from '../../../../components/KeyValueLi';
 import StatCard from '../../../../components/StatCard';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 
 interface StatisticsTabProps {
   unit: string;
