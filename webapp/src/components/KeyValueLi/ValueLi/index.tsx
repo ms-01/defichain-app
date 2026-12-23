@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import EllipsisText from 'react-ellipsis-text';
+import EllipsisText from '../../EllipsisText';
 import CopyToClipboard from '../../CopyToClipboard';
 import classnames from 'classnames';
 import { I18n } from 'react-redux-i18n';

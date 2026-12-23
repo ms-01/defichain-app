@@ -8,7 +8,7 @@ import {
   SAME_AS_OWNER_ADDRESS,
 } from '../../../../../../constants';
 import styles from '../../MineNodeList.module.scss';
-import EllipsisText from 'react-ellipsis-text';
+import EllipsisText from '../../../../../../components/EllipsisText';
 import { history } from '../../../../../../utils/history';
 import NumberMask from '../../../../../../components/NumberMask';
 
