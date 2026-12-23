@@ -243,21 +243,21 @@ export default class App {
       return (this.mainWindow = null);
     }
     ElectronLogger.info(`[${LOGGING_SHUT_DOWN}] Starting shut down process`);
-    setTimeout(async () => {
-      setTimeout(async () => {
+    // Do not force-kill a running node during startup/rewind — aborting a rewind corrupts chainstate and forces -reindex.
+    const warnTimer = setInterval(() => {
+      if (DefiProcessManager.isStartedNode) {
+        ElectronLogger.warn(
+          `[${LOGGING_SHUT_DOWN}] Node is still shutting down or rewinding; waiting for graceful exit (avoiding force-kill to protect chainstate)`
+        );
+      } else {
+        clearInterval(warnTimer);
         ElectronLogger.info(
-          `[${LOGGING_SHUT_DOWN}] ${
-            APP_SHUTDOWN_TIMEOUT * 2
-          }ms elapsed, force closing app`
+          `[${LOGGING_SHUT_DOWN}] Node is not running, closing app`
         );
         this.closeWindowAndQuitApp();
-      }, APP_SHUTDOWN_TIMEOUT);
-
-      ElectronLogger.info(
-        `[${LOGGING_SHUT_DOWN}] ${APP_SHUTDOWN_TIMEOUT}ms elapsed, force closing processes`
-      );
-      await DefiProcessManager.forceClose();
+      }
     }, APP_SHUTDOWN_TIMEOUT);
+    warnTimer.unref?.();
     // Stop all process before quit
     this.mainWindow.webContents.send(STOP_NODE_AND_QUEUE);
     event.preventDefault();

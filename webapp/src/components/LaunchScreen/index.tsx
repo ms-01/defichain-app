@@ -34,6 +34,12 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
               className={style.subAppVersion}
             >{`v${PACKAGE_VERSION}`}</label>
             {!isRestart && <label>{message}</label>}
+            {isLoading && (
+              <label className='mt-3 text-muted small'>
+                Starting or rewinding node — this can take up to 90 minutes
+                during an upgrade. Please do not close the app.
+              </label>
+            )}
           </>
         )}
         {(isLoading || isRestart) && <Loader size={28} className='mt-5' />}

@@ -184,6 +184,7 @@ export default class DefiProcessManager {
       }
 
       let nodeStarted = false;
+      let lastStderrMessage = '';
       const child = spawn(execPath, configArray);
       this.logger('Node start initiated', METHOD_NAME, false);
 
@@ -215,6 +216,8 @@ export default class DefiProcessManager {
         const regexCheck = [regex, regex1, regex2];
 
         const errorString = err?.toString('utf8').trim();
+        if (!errorString) return;
+
         const shouldReindex = regexCheck.some((reg: RegExp) =>
           reg.test(errorString)
         );
@@ -222,6 +225,22 @@ export default class DefiProcessManager {
         if (shouldReindex) {
           this.isReindexReq = shouldReindex;
         }
+
+        // Non-fatal warnings (e.g. legacy plaintext rpcauth notice) should be logged, not treated as startup failure
+        const lines = errorString
+          .split(/\r?\n/)
+          .map((l: string) => l.trim())
+          .filter(Boolean);
+        const onlyWarnings =
+          !shouldReindex &&
+          lines.length > 0 &&
+          lines.every((l: string) => /^warning:/i.test(l));
+        if (onlyWarnings) {
+          this.logger(`Node warning: ${errorString}`, METHOD_NAME, false);
+          return;
+        }
+
+        lastStderrMessage = errorString;
         this.logger(
           `Error on node connection: ${errorString}`,
           METHOD_NAME,
@@ -240,19 +259,20 @@ export default class DefiProcessManager {
 
       //* When node closes
       child.on('close', (code) => {
+        this.isStartedNode = false;
         this.logger(`Node is closed with code ${code}`, METHOD_NAME, false);
-        if (code !== 0) {
-          if (event) {
-            const message = `Error occurred while closing node with code: ${code}`;
-            this.logger(message, METHOD_NAME, true);
-            return event.sender.send(
-              START_DEFI_CHAIN_REPLY,
-              createResponseMessage(false, {
-                message,
-                walletMap,
-              })
-            );
-          }
+        if (code !== 0 && event) {
+          const detail = lastStderrMessage ? ` — ${lastStderrMessage}` : '';
+          const message = `Node exited unexpectedly with code ${code}${detail}`;
+          this.logger(message, METHOD_NAME, true);
+          return event.sender.send(
+            START_DEFI_CHAIN_REPLY,
+            createResponseMessage(false, {
+              message,
+              isReindexReq: this.isReindexReq,
+              walletMap,
+            })
+          );
         }
       });
     } catch (err) {
