@@ -1022,7 +1022,7 @@
   },
   "general": {
     "defiApp": "App DeFi",
-    "updateFailed": "Une erreur s'est produite lors de la vérification d'une mise à jour du logiciel. Veuillez télécharger manuellement la dernière version depuis defichain.com. (Ne téléchargez l'application qu'à partir de sources officielles)",
+    "updateFailed": "Une erreur s'est produite lors de la vérification d'une mise à jour du logiciel. Veuillez télécharger manuellement la dernière version depuis defichain.live ou GitHub. (Ne téléchargez l'application qu'à partir de sources officielles)",
     "quitingApp": "Quitter DeFi Wallet app...",
     "doNotCloseWindow": "N'éteignez pas l'ordinateur tant que cette fenêtre est ouverte."
   },
