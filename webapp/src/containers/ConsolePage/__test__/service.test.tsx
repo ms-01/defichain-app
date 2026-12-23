@@ -9,7 +9,7 @@ describe('Console Page Service', () => {
     mockAxios(post);
     const data = await service.handleDataForQuery(query);
     expect(data).toEqual(expected.handleDataForQuery);
-    expect(post).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('should check for error in handleDataForQuery', async () => {
@@ -20,7 +20,7 @@ describe('Console Page Service', () => {
       const data = await service.handleDataForQuery(query);
     } catch (err: any) {
       expect(err.message).toBe('Invalid configuration');
-      expect(post).toBeCalledTimes(1);
+      expect(post).toHaveBeenCalledTimes(1);
     }
   });
 });

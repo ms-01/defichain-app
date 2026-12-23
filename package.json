@@ -80,8 +80,8 @@
     "@types/node": "^20.17.10",
     "@types/semver": "7.3.9",
     "@types/utf8": "^3.0.1",
-    "@typescript-eslint/eslint-plugin": "^5.17.0",
-    "@typescript-eslint/parser": "^5.17.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "@uqt/ts-path-replace": "1.1.1",
     "concurrently": "7.6.0",
     "cross-env": "7.0.3",
@@ -99,6 +99,7 @@
   },
   "build": {
     "productName": "DeFi Wallet",
+    "desktopName": "DeFi Wallet",
     "appId": "com.defichain.DeFiWallet",
     "copyright": "Copyright © 2020-2023 ${author}",
     "asar": true,
@@ -142,7 +143,8 @@
     },
     "linux": {
       "icon": "electron-app/assets/icon/linux/512x512.png",
-      "target": ["AppImage"]
+      "target": ["AppImage"],
+      "syncDesktopName": true
     },
     "win": {
       "target": "NSIS"

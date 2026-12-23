@@ -40,7 +40,7 @@ describe('cutxo', () => {
       maximumCount: new BigNumber(650),
       feeRate: new BigNumber(0.1),
     });
-    expect(post).toBeCalledTimes(6);
+    expect(post).toHaveBeenCalledTimes(6);
     expect(test).toEqual(expected.cutxo.one_time_inside_loop);
   });
 
@@ -84,7 +84,7 @@ describe('cutxo', () => {
       maximumCount: new BigNumber(650),
       feeRate: new BigNumber(0.1),
     });
-    expect(post).toBeCalledTimes(11);
+    expect(post).toHaveBeenCalledTimes(11);
     expect(test).toEqual(expected.cutxo.multiple_time_inside_loop);
   });
 });

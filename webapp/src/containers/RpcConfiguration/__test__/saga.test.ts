@@ -43,7 +43,7 @@ describe('RPC configuration saga unit test', () => {
       );
       startNode.mockImplementation(() => Promise.resolve({}));
       const dispatched = await dispatchedFunc(getConfig);
-      expect(getRpcConfig).toBeCalledTimes(1);
+      expect(getRpcConfig).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         getRpcConfigsSuccess({}),
         startNodeRequest(),
@@ -57,7 +57,7 @@ describe('RPC configuration saga unit test', () => {
       );
       startNode.mockImplementation(() => Promise.resolve({}));
       const dispatched = await dispatchedFunc(getConfig);
-      expect(getRpcConfig).toBeCalledTimes(1);
+      expect(getRpcConfig).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([getRpcConfigsFailure('error occurred')]);
     });
 
@@ -67,7 +67,7 @@ describe('RPC configuration saga unit test', () => {
       );
       startNode.mockImplementation(() => Promise.resolve({}));
       const dispatched = await dispatchedFunc(getConfig);
-      expect(getRpcConfig).toBeCalledTimes(1);
+      expect(getRpcConfig).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([getRpcConfigsFailure('error occurred')]);
     });
   });

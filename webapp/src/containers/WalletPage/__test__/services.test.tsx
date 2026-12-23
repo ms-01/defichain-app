@@ -19,7 +19,7 @@ describe('Wallet page service unit test', () => {
   it('should check for handleGetPaymentRequest', () => {
     const PersistentStore = mockPersistentStore(null, null);
     service.handleGetPaymentRequest();
-    expect(PersistentStore.get).toBeCalledTimes(1);
+    expect(PersistentStore.get).toHaveBeenCalledTimes(1);
   });
 
   it('should check for handleRemoveReceiveTxns', () => {
@@ -28,8 +28,8 @@ describe('Wallet page service unit test', () => {
       null
     );
     const data = service.handleRemoveReceiveTxns(handleRemoveReceiveTxns.uuid);
-    expect(PersistentStore.set).toBeCalledTimes(1);
-    expect(PersistentStore.get).toBeCalledTimes(1);
+    expect(PersistentStore.set).toHaveBeenCalledTimes(1);
+    expect(PersistentStore.get).toHaveBeenCalledTimes(1);
     expect(data).toBeInstanceOf(Array);
     expect(data).toEqual(expected.handleRemoveReceiveTxns);
   });
@@ -46,7 +46,7 @@ describe('Wallet page service unit test', () => {
     mockAxios(post);
     const test = await service.handelFetchWalletTxns(1, 0);
     expect(test).toEqual(expected.handelFetchWalletTxns);
-    expect(post).toBeCalledTimes(2);
+    expect(post).toHaveBeenCalledTimes(2);
   });
 
   it('should check for handleFetchPendingBalance', async () => {
@@ -56,7 +56,7 @@ describe('Wallet page service unit test', () => {
     mockAxios(post);
     const test = await service.handleFetchPendingBalance();
     expect(test).toEqual(expected.handleFetchPendingBalance);
-    expect(post).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('should check for getNewAddress', async () => {
@@ -67,7 +67,7 @@ describe('Wallet page service unit test', () => {
     mockAxios(post);
     const test = await service.getNewAddress(label, false);
     expect(test).toBe(expected.getNewAddress);
-    expect(post).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('should check for error in getNewAddress', async () => {
@@ -95,7 +95,7 @@ describe('Wallet page service unit test', () => {
       mockAxios(post);
       const test = await service.getNewAddress(label, false);
     } catch (err) {
-      expect(spy).toBeCalled();
+      expect(spy).toHaveBeenCalled();
       expect(err).toBeTruthy();
     }
   });
@@ -123,7 +123,7 @@ describe('Wallet page service unit test', () => {
       mockAxios(post);
       const test = await service.handleFetchPendingBalance();
     } catch (err) {
-      expect(spy).toBeCalled();
+      expect(spy).toHaveBeenCalled();
       expect(err).toBeTruthy();
     }
   });
@@ -139,7 +139,7 @@ describe('Wallet page service unit test', () => {
       mockAxios(post);
       const test = await service.handleFetchWalletBalance();
     } catch (err) {
-      expect(spy).toBeCalled();
+      expect(spy).toHaveBeenCalled();
       expect(err).toBeTruthy();
     }
   });
@@ -200,7 +200,7 @@ describe('Wallet page service unit test', () => {
       mockAxios(post);
       const test = await service.handelFetchWalletTxns(1, 0);
     } catch (err) {
-      expect(spy).toBeCalled();
+      expect(spy).toHaveBeenCalled();
       expect(err).toBeTruthy();
     }
   });
@@ -221,7 +221,7 @@ describe('Wallet page service unit test', () => {
       mockAxios(post);
       const test = await service.handelFetchWalletTxns(1, 0);
     } catch (err) {
-      expect(spy).toBeCalled();
+      expect(spy).toHaveBeenCalled();
       expect(err).toBeTruthy();
     }
   });

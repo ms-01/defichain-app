@@ -26,7 +26,7 @@ describe('Blockchain Page', () => {
       const blockNumber = 99;
       const data = await service.handleFetchBlockData(blockNumber);
       expect(data).toEqual(expected.handleFetchBlockData);
-      expect(post).toBeCalledTimes(2);
+      expect(post).toHaveBeenCalledTimes(2);
     });
 
     it('should check for error from getBlockHashData is comming handleFetchBlockData', async () => {
@@ -42,7 +42,7 @@ describe('Blockchain Page', () => {
         await service.handleFetchBlockData(blockNumber);
       } catch (err) {
         expect(err).toBe(errorMessage);
-        expect(post).toBeCalledTimes(1);
+        expect(post).toHaveBeenCalledTimes(1);
       }
     });
 
@@ -57,7 +57,7 @@ describe('Blockchain Page', () => {
         await service.handleFetchBlockData(blockNumber);
       } catch (err) {
         expect(err).toBe(errorMessage);
-        expect(post).toBeCalledTimes(2);
+        expect(post).toHaveBeenCalledTimes(2);
       }
     });
   });
@@ -70,7 +70,7 @@ describe('Blockchain Page', () => {
       mockAxios(post);
       const data = await service.handleFetchBlockCount();
       expect(data).toEqual(expected.handleFetchBlockCount);
-      expect(post).toBeCalledTimes(1);
+      expect(post).toHaveBeenCalledTimes(1);
     });
 
     it('should check for error in handleFetchBlockCount', async () => {
@@ -80,7 +80,7 @@ describe('Blockchain Page', () => {
         await service.handleFetchBlockCount();
       } catch (err) {
         expect(err).toBe(errorMessage);
-        expect(post).toBeCalledTimes(1);
+        expect(post).toHaveBeenCalledTimes(1);
       }
     });
   });
@@ -101,7 +101,7 @@ describe('Blockchain Page', () => {
       mockAxios(post);
       const data = await service.handelFetchBlocks(11, 10);
       expect(data).toEqual(expected.handelFetchBlocks);
-      expect(post).toBeCalledTimes(3);
+      expect(post).toHaveBeenCalledTimes(3);
     });
 
     it('should check for error in getBlockCount handelFetchBlocks', async () => {
@@ -119,7 +119,7 @@ describe('Blockchain Page', () => {
         await service.handelFetchBlocks(11, 10);
       } catch (err) {
         expect(err).toEqual(errorMessage);
-        expect(post).toBeCalledTimes(1);
+        expect(post).toHaveBeenCalledTimes(1);
       }
     });
 
@@ -138,7 +138,7 @@ describe('Blockchain Page', () => {
         await service.handelFetchBlocks(11, 10);
       } catch (err) {
         expect(err).toEqual(errorMessage);
-        expect(post).toBeCalledTimes(2);
+        expect(post).toHaveBeenCalledTimes(2);
       }
     });
 
@@ -157,7 +157,7 @@ describe('Blockchain Page', () => {
         await service.handelFetchBlocks(11, 10);
       } catch (err) {
         expect(err).toEqual(errorMessage);
-        expect(post).toBeCalledTimes(3);
+        expect(post).toHaveBeenCalledTimes(3);
       }
     });
   });
@@ -181,7 +181,7 @@ describe('Blockchain Page', () => {
       const pageSize = 10;
       const data = await service.handelFetchTxns(blockNumber, pageNo, pageSize);
       expect(data).toEqual(expected.handelFetchTxns);
-      expect(post).toBeCalledTimes(3);
+      expect(post).toHaveBeenCalledTimes(3);
     });
 
     it('should check for error if invalid data is passed to handelFetchTxns', async () => {
@@ -207,8 +207,8 @@ describe('Blockchain Page', () => {
         await service.handelFetchTxns(blockNumber, pageNo, pageSize);
       } catch (err) {
         expect(err).toBeTruthy();
-        expect(post).toBeCalledTimes(3);
-        expect(spy).toBeCalledTimes(1);
+        expect(post).toHaveBeenCalledTimes(3);
+        expect(spy).toHaveBeenCalledTimes(1);
       }
     });
 
@@ -230,7 +230,7 @@ describe('Blockchain Page', () => {
         await service.handelFetchTxns(blockNumber, pageNo, pageSize);
       } catch (err) {
         expect(err).toBe(errorMessage);
-        expect(post).toBeCalledTimes(1);
+        expect(post).toHaveBeenCalledTimes(1);
       }
     });
 
@@ -252,7 +252,7 @@ describe('Blockchain Page', () => {
         await service.handelFetchTxns(blockNumber, pageNo, pageSize);
       } catch (err) {
         expect(err).toBe(errorMessage);
-        expect(post).toBeCalledTimes(2);
+        expect(post).toHaveBeenCalledTimes(2);
       }
     });
 
@@ -274,7 +274,7 @@ describe('Blockchain Page', () => {
         await service.handelFetchTxns(blockNumber, pageNo, pageSize);
       } catch (err) {
         expect(err).toBe(errorMessage);
-        expect(post).toBeCalledTimes(3);
+        expect(post).toHaveBeenCalledTimes(3);
       }
     });
   });

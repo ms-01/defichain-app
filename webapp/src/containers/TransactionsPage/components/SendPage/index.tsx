@@ -34,7 +34,6 @@ import {
   isValidAddress,
   isValidDFCAddress,
 } from '../../../../utils/utility';
-import qs from 'query-string';
 import styles from '../../WalletPage.module.scss';
 import Spinner from '../../../../components/Svg/Spinner';
 import Header from '../../../HeaderComponent';
@@ -357,8 +356,8 @@ class SendPage extends Component<SendPageProps, SendPageState> {
       const end = uriData.indexOf('?');
       const toAddress = uriData.substring(start + 1, end);
       const queryData = uriData.substring(end + 1);
-      const params = qs.parse(queryData);
-      const amountData = params.amount;
+      const params = new URLSearchParams(queryData);
+      const amountData = params.get('amount') || '';
       this.updateAmountToSend({ target: { value: amountData } });
       this.setState({
         toAddress,

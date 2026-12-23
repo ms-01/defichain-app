@@ -28,8 +28,8 @@ describe('App Service', () => {
     });
     const data = service.getRpcConfig();
     expect(data).toEqual(testData.getRpcConfig);
-    expect(sendSync).toBeCalledTimes(1);
-    expect(ipc).toBeCalledTimes(1);
+    expect(sendSync).toHaveBeenCalledTimes(1);
+    expect(ipc).toHaveBeenCalledTimes(1);
   });
   it('should check for if iselectron is false', async () => {
     const data = await service.getRpcConfig();
@@ -47,8 +47,8 @@ describe('App Service', () => {
     });
     const data = service.stopNode();
     expect(data).toEqual(testData.getRpcConfig);
-    expect(sendSync).toBeCalledTimes(1);
-    expect(ipc).toBeCalledTimes(1);
+    expect(sendSync).toHaveBeenCalledTimes(1);
+    expect(ipc).toHaveBeenCalledTimes(1);
   });
   it('should check for stopNode if iselectron is false', async () => {
     const data = await service.stopNode();
@@ -64,7 +64,7 @@ describe('App Service', () => {
     });
     mockAxios(post);
     await service.importWallet(["m/44'/0'/0'/0/1"]);
-    expect(post).toBeCalledTimes(3);
+    expect(post).toHaveBeenCalledTimes(3);
   });
 
   it('should check for importWallet', async () => {
@@ -74,7 +74,7 @@ describe('App Service', () => {
       await service.importWallet(["m/44'/0'/0'/0/1"]);
     } catch (err) {
       expect(err).toEqual({});
-      expect(post).toBeCalledTimes(1);
+      expect(post).toHaveBeenCalledTimes(1);
     }
   });
 
@@ -92,9 +92,9 @@ describe('App Service', () => {
       on,
     });
     service.startNode({});
-    expect(send).toBeCalledTimes(1);
-    expect(on).toBeCalledTimes(1);
-    expect(spyon).toBeCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(on).toHaveBeenCalledTimes(1);
+    expect(spyon).toHaveBeenCalledTimes(1);
   });
 
   it('start node is false', () => {
@@ -111,8 +111,8 @@ describe('App Service', () => {
       on,
     });
     service.startNode({});
-    expect(send).toBeCalledTimes(1);
-    expect(on).toBeCalledTimes(1);
-    expect(spyon).toBeCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(on).toHaveBeenCalledTimes(1);
+    expect(spyon).toHaveBeenCalledTimes(1);
   });
 });
