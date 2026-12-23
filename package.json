@@ -105,6 +105,7 @@
     "afterSign": "electron-app/assets/notarize.js",
     "files": [
       "./electron-app/build",
+      "./electron-app/assets/icon",
       {
         "from": "./webapp/build/release/",
         "to": "./webapp",
