@@ -29,7 +29,7 @@ const errorMessage = 'Error Occurred';
 describe('Popover reducer', () => {
   const nextState = initialState;
   it('should return the initial state', () => {
-    const result = reducer(undefined, { type: undefined });
+    const result = reducer(undefined, { type: '' });
     expect(result).toEqual(nextState);
   });
 

@@ -12,9 +12,8 @@ import { i18nReducer } from 'react-redux-i18n';
 import swapReducer from '../containers/SwapPage/reducer';
 import liquidityReducer from '../containers/LiquidityPage/reducer';
 import transactionReducer from '../containers/TransactionsPage/reducer';
-import { RootState } from './rootTypes';
 
-export default combineReducers<RootState>({
+export default combineReducers({
   app: appReducer,
   wallet: walletReducer,
   settings: settingsReducer,
@@ -22,7 +21,7 @@ export default combineReducers<RootState>({
   masterNodes: masterNodesReducer,
   tokens: tokensReducer,
   syncstatus: syncStatusReducer,
-  i18n: i18nReducer,
+  i18n: i18nReducer as any,
   cli: cliReducer,
   popover: popoverReducer,
   swap: swapReducer,

@@ -25,6 +25,7 @@ describe('VerifyMnemonic component', () => {
     const wrapper = Enzyme.mount(
       <Router>
         <Provider store={store}>
+          <div />
           {/* <VerifyMnemonic {...routeComponentProps} {...props} /> */}
         </Provider>
       </Router>

@@ -25,6 +25,7 @@ describe('SettingsTabGeneralComponent', () => {
     };
     const wrapper = shallow(
       <Provider store={store}>
+        <div />
         {/* <SettingsTabGeneralComponent {...props} /> */}
       </Provider>
     );

@@ -291,4 +291,4 @@ const mapDispatchToProps = {
 export default connect(
   mapStateToProps,
   mapDispatchToProps
-)(CreateOrRestoreWalletPage);
+)(CreateOrRestoreWalletPage as any);
