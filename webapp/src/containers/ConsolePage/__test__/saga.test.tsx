@@ -32,7 +32,7 @@ describe('Console page saga unit test', () => {
       const dispatched = await dispatchedFunc(fetchDataForQuery, {
         query: 'defi-cli getnewaddress',
       });
-      expect(handleDataForQuery).toBeCalledTimes(1);
+      expect(handleDataForQuery).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchDataForQuerySuccess(testData)]);
     });
 
@@ -45,7 +45,7 @@ describe('Console page saga unit test', () => {
       const dispatched = await dispatchedFunc(fetchDataForQuery, {
         query: 'defi-cli getnewaddress',
       });
-      expect(handleDataForQuery).toBeCalledTimes(1);
+      expect(handleDataForQuery).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchDataForQueryFailure('error while fetching query'),
       ]);

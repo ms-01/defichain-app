@@ -33,7 +33,7 @@ describe('liquidity page service unit test', () => {
   //     networkName
   //   );
   //   console.log("data=================>", data)
-  //   expect(PersistentStore.get).toBeCalledTimes(1);
+  //   expect(PersistentStore.get).toHaveBeenCalledTimes(1);
   //   expect(data).toBeInstanceOf(Array);
   //   expect(data).toEqual(expected.);
   // });
@@ -47,8 +47,8 @@ describe('liquidity page service unit test', () => {
   //       handleRemoveReceiveTxns.uuid,
   //       networkName
   //     );
-  //     expect(PersistentStore.set).toBeCalledTimes(1);
-  //     expect(PersistentStore.get).toBeCalledTimes(1);
+  //     expect(PersistentStore.set).toHaveBeenCalledTimes(1);
+  //     expect(PersistentStore.get).toHaveBeenCalledTimes(1);
   //     expect(data).toBeInstanceOf(Array);
   //     expect(data).toEqual(expected.handleRemoveReceiveTxns);
   //   });
@@ -65,7 +65,7 @@ describe('liquidity page service unit test', () => {
   //     mockAxios(post);
   //     const test = await service.handelFetchWalletTxns(1, 0);
   //     expect(test).toEqual(expected.handelFetchWalletTxns);
-  //     expect(post).toBeCalledTimes(2);
+  //     expect(post).toHaveBeenCalledTimes(2);
   //   });
 
   // it('should check for handleSendData', async () => {
@@ -75,7 +75,7 @@ describe('liquidity page service unit test', () => {
   //   mockAxios(post);
   //   const test = await service.handleSendData();
   //   expect(test).toEqual(expected.handleSendData);
-  //   expect(post).toBeCalledTimes(1);
+  //   expect(post).toHaveBeenCalledTimes(1);
   // });
 
   // it('should check for handleFetchWalletBalance', async () => {
@@ -85,7 +85,7 @@ describe('liquidity page service unit test', () => {
   //   mockAxios(post);
   //   const test = await service.handleFetchWalletBalance();
   //   expect(test).toEqual(expected.handleFetchWalletBalance);
-  //   expect(post).toBeCalledTimes(1);
+  //   expect(post).toHaveBeenCalledTimes(1);
   // });
 
   //   it('should check for handleFetchPendingBalance', async () => {
@@ -95,7 +95,7 @@ describe('liquidity page service unit test', () => {
   //     mockAxios(post);
   //     const test = await service.handleFetchPendingBalance();
   //     expect(test).toEqual(expected.handleFetchPendingBalance);
-  //     expect(post).toBeCalledTimes(1);
+  //     expect(post).toHaveBeenCalledTimes(1);
   //   });
 
   //   it('should check for isValidAddress', async () => {
@@ -106,7 +106,7 @@ describe('liquidity page service unit test', () => {
   //     mockAxios(post);
   //     const test = await service.isValidAddress(param);
   //     expect(test).toBeTruthy();
-  //     expect(post).toBeCalledTimes(1);
+  //     expect(post).toHaveBeenCalledTimes(1);
   //   });
 
   // it('should check for sendToAddress if getTxnSize is 0', async () => {
@@ -119,8 +119,8 @@ describe('liquidity page service unit test', () => {
   //   mockAxios(post);
   //   const test = await service.sendToAddress(toAddress, amount);
   //   expect(test).toBe(expected.sendToAddress);
-  //   expect(post).toBeCalledTimes(1);
-  //   expect(utilMock).toBeCalledTimes(1);
+  //   expect(post).toHaveBeenCalledTimes(1);
+  //   expect(utilMock).toHaveBeenCalledTimes(1);
   // });
 
   //   it('should check for getNewAddress', async () => {
@@ -131,7 +131,7 @@ describe('liquidity page service unit test', () => {
   //     mockAxios(post);
   //     const test = await service.getNewAddress(label, false);
   //     expect(test).toBe(expected.getNewAddress);
-  //     expect(post).toBeCalledTimes(1);
+  //     expect(post).toHaveBeenCalledTimes(1);
   //   });
 
   //   it('should check for error in getNewAddress', async () => {
@@ -159,7 +159,7 @@ describe('liquidity page service unit test', () => {
   //       mockAxios(post);
   //       const test = await service.getNewAddress(label, false);
   //     } catch (err) {
-  //       expect(spy).toBeCalled();
+  //       expect(spy).toHaveBeenCalled();
   //       expect(err).toBeTruthy();
   //     }
   //   });
@@ -198,7 +198,7 @@ describe('liquidity page service unit test', () => {
   //       mockAxios(post);
   //       const test = await service.handleFetchPendingBalance();
   //     } catch (err) {
-  //       expect(spy).toBeCalled();
+  //       expect(spy).toHaveBeenCalled();
   //       expect(err).toBeTruthy();
   //     }
   //   });
@@ -214,7 +214,7 @@ describe('liquidity page service unit test', () => {
   //       mockAxios(post);
   //       const test = await service.handleFetchWalletBalance();
   //     } catch (err) {
-  //       expect(spy).toBeCalled();
+  //       expect(spy).toHaveBeenCalled();
   //       expect(err).toBeTruthy();
   //     }
   //   });
@@ -275,7 +275,7 @@ describe('liquidity page service unit test', () => {
   //       mockAxios(post);
   //       const test = await service.handelFetchWalletTxns(1, 0);
   //     } catch (err) {
-  //       expect(spy).toBeCalled();
+  //       expect(spy).toHaveBeenCalled();
   //       expect(err).toBeTruthy();
   //     }
   //   });
@@ -296,7 +296,7 @@ describe('liquidity page service unit test', () => {
   //       mockAxios(post);
   //       const test = await service.handelFetchWalletTxns(1, 0);
   //     } catch (err) {
-  //       expect(spy).toBeCalled();
+  //       expect(spy).toHaveBeenCalled();
   //       expect(err).toBeTruthy();
   //     }
   //   });

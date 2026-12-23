@@ -64,13 +64,13 @@ describe('Masternode page saga unit test', () => {
         Promise.resolve(testData.fetchMasternodesSuccess)
       );
       const dispatched = await dispatchedFunc(fetchMasterNodes);
-      expect(handleFetchMasterNodes).toBeCalledTimes(1);
+      expect(handleFetchMasterNodes).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchMasterNodes.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchMasterNodes);
-      expect(handleFetchMasterNodes).toBeCalledTimes(1);
+      expect(handleFetchMasterNodes).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchMasternodesSuccess({
           masternodes: [],
@@ -81,7 +81,7 @@ describe('Masternode page saga unit test', () => {
     it('should call api and dispatch failure action', async () => {
       handleFetchMasterNodes.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchMasterNodes);
-      expect(handleFetchMasterNodes).toBeCalledTimes(1);
+      expect(handleFetchMasterNodes).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchMasternodesFailure(errorObj.message)]);
     });
   });
@@ -103,7 +103,7 @@ describe('Masternode page saga unit test', () => {
       const dispatched = await dispatchedFunc(createMasterNodes, {
         payload: { masterNodeName },
       });
-      expect(handelCreateMasterNodes).toBeCalledTimes(1);
+      expect(handelCreateMasterNodes).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         createMasterNodeSuccess(testData.saga.handelCreateMasterNodes),
       ]);
@@ -116,7 +116,7 @@ describe('Masternode page saga unit test', () => {
       const dispatched = await dispatchedFunc(createMasterNodes, {
         payload: { masterNodeName },
       });
-      expect(handelCreateMasterNodes).toBeCalledTimes(1);
+      expect(handelCreateMasterNodes).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([createMasterNodeFailure(errorObj.message)]);
     });
   });
@@ -138,7 +138,7 @@ describe('Masternode page saga unit test', () => {
       const dispatched = await dispatchedFunc(masterNodeResign, {
         payload: { masterNodeHash },
       });
-      expect(handleResignMasterNode).toBeCalledTimes(1);
+      expect(handleResignMasterNode).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         resignMasterNodeSuccess(testData.saga.handleResignMasterNode),
       ]);
@@ -149,7 +149,7 @@ describe('Masternode page saga unit test', () => {
       const dispatched = await dispatchedFunc(masterNodeResign, {
         payload: { masterNodeHash },
       });
-      expect(handleResignMasterNode).toBeCalledTimes(1);
+      expect(handleResignMasterNode).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([resignMasterNodeFailure(errorObj.message)]);
     });
   });

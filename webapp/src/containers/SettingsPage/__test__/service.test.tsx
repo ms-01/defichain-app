@@ -56,7 +56,7 @@ describe('Settings page service', () => {
       const persistence = mockPersistentStore(null, null);
       const data = service.initialData();
       expect(data).toEqual(serviceTestData.initialData);
-      expect(persistence.get).toBeCalledTimes(10);
+      expect(persistence.get).toHaveBeenCalledTimes(10);
     });
 
     it('should check initalData if prelaunch is runing', () => {
@@ -79,7 +79,7 @@ describe('Settings page service', () => {
       const persistence = mockPersistentStore(null, null);
       const data = service.initialData();
       expect(data).toEqual(result);
-      expect(persistence.get).toBeCalledTimes(11);
+      expect(persistence.get).toHaveBeenCalledTimes(11);
     });
 
     it('should check initalData if prelaunch is failed', () => {
@@ -97,10 +97,10 @@ describe('Settings page service', () => {
       iselec.mockReturnValueOnce(true);
       const persistence = mockPersistentStore(null, null);
       const data = service.initialData();
-      expect(sendSync).toBeCalledTimes(1);
-      expect(notify).toBeCalledTimes(1);
+      expect(sendSync).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledTimes(1);
       expect(data).toEqual(serviceTestData.initialData);
-      expect(persistence.get).toBeCalledTimes(10);
+      expect(persistence.get).toHaveBeenCalledTimes(10);
     });
   });
 
@@ -119,7 +119,7 @@ describe('Settings page service', () => {
       };
       const PersistentStore = mockPersistentStore(null, null);
       const data = service.updateSettingsData(test);
-      expect(PersistentStore.set).toBeCalledTimes(12);
+      expect(PersistentStore.set).toHaveBeenCalledTimes(12);
       expect(data).toEqual(test);
     });
   });
@@ -168,8 +168,8 @@ describe('Settings page service', () => {
 
       iselec.mockReturnValueOnce(true);
       const data = service.disablePreLaunchStatus();
-      expect(sendSync).toBeCalledTimes(1);
-      expect(notify).toBeCalledTimes(1);
+      expect(sendSync).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledTimes(1);
       expect(data).toBeFalsy();
       notify.mockClear();
       iselec.mockClear();
@@ -199,7 +199,7 @@ describe('Settings page service', () => {
 
       iselec.mockReturnValueOnce(true);
       const data = service.enablePreLaunchStatus();
-      expect(sendSync).toBeCalledTimes(1);
+      expect(sendSync).toHaveBeenCalledTimes(1);
       expect(data).toBeTruthy();
       iselec.mockClear();
       ipc.mockClear();
@@ -222,8 +222,8 @@ describe('Settings page service', () => {
 
       iselec.mockReturnValueOnce(true);
       const data = service.enablePreLaunchStatus();
-      expect(sendSync).toBeCalledTimes(1);
-      expect(notify).toBeCalledTimes(1);
+      expect(sendSync).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledTimes(1);
       expect(data).toBeFalsy();
       notify.mockClear();
       iselec.mockClear();
@@ -236,7 +236,7 @@ describe('Settings page service', () => {
       const persistence = mockPersistentStore(DFI, null);
       const data = service.getAppConfigUnit();
       expect(data).toBe(DFI);
-      expect(persistence.get).toBeCalledTimes(1);
+      expect(persistence.get).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -245,14 +245,14 @@ describe('Settings page service', () => {
       const persistence = mockPersistentStore(DFI, null);
       const data = service.getAppConfigUnit();
       expect(data).toBe(DFI);
-      expect(persistence.get).toBeCalledTimes(1);
+      expect(persistence.get).toHaveBeenCalledTimes(1);
     });
 
     it('should check getAppConfigUnit if cache does not contain unit', () => {
       const persistence = mockPersistentStore(null, null);
       const data = service.getAppConfigUnit();
       expect(data).toBe(DEFAULT_UNIT);
-      expect(persistence.set).toBeCalledTimes(1);
+      expect(persistence.set).toHaveBeenCalledTimes(1);
     });
   });
 });

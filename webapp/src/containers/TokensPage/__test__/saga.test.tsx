@@ -68,13 +68,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.fetchTokensSuccess)
       );
       await dispatchedFunc(fetchTokens);
-      expect(handleFetchTokens).toBeCalledTimes(1);
+      expect(handleFetchTokens).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchTokens.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchTokens);
-      expect(handleFetchTokens).toBeCalledTimes(1);
+      expect(handleFetchTokens).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchTokensSuccess({
           tokens: [],
@@ -85,7 +85,7 @@ describe('Token page saga unit test', () => {
     it('should call api and dispatch failure action', async () => {
       handleFetchTokens.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchTokens);
-      expect(handleFetchTokens).toBeCalledTimes(1);
+      expect(handleFetchTokens).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchTokensFailure(errorObj.message)]);
     });
   });
@@ -107,7 +107,7 @@ describe('Token page saga unit test', () => {
       const dispatched = await dispatchedFunc(createTokens, {
         payload: { tokenData },
       });
-      expect(handleCreateTokens).toBeCalledTimes(1);
+      expect(handleCreateTokens).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         createTokenSuccess(testData.saga.handleCreateTokens),
       ]);
@@ -118,7 +118,7 @@ describe('Token page saga unit test', () => {
       const dispatched = await dispatchedFunc(createTokens, {
         payload: { tokenData },
       });
-      expect(handleCreateTokens).toBeCalledTimes(1);
+      expect(handleCreateTokens).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([createTokenFailure(errorObj.message)]);
     });
   });
@@ -140,7 +140,7 @@ describe('Token page saga unit test', () => {
       const dispatched = await dispatchedFunc(tokenDestroy, {
         payload: { tokenSymbol },
       });
-      expect(handleDestroyToken).toBeCalledTimes(1);
+      expect(handleDestroyToken).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         destroyTokenSuccess(testData.saga.handleDestroyToken),
       ]);
@@ -151,7 +151,7 @@ describe('Token page saga unit test', () => {
       const dispatched = await dispatchedFunc(tokenDestroy, {
         payload: { tokenSymbol },
       });
-      expect(handleDestroyToken).toBeCalledTimes(1);
+      expect(handleDestroyToken).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([destroyTokenFailure(errorObj.message)]);
     });
   });
@@ -173,7 +173,7 @@ describe('Token page saga unit test', () => {
       const dispatched = await dispatchedFunc(fetchToken, {
         payload: { tokenSymbol },
       });
-      expect(handleFetchToken).toBeCalledTimes(1);
+      expect(handleFetchToken).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchTokenInfoSuccess({
           tokenInfo: testData.saga.handleFetchToken,
@@ -186,7 +186,7 @@ describe('Token page saga unit test', () => {
       const dispatched = await dispatchedFunc(fetchToken, {
         payload: { tokenSymbol },
       });
-      expect(handleFetchToken).toBeCalledTimes(1);
+      expect(handleFetchToken).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchTokenInfoFailure(errorObj.message)]);
     });
   });

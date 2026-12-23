@@ -20,8 +20,8 @@ describe('Name of the group', () => {
     mockAxios(post);
     isBlockchainStarted(emmitter, {});
     jest.advanceTimersByTime(DIFF);
-    expect(post).toBeCalledTimes(1);
-    expect(setInterval).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(setInterval).toHaveBeenCalledTimes(1);
     expect(setInterval).toHaveBeenLastCalledWith(expect.any(Function), DIFF);
   });
 
@@ -32,8 +32,8 @@ describe('Name of the group', () => {
     mockAxios(post);
     isBlockchainStarted(emmitter, {});
     jest.advanceTimersByTime(DIFF * count);
-    expect(post).toBeCalledTimes(count);
-    expect(setInterval).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(count);
+    expect(setInterval).toHaveBeenCalledTimes(1);
     expect(setInterval).toHaveBeenLastCalledWith(expect.any(Function), DIFF);
   });
 });

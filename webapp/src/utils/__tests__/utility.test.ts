@@ -230,7 +230,7 @@ describe('utility', () => {
 
     const test = await utility.getTxnSize();
     expect(test).toEqual(expected.getTxnSize);
-    expect(post).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('validateSchema valid object', () => {
@@ -250,7 +250,7 @@ describe('utility', () => {
       data
     );
     expect(isValid).toBeFalsy();
-    expect(spy).toBeCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('should return empty array for token balances when there are no tokens', async () => {
@@ -258,7 +258,7 @@ describe('utility', () => {
     mockAxios(post);
     const result = await utility.handleFetchTokenBalanceList();
     expect(result).toEqual([]);
-    expect(post).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('should return smaller amount among between two numbers', () => {
@@ -329,7 +329,7 @@ describe('utility', () => {
     mockAxios(post);
     const test = await utility.isValidAddress(param);
     expect(test).toBeTruthy();
-    expect(post).toBeCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('should check for error isValidAddress', async () => {

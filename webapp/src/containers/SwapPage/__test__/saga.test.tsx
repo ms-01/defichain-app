@@ -97,13 +97,13 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.poolPairList)
       );
       await dispatchedFunc(fetchPoolPairList);
-      expect(handleFetchPoolPairList).toBeCalledTimes(1);
+      expect(handleFetchPoolPairList).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchPoolPairList.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchPoolPairList);
-      expect(handleFetchPoolPairList).toBeCalledTimes(1);
+      expect(handleFetchPoolPairList).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchPoolPairListSuccess([])]);
     });
   });
@@ -122,20 +122,20 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.saga.handleTestPoolSwapTo)
       );
       await dispatchedFunc(fetchTestPoolSwapTo);
-      expect(handleTestPoolSwapTo).toBeCalledTimes(1);
+      expect(handleTestPoolSwapTo).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleTestPoolSwapTo.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchTestPoolSwapTo);
-      expect(handleTestPoolSwapTo).toBeCalledTimes(1);
+      expect(handleTestPoolSwapTo).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchTestPoolSwapSuccessTo([])]);
     });
 
     it('should call api and dispatch failure action', async () => {
       handleTestPoolSwapTo.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchTestPoolSwapTo);
-      expect(handleTestPoolSwapTo).toBeCalledTimes(1);
+      expect(handleTestPoolSwapTo).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchTestPoolSwapFailureTo(errorObj.message),
       ]);
@@ -156,20 +156,20 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.handleTestPoolSwapFrom)
       );
       await dispatchedFunc(fetchTestPoolSwapFrom);
-      expect(handleTestPoolSwapFrom).toBeCalledTimes(1);
+      expect(handleTestPoolSwapFrom).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleTestPoolSwapFrom.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchTestPoolSwapFrom);
-      expect(handleTestPoolSwapFrom).toBeCalledTimes(1);
+      expect(handleTestPoolSwapFrom).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchTestPoolSwapSuccessFrom([])]);
     });
 
     it('should call api and dispatch failure action', async () => {
       handleTestPoolSwapFrom.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchTestPoolSwapFrom);
-      expect(handleTestPoolSwapFrom).toBeCalledTimes(1);
+      expect(handleTestPoolSwapFrom).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchTestPoolSwapFailureFrom(errorObj.message),
       ]);
@@ -193,13 +193,13 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchTokenBalanceList)
       );
       await dispatchedFunc(fetchTokenBalanceList);
-      expect(handleFetchTokenBalanceList).toBeCalledTimes(1);
+      expect(handleFetchTokenBalanceList).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchTokenBalanceList.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchTokenBalanceList);
-      expect(handleFetchTokenBalanceList).toBeCalledTimes(1);
+      expect(handleFetchTokenBalanceList).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchTokenBalanceListSuccess([])]);
     });
   });
@@ -218,20 +218,20 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.saga.handlePoolSwap)
       );
       await dispatchedFunc(poolSwap);
-      expect(handlePoolSwap).toBeCalledTimes(1);
+      expect(handlePoolSwap).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handlePoolSwap.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(poolSwap);
-      expect(handlePoolSwap).toBeCalledTimes(1);
+      expect(handlePoolSwap).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([poolSwapSuccess([])]);
     });
 
     it('should call api and dispatch failure action', async () => {
       handlePoolSwap.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(poolSwap);
-      expect(handlePoolSwap).toBeCalledTimes(1);
+      expect(handlePoolSwap).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([poolSwapFailure(errorObj.message)]);
     });
   });
@@ -250,20 +250,20 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchUtxoDFI)
       );
       await dispatchedFunc(fetchUtxoDfi);
-      expect(handleFetchUtxoDFI).toBeCalledTimes(1);
+      expect(handleFetchUtxoDFI).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchUtxoDFI.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchUtxoDfi);
-      expect(handleFetchUtxoDFI).toBeCalledTimes(1);
+      expect(handleFetchUtxoDFI).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchUtxoDfiSuccess([])]);
     });
 
     it('should call api and dispatch failure action', async () => {
       handleFetchUtxoDFI.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchUtxoDfi);
-      expect(handleFetchUtxoDFI).toBeCalledTimes(1);
+      expect(handleFetchUtxoDFI).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchUtxoDfiFailure(errorObj.message)]);
     });
   });
@@ -282,20 +282,20 @@ describe('Swap page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchTokenDFI)
       );
       await dispatchedFunc(fetchMaxAccountDfi);
-      expect(handleFetchTokenDFI).toBeCalledTimes(1);
+      expect(handleFetchTokenDFI).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchTokenDFI.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchMaxAccountDfi);
-      expect(handleFetchTokenDFI).toBeCalledTimes(1);
+      expect(handleFetchTokenDFI).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchMaxAccountDfiSuccess([])]);
     });
 
     it('should call api and dispatch failure action', async () => {
       handleFetchTokenDFI.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchMaxAccountDfi);
-      expect(handleFetchTokenDFI).toBeCalledTimes(1);
+      expect(handleFetchTokenDFI).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchMaxAccountDfiFailure(errorObj.message)]);
     });
   });

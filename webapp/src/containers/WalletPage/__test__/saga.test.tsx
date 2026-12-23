@@ -181,13 +181,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.saga.networkName)
       );
       await dispatchedFunc(addReceiveTxns);
-      expect(handleAddReceiveTxns).toBeCalledTimes(0);
+      expect(handleAddReceiveTxns).toHaveBeenCalledTimes(0);
     });
 
     it('should call api and dispatch failure action', async () => {
       handleAddReceiveTxns.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(addReceiveTxns);
-      expect(handleAddReceiveTxns).toBeCalledTimes(0);
+      expect(handleAddReceiveTxns).toHaveBeenCalledTimes(0);
       expect(dispatched).toEqual([
         addReceiveTxnsFailure('env.getState is not a function'),
       ]);
@@ -208,13 +208,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchTokens)
       );
       await dispatchedFunc(fetchTokens);
-      expect(handleFetchTokens).toBeCalledTimes(1);
+      expect(handleFetchTokens).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchTokens.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchTokens);
-      expect(handleFetchTokens).toBeCalledTimes(1);
+      expect(handleFetchTokens).toHaveBeenCalledTimes(1);
       const data = testData.saga.handleFetchTokens;
       expect(dispatched).toEqual([fetchTokensSuccess({ tokens: data })]);
     });
@@ -222,7 +222,7 @@ describe('Token page saga unit test', () => {
     it('should call api and dispatch failure action', async () => {
       handleFetchTokens.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchTokens);
-      expect(handleFetchTokens).toBeCalledTimes(1);
+      expect(handleFetchTokens).toHaveBeenCalledTimes(1);
       const error = 'env.getState is not a function';
       expect(dispatched).toEqual([fetchTokensFailure(errorObj.message)]);
     });
@@ -242,13 +242,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchAccounts)
       );
       await dispatchedFunc(fetchAccountTokens);
-      expect(handleFetchAccounts).toBeCalledTimes(1);
+      expect(handleFetchAccounts).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchAccounts.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchAccountTokens);
-      expect(handleFetchAccounts).toBeCalledTimes(1);
+      expect(handleFetchAccounts).toHaveBeenCalledTimes(1);
       const data = testData.saga.handleFetchAccounts;
       expect(dispatched).toEqual([
         fetchAccountTokensSuccess({ accountTokens: data }),
@@ -258,7 +258,7 @@ describe('Token page saga unit test', () => {
     it('should call api and dispatch failure action', async () => {
       handleFetchAccounts.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchAccountTokens);
-      expect(handleFetchAccounts).toBeCalledTimes(1);
+      expect(handleFetchAccounts).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchAccountTokensFailure(errorObj.message)]);
     });
   });
@@ -280,13 +280,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchWalletBalance)
       );
       await dispatchedFunc(fetchInstantBalance);
-      expect(handleFetchWalletBalance).toBeCalledTimes(1);
+      expect(handleFetchWalletBalance).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchWalletBalance.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchInstantBalance);
-      expect(handleFetchWalletBalance).toBeCalledTimes(1);
+      expect(handleFetchWalletBalance).toHaveBeenCalledTimes(1);
       const data = testData.saga.handleFetchWalletBalance;
       expect(dispatched).toEqual([fetchWalletBalanceSuccess(data)]);
     });
@@ -296,7 +296,7 @@ describe('Token page saga unit test', () => {
         Promise.reject(errorObj)
       );
       const dispatched = await dispatchedFunc(fetchInstantBalance);
-      expect(handleFetchWalletBalance).toBeCalledTimes(1);
+      expect(handleFetchWalletBalance).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchWalletBalanceFailure(errorObj.message)]);
     });
   });
@@ -315,13 +315,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchAccounts)
       );
       await dispatchedFunc(fetchAccountTokens);
-      expect(handleFetchAccounts).toBeCalledTimes(1);
+      expect(handleFetchAccounts).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchAccounts.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchAccountTokens);
-      expect(handleFetchAccounts).toBeCalledTimes(1);
+      expect(handleFetchAccounts).toHaveBeenCalledTimes(1);
       const data = testData.saga.handleFetchAccounts;
       expect(dispatched).toEqual([
         fetchAccountTokensSuccess({ accountTokens: data }),
@@ -331,7 +331,7 @@ describe('Token page saga unit test', () => {
     it('should call api and dispatch failure action', async () => {
       handleFetchAccounts.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(fetchAccountTokens);
-      expect(handleFetchAccounts).toBeCalledTimes(1);
+      expect(handleFetchAccounts).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([fetchAccountTokensFailure(errorObj.message)]);
     });
   });
@@ -353,13 +353,13 @@ describe('Token page saga unit test', () => {
         Promise.resolve(testData.saga.handleFetchPendingBalance)
       );
       await dispatchedFunc(fetchInstantPendingBalance);
-      expect(handleFetchPendingBalance).toBeCalledTimes(1);
+      expect(handleFetchPendingBalance).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleFetchPendingBalance.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchInstantPendingBalance);
-      expect(handleFetchPendingBalance).toBeCalledTimes(1);
+      expect(handleFetchPendingBalance).toHaveBeenCalledTimes(1);
       const data = testData.saga.handleFetchPendingBalance;
       expect(dispatched).toEqual([fetchPendingBalanceSuccess(data)]);
     });
@@ -369,7 +369,7 @@ describe('Token page saga unit test', () => {
         Promise.reject(errorObj)
       );
       const dispatched = await dispatchedFunc(fetchInstantPendingBalance);
-      expect(handleFetchPendingBalance).toBeCalledTimes(1);
+      expect(handleFetchPendingBalance).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         fetchPendingBalanceFailure(errorObj.message),
       ]);
@@ -388,13 +388,13 @@ describe('Token page saga unit test', () => {
     it('should call api and dispatch success action', async () => {
       handleRestartCriteria.mockImplementation(() => Promise.resolve([]));
       await dispatchedFunc(checkRestartCriteria);
-      expect(handleRestartCriteria).toBeCalledTimes(1);
+      expect(handleRestartCriteria).toHaveBeenCalledTimes(1);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
       handleRestartCriteria.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(checkRestartCriteria);
-      expect(handleRestartCriteria).toBeCalledTimes(1);
+      expect(handleRestartCriteria).toHaveBeenCalledTimes(1);
       const data = [];
       expect(dispatched).toEqual([checkRestartCriteriaRequestSuccess(data)]);
     });
@@ -402,7 +402,7 @@ describe('Token page saga unit test', () => {
     it('should call api and dispatch failure action', async () => {
       handleRestartCriteria.mockImplementation(() => Promise.reject(errorObj));
       const dispatched = await dispatchedFunc(checkRestartCriteria);
-      expect(handleRestartCriteria).toBeCalledTimes(1);
+      expect(handleRestartCriteria).toHaveBeenCalledTimes(1);
       expect(dispatched).toEqual([
         checkRestartCriteriaRequestFailure(errorObj.message),
       ]);
