@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-types */
 import Ajv from 'ajv';
 import axios from 'axios';
+import { EXPLORER_TX_URL } from '@defi_types/settings';
 
 import * as log from './electronLogger';
 import moment from 'moment';
@@ -1693,7 +1694,7 @@ export const isValidAddress = async (toAddress: string) => {
 };
 
 export const createChainURL = (tx: string): string => {
-  return `https://defiscan.live/transactions/${tx ?? ''}${
+  return `${EXPLORER_TX_URL}/${tx ?? ''}${
     getNetworkType() === TEST ? '?network=TestNet' : ''
   }`;
 };
