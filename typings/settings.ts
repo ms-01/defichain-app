@@ -14,4 +14,4 @@ export const MINOR_VERSION = 'minor';
 export const REINDEX_NODE_UPDATE =
   'Node version updated to minor/major version';
 export const RELEASE_NOTES_URL = 'https://github.com/ms-01/defichain-app/releases/tag/v';
-export const LICENSE_URL = 'https://github.com/ms-01/defichain-app/blob/v';
+export const LICENSE_URL = 'https://raw.githubusercontent.com/ms-01/defichain-app/refs/tags/v';
