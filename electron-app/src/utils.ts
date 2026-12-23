@@ -1,9 +1,6 @@
-import * as base64 from 'base-64';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as ps from 'ps-node';
-import * as utf8 from 'utf8';
-import cryptoJs from 'crypto-js';
 import { platform } from 'os';
 import ini from 'ini';
 import path from 'path';
@@ -119,11 +116,8 @@ export const writeFile = (filePath: string, data: any, append?: boolean) => {
 };
 
 export const generatePassword = () => {
-  //  Create 32 byte password
-  const salt = cryptoJs.lib.WordArray.random(32);
-  const encoded = base64.encode(salt.toString());
-  const bytes = base64.decode(encoded);
-  return utf8.decode(bytes);
+  // Create 32-byte random hex password using Node crypto
+  return crypto.randomBytes(32).toString('hex');
 };
 
 //  get default RPC auth

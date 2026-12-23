@@ -316,7 +316,10 @@ export function* setWalletExistingIfInConf(conf: any) {
     conf[network] != null &&
     conf[network]?.wallet != null &&
     conf[network]?.walletdir != null;
-  store.dispatch(setIsWalletCreatedRequest(isWalletCreatedConf));
+  const alreadyLoaded = Boolean(store.getState().wallet.isWalletCreatedFlag);
+  if (isWalletCreatedConf && !alreadyLoaded) {
+    store.dispatch(setIsWalletCreatedRequest(true));
+  }
 }
 
 export function* fetchChainInfo() {
@@ -445,12 +448,12 @@ export function* restoreWallet(action) {
 export function* restoreWalletStep() {
   yield call(enableMenuResetWalletBtn, true);
   yield call(shutDownNode);
-  yield call(fetchWalletReset);
+  yield put(fetchWalletReset());
   yield call(restartNodeSync);
-  yield call(fetchAccountTokensRequest);
-  yield call(fetchInstantBalanceRequest);
-  yield call(fetchInstantPendingBalanceRequest);
-  yield call(fetchPaymentRequest);
+  yield put(fetchAccountTokensRequest());
+  yield put(fetchInstantBalanceRequest());
+  yield put(fetchInstantPendingBalanceRequest());
+  yield put(fetchPaymentRequest());
   yield put({ type: restoreWalletSuccess.type });
   yield put(setIsWalletCreatedRequest(true));
 }
@@ -487,6 +490,7 @@ export function* restoreWalletViaRecent(action: any) {
     const resp = yield call(startRestoreViaRecent, action.payload, networkType);
     if (resp?.success) {
       yield call(restoreWalletStep);
+      history.push(WALLET_TOKENS_PATH);
       log.info(`Restore via recent successful`, 'restoreWalletViaRecent');
     } else {
       yield put({
