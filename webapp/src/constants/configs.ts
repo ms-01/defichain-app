@@ -159,7 +159,7 @@ export const TELEGRAM_ZH_HELP_LINK = 'https://t.me/defichain_ZH ';
 export const WECHAT_ZH_LINK = 'http://weixin.qq.com/r/0xz07DzEdmEJrXiP90nB';
 
 export const GITHUB_ISSUE_HELP_LINK =
-  'https://github.com/DeFiCh/app/wiki/How-to-submit-issues-for-Defi-App';
+  'https://github.com/ms-01/defichain-app/issues';
 export const DEFICHAIN_FAQ_HELP_LINK = `learn/#faq`;
 export const REDDIT_HELP_LINK = 'https://www.reddit.com/r/defiblockchain/';
 export const COMMUNITY_WIKI_LINK = 'https://defichain-wiki.com/';

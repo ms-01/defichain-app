@@ -5,7 +5,7 @@ labels: kind/feature
 ---
 
 <!-- Please only use this template for submitting enhancement requests for exisiting features.
-For new feature requests, kindly post them on <https://github.com/DeFiCh/app/discussions/categories/ideas> -->
+For new feature requests, kindly post them on <https://github.com/ms-01/defichain-app/discussions> -->
 
 #### Which feature is your request related to?
 

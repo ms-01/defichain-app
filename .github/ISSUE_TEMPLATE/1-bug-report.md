@@ -20,7 +20,7 @@ Please provide steps on how to reproduce the issue: 1. 2. 3. -->
 
 #### What are your environment parameters?
 
-- DeFiCh/app Version:
+- DeFi Wallet Version:
 - Operating System (OS): 
 – RAM (GB): 
 – CPU (Intel Core i5/i7/etc.): 
