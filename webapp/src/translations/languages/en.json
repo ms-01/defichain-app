@@ -1022,7 +1022,7 @@
   },
   "general": {
     "defiApp": "DeFi Wallet",
-    "updateFailed": "An error occurred while checking for a software update. Please manually download the latest release from defichain.live or GitHub. (Only download the app from official sources)",
+    "updateFailed": "An error occurred while checking for a software update. Please manually download the latest release from GitHub. (Only download the app from official sources)",
     "quitingApp": "Quitting DeFiChain app...",
     "doNotCloseWindow": "Do not turn off the computer while this window is still open."
   },
