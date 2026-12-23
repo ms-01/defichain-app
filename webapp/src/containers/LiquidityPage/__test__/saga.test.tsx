@@ -18,6 +18,7 @@ import {
   fetchPoolsharesSuccess,
   fetchPoolPairListRequest,
   fetchPoolPairListSuccess,
+  fetchPoolPairListFailure,
   fetchTokenBalanceListRequest,
   fetchTokenBalanceListSuccess,
   addPoolLiquidityRequest,
@@ -129,27 +130,35 @@ describe('Liquidity page saga unit test', () => {
   });
 
   describe('fetchPoolPairList', () => {
-    let handleFetchPoolPairList;
+    let getPoolPairsOcean;
     beforeEach(() => {
-      handleFetchPoolPairList = jest.spyOn(service, 'handleFetchPoolPairList');
+      getPoolPairsOcean = jest.spyOn(service, 'getPoolPairsOcean');
     });
     afterEach(() => {
-      handleFetchPoolPairList.mockRestore();
+      getPoolPairsOcean.mockRestore();
     });
     afterAll(jest.clearAllMocks);
     it('should call api and dispatch success action', async () => {
-      handleFetchPoolPairList.mockImplementation(() =>
+      getPoolPairsOcean.mockImplementation(() =>
         Promise.resolve(testData.poolPairList)
       );
-      await dispatchedFunc(fetchPoolPairList);
-      expect(handleFetchPoolPairList).toBeCalledTimes(1);
+      const dispatched = await dispatchedFunc(fetchPoolPairList);
+      expect(getPoolPairsOcean).toBeCalledTimes(1);
+      expect(dispatched).toEqual([fetchPoolPairListSuccess(testData.poolPairList)]);
     });
 
     it('should call api and dispatch success action when no data found', async () => {
-      handleFetchPoolPairList.mockImplementation(() => Promise.resolve([]));
+      getPoolPairsOcean.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchPoolPairList);
-      expect(handleFetchPoolPairList).toBeCalledTimes(1);
+      expect(getPoolPairsOcean).toBeCalledTimes(1);
       expect(dispatched).toEqual([fetchPoolPairListSuccess([])]);
+    });
+
+    it('should dispatch failure when Ocean API and local RPC both fail', async () => {
+      getPoolPairsOcean.mockRejectedValue(new Error('Ocean offline'));
+      const dispatched = await dispatchedFunc(fetchPoolPairList);
+      expect(getPoolPairsOcean).toBeCalledTimes(1);
+      expect(dispatched).toEqual([fetchPoolPairListFailure()]);
     });
   });
 
