@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import isEmpty from 'lodash/isEmpty';
 import { Nav, NavItem, NavLink } from 'reactstrap';
-import {
-  NavLink as RRNavLink,
-  withRouter,
-  RouteComponentProps,
-} from 'react-router-dom';
+import { NavLink as RRNavLink } from 'react-router-dom';
+import { withRouter, RouteComponentProps } from '../../utils/routerCompat';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
 import {
@@ -130,6 +127,15 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
       : lockWalletStart();
   };
 
+  const navLinkClassName = (path: string) =>
+    props.location.pathname.startsWith(path)
+      ? `${styles.navLink} ${styles.active}`
+      : styles.navLink;
+
+  const isBalancesActive =
+    props.location.pathname.startsWith(WALLET_BASE_PATH) ||
+    props.location.pathname === WALLET_PAGE_PATH;
+
   return (
     <div className={`${styles.sidebar} ${blur && styles.blur}`} disabled={blur}>
       <div className={`text-right m-2 mr-3 ${styles.iconSideBar}`}>
@@ -182,7 +188,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 className={`d-flex align-items-center justify-content-center flex-column p-0`}
                 to={WALLET_TOKENS_PATH}
-                exact
+                end
                 tag={RRNavLink}
               >
                 <div className={`${styles.navBadgeIcon} rounded-circle`}>
@@ -199,16 +205,13 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
             <NavItem className={styles.navItem}>
               <NavLink
                 to={WALLET_TOKENS_PATH}
-                exact
+                end
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
-                isActive={(_match: any, location: { pathname: string }) => {
-                  return (
-                    location.pathname.startsWith(WALLET_BASE_PATH) ||
-                    location.pathname === WALLET_PAGE_PATH
-                  );
-                }}
+                className={
+                  isBalancesActive
+                    ? `${styles.navLink} ${styles.active}`
+                    : styles.navLink
+                }
               >
                 <MdAccountBalanceWallet />
                 {I18n.t('containers.sideBar.balances')}
@@ -218,8 +221,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 to={TRASACTIONS_PATH}
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
+                className={navLinkClassName(TRASACTIONS_PATH)}
               >
                 <MdSwapVert />
                 {I18n.t('containers.sideBar.transactions')}
@@ -229,8 +231,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 to={LIQUIDITY_PATH}
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
+                className={navLinkClassName(LIQUIDITY_PATH)}
               >
                 <MdPieChart />
                 {I18n.t('containers.sideBar.liquidity')}
@@ -241,8 +242,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 to={SWAP_PATH}
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
+                className={navLinkClassName(SWAP_PATH)}
               >
                 <MdSwapHoriz />
                 {I18n.t('containers.sideBar.dex')}
@@ -252,8 +252,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 to={TOKENS_PATH}
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
+                className={navLinkClassName(TOKENS_PATH)}
               >
                 <MdToll />
                 {I18n.t('containers.sideBar.tokens')}
@@ -263,8 +262,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 to={BLOCKCHAIN_BASE_PATH}
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
+                className={navLinkClassName(BLOCKCHAIN_BASE_PATH)}
               >
                 <MdViewWeek />
                 {I18n.t('containers.sideBar.blockchain')}
@@ -274,8 +272,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               <NavLink
                 to={MASTER_NODES_PATH}
                 tag={RRNavLink}
-                className={styles.navLink}
-                activeClassName={styles.active}
+                className={navLinkClassName(MASTER_NODES_PATH)}
               >
                 <MdDns />
                 {I18n.t('containers.sideBar.masterNodes')}
@@ -293,8 +290,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
             <NavLink
               to={CONSOLE_RPC_CALL_BASE_PATH}
               tag={RRNavLink}
-              className={styles.navLink}
-              activeClassName={styles.active}
+              className={navLinkClassName(CONSOLE_RPC_CALL_BASE_PATH)}
               title={I18n.t('containers.sideBar.console')}
             >
               <HiTerminal />
@@ -305,8 +301,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
             <NavLink
               to={HELP_PATH}
               tag={RRNavLink}
-              className={styles.navLink}
-              activeClassName={styles.active}
+              className={navLinkClassName(HELP_PATH)}
               title={I18n.t('containers.sideBar.help')}
             >
               <MdHelp />
@@ -317,8 +312,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
             <NavLink
               to={SETTING_PATH}
               tag={RRNavLink}
-              className={styles.navLink}
-              activeClassName={styles.active}
+              className={navLinkClassName(SETTING_PATH)}
               title={I18n.t('containers.sideBar.settings')}
             >
               <MdSettings />

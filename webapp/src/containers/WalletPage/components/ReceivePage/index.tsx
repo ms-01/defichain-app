@@ -4,7 +4,8 @@ import { Button, ButtonGroup } from 'reactstrap';
 import { MdArrowBack, MdAdd } from 'react-icons/md';
 import PaymentRequestList from './PaymentRequestList';
 import { I18n } from 'react-redux-i18n';
-import { NavLink as RRNavLink, RouteComponentProps } from 'react-router-dom';
+import { NavLink as RRNavLink } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import {
   WALLET_PAGE_PATH,
   WALLET_CREATE_RECEIVE_REQUEST,

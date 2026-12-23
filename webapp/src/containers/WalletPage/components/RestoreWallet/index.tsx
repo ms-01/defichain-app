@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { MdArrowBack, MdErrorOutline } from 'react-icons/md';
 import { I18n } from 'react-redux-i18n';
-import { NavLink, RouteComponentProps } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import {
   Button,
   Col,

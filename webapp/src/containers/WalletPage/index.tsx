@@ -10,7 +10,8 @@ import {
   MdArrowBack,
 } from 'react-icons/md';
 
-import { NavLink as RRNavLink, RouteComponentProps } from 'react-router-dom';
+import { NavLink as RRNavLink } from 'react-router-dom';
+import { RouteComponentProps } from '../../utils/routerCompat';
 import StatCard from '../../components/StatCard';
 import WalletTxns from './components/WalletTxnsNew';
 import {

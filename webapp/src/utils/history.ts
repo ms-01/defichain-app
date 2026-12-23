@@ -1,3 +1,7 @@
 import { createBrowserHistory } from 'history';
 
-export const history = createBrowserHistory();
+const baseHistory = createBrowserHistory();
+
+export const history = Object.assign(baseHistory, {
+  goBack: () => baseHistory.back(),
+});

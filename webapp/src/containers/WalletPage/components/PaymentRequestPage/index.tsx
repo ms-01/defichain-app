@@ -5,7 +5,8 @@ import { Helmet } from 'react-helmet';
 import { I18n } from 'react-redux-i18n';
 import { Button, ButtonGroup } from 'reactstrap';
 import { MdArrowBack, MdDelete } from 'react-icons/md';
-import { NavLink, RouteComponentProps, Redirect } from 'react-router-dom';
+import { NavLink, Navigate } from 'react-router-dom';
+import { RouteComponentProps } from '../../../../utils/routerCompat';
 import KeyValueLi from '../../../../components/KeyValueLi';
 import {
   WALLET_PAGE_PATH,
@@ -45,7 +46,7 @@ const PaymentRequestPage: React.FunctionComponent<PaymentRequestPageProps> = (
   const { label, amount, time, message, address, unit } = txns || {};
 
   if (!address) {
-    return <Redirect to={WALLET_PAGE_PATH} />;
+    return <Navigate to={WALLET_PAGE_PATH} replace />;
   }
 
   return (
