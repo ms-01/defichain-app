@@ -1,4 +1,4 @@
-import { app, shell } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import Wallet from '../controllers/wallets';
 import {
   DARWIN,
@@ -23,6 +23,7 @@ export default class AppMenu {
             label: 'Backup Wallet',
             enabled: !!isWalletLoaded,
             click(item, bw) {
+              if (!(bw instanceof BrowserWindow)) return;
               const wallet = new Wallet();
               wallet.startBackupWallet(bw);
             },
@@ -31,12 +32,14 @@ export default class AppMenu {
             label: 'Reindex Wallet',
             enabled: !!isWalletLoaded,
             click(item, bw) {
+              if (!(bw instanceof BrowserWindow)) return;
               bw.webContents.send(ON_REINDEX_REQUEST);
             },
           },
           {
             label: 'Download Snapshot',
             click(item, bw) {
+              if (!(bw instanceof BrowserWindow)) return;
               onSnapshotDataRequest(bw);
             },
           },

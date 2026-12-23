@@ -9,8 +9,7 @@ const config = {
     typescript: {
         configFile: join(rootDir, '/tsconfig.json'),
     },
-    eslint: { enabled: false, files: '../src/**/*.{ts,tsx}' },
-    logger: { infrastructure: 'console', issues: 'console', devServer: true },
+    logger: { logLevel: 'warn' },
 };
 
 export const forkTsCheckerWebpackPlugin = new ForkTsCheckerWebpackPlugin(

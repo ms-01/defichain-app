@@ -1,6 +1,6 @@
 import React from 'react';
 import MasterNodeDetailPage from '../components/MasterNodeDetailPage';
-import { match } from 'react-router';
+import type { match } from 'react-router';
 import { Provider } from 'react-redux';
 import store from '../../../app/rootStore';
 import { shallow } from 'enzyme';

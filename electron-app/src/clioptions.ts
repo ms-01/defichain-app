@@ -8,6 +8,7 @@ interface Options {
 
 function parseOptions(): Options {
   program
+    .allowUnknownOption(true)
     .option('-l, --logLevel <level>', 'Log level (debug, silent.. etc)', 'info')
     .option('-d, --debug <boolean>', 'Debug flag', false)
     .parse(process.argv);

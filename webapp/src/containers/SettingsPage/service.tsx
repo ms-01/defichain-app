@@ -39,7 +39,7 @@ import {
   LIST_ACCOUNTS_PAGE_SIZE,
   DEFAULT_DFI_FOR_ACCOUNT_TO_ACCOUNT,
   FI,
-  // REGTEST,
+  REGTEST,
 } from '../../constants';
 import showNotification from '../../utils/notifications';
 import PersistentStore from '../../utils/persistentStore';
@@ -103,7 +103,7 @@ export const getNetWorkList = () => {
       value: MAINNET,
     },
     { label: 'containers.settings.testnet', value: TESTNET },
-    // { label: 'containers.settings.regnet', value: REGTEST },
+    { label: 'containers.settings.regnet', value: REGTEST },
   ];
 };
 

@@ -107,7 +107,14 @@ async function downloadExtractAndCopy(
 
 function getUrl(platform, version, artifact) {
   if (artifact) return artifact;
-  const githubReleaseUrlBase = `https://github.com/DeFiCh/ain/releases/download/v${version}`;
+  const releaseRepo =
+    process.env.AIN_RELEASE_REPO ||
+    (nodePackageJson.config && nodePackageJson.config.ainReleaseRepo) ||
+    'DeFiCh/ain';
+  const baseOverride = process.env.AIN_RELEASE_BASE_URL;
+  const githubReleaseUrlBase = baseOverride
+    ? baseOverride.replace(/\/+$/, '')
+    : `https://github.com/${releaseRepo}/releases/download/v${version}`;
   const platformSuffix = getPlatformUrlSuffix(platform);
   const fileName = `defichain-${version}-${platformSuffix}`;
   return `${githubReleaseUrlBase}/${fileName}`;

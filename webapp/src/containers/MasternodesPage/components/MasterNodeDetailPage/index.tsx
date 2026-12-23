@@ -40,9 +40,9 @@ interface MasterNodeDetailPageProps extends RouteComponentProps<RouteProps> {
   resignedMasterNodeData: string;
   isErrorResigningMasterNode: string;
   resignMasterNode: (masterNodeHash: string) => void;
-  openMasternodeUpdateRestartModal: ({
-    isOpen: boolean,
-    masternode: MasterNodeObject,
+  openMasternodeUpdateRestartModal: (payload: {
+    isOpen: boolean;
+    masternode: MasterNodeObject;
   }) => void;
 }
 

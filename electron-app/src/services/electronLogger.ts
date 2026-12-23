@@ -32,7 +32,7 @@ const error = (text: string, shouldLogConsole: boolean = true) => {
 };
 
 const logFilePath = () => {
-  return ElectronLogger.transports.file.findLogPath();
+  return ElectronLogger.transports.file.getFile().path;
 };
 
 export { info, error, logFilePath };

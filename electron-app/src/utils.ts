@@ -1,4 +1,5 @@
 import * as base64 from 'base-64';
+import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as ps from 'ps-node';
 import * as utf8 from 'utf8';
@@ -136,7 +137,13 @@ export const getRpcAuth = (rpcuser: string) => {
 };
 
 export const formatRPCAuth = (rpcuser: string, rpcpassword: string) => {
-  return `${rpcuser}:${rpcpassword}`;
+  // Standard Bitcoin Core / DeFiChain v4.2.7 salted HMAC-SHA256 format: <user>:<salt>$<hash>
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto
+    .createHmac('sha256', salt)
+    .update(rpcpassword)
+    .digest('hex');
+  return `${rpcuser}:${salt}$${hash}`;
 };
 
 export const getProcesses = (args: any): Promise<any> => {

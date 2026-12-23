@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-types */
 import Ajv from 'ajv';
 import axios from 'axios';
-import { setup } from 'axios-cache-adapter';
 
 import * as log from './electronLogger';
 import moment from 'moment';
@@ -144,7 +143,7 @@ export interface CoinPriceData {
   [key: number]: number;
 }
 
-export const validateSchema = (schema, data) => {
+export const validateSchema = (schema, data): boolean => {
   const ajv = new Ajv({ allErrors: true });
   const validate = ajv.compile(schema);
   const valid = validate(data);
@@ -996,16 +995,24 @@ export const getTotalBlocks = async () => {
   return data as any;
 };
 
-const api = setup({
-  // `axios` options
-  baseURL: `${STATS_API_BASE_URL}`,
-  cache: {
-    maxAge: 30 * 1000,
-    exclude: {
-      query: false,
-    },
-  },
-});
+const createCachedClient = (baseURL: string, maxAgeMs: number) => {
+  const client = axios.create({ baseURL });
+  const cache = new Map<string, { expires: number; data: any }>();
+  const origGet = client.get.bind(client);
+  client.get = (async (url: string, config?: any) => {
+    const key = `${url}|${JSON.stringify(config?.params || {})}`;
+    const hit = cache.get(key);
+    if (hit && hit.expires > Date.now()) {
+      return hit.data;
+    }
+    const resp = await origGet(url, config);
+    cache.set(key, { expires: Date.now() + maxAgeMs, data: resp });
+    return resp;
+  }) as typeof client.get;
+  return client;
+};
+
+const api = createCachedClient(`${STATS_API_BASE_URL}`, 30 * 1000);
 export const getStatsYieldFarming = async (lpDailyDfiReward: number) => {
   try {
     return await getYieldFarming(lpDailyDfiReward);
@@ -1034,16 +1041,7 @@ export const getPoolStatsFromAPI = async (lpDailyDfiReward: number) => {
   return poolStats;
 };
 
-const oceanAPI = setup({
-  // `axios` options
-  baseURL: `${STATS_API_BLOCK_URL}`,
-  cache: {
-    maxAge: 30 * 1000,
-    exclude: {
-      query: false,
-    },
-  },
-});
+const oceanAPI = createCachedClient(`${STATS_API_BLOCK_URL}`, 30 * 1000);
 export const getStatsFromOcean = async () => {
   const network = getNetworkType();
   const result: any = await oceanAPI.get(`${network}net/poolpairs?size=200`, {
@@ -1311,16 +1309,7 @@ export const getHighestAmountAddressForSymbol = async (
   return { address, amount: maxAmount };
 };
 
-const coingeckoApi = setup({
-  // `axios` options
-  baseURL: `${COINGECKO_API_BASE_URL}`,
-  cache: {
-    maxAge: 300,
-    exclude: {
-      query: false,
-    },
-  },
-});
+const coingeckoApi = createCachedClient(`${COINGECKO_API_BASE_URL}`, 300);
 export const getCoinPriceInUSD = async (conversionCurrency: string) => {
   const ids = getIDs();
   const { data } = await coingeckoApi.get(

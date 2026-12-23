@@ -39,12 +39,14 @@ import { shutDownNode } from '../../worker/queue';
 import {
   MAINNET,
   TESTNET,
+  REGTEST,
   DEFAULT_MAINNET_CONNECT,
   DEFAULT_TESTNET_CONNECT,
   DEFAULT_MAINNET_PORT,
   DEFAULT_TESTNET_PORT,
   BLOCKCHAIN_INFO_CHAIN_MAINNET,
   BLOCKCHAIN_INFO_CHAIN_TEST,
+  BLOCKCHAIN_INFO_CHAIN_REGTEST,
 } from '../../constants';
 import { fetchWalletMapRequest, lockWalletStart } from '../WalletPage/reducer';
 import { history } from '../../utils/history';
@@ -86,6 +88,9 @@ export function* getSettings() {
   }
   if (chain === BLOCKCHAIN_INFO_CHAIN_MAINNET) {
     network = MAINNET;
+  }
+  if (chain === BLOCKCHAIN_INFO_CHAIN_REGTEST) {
+    network = REGTEST;
   }
   try {
     const data = yield call(initialData);
