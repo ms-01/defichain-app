@@ -3,6 +3,10 @@ import {
   RPC_V as RPCVersion,
   SITE_URL_ZHS,
   SITE_URL_ZHT,
+  EXPLORER_BASE_URL,
+  EXPLORER_BLOCKS_URL,
+  EXPLORER_ADDRESS_URL,
+  EXPLORER_DEX_URL,
 } from '@defi_types/settings';
 import PersistentStore from '../utils/persistentStore';
 import {
@@ -167,12 +171,12 @@ export const LEARN_MORE_ABOUT_BITCOIN_LINK =
   'https://en.bitcoin.it/wiki/Seed_phrase#:~:text=A%20seed%20phrase%2C%20seed%20recovery,write%20it%20down%20on%20paper';
 
 
-export const DEFICHAIN_BLOCKS = 'https://defiscan.live/blocks';
-export const DEFICHAIN_ADDRESS = 'https://defiscan.live/address';
-export const DEX_EXPLORER_BASE_LINK = 'https://defiscan.live/dex';
+export const DEFICHAIN_BLOCKS = EXPLORER_BLOCKS_URL;
+export const DEFICHAIN_ADDRESS = EXPLORER_ADDRESS_URL;
+export const DEX_EXPLORER_BASE_LINK = EXPLORER_DEX_URL;
 export const DEFICHAIN_ANALYTICS = 'https://www.defichain-analytics.com/';
 
-export const DEFICHAIN_SCAN = 'https://defiscan.live/';
+export const DEFICHAIN_SCAN = `${EXPLORER_BASE_URL}/`;
 
 export const IS_DEX_INTRO_SEEN = 'isDexIntroSeen';
 export const SLIPPAGE_TOLERANCE = 'slippageTolerance';

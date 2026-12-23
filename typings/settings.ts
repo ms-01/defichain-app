@@ -15,3 +15,8 @@ export const REINDEX_NODE_UPDATE =
   'Node version updated to minor/major version';
 export const RELEASE_NOTES_URL = 'https://github.com/ms-01/defichain-app/releases/tag/v';
 export const LICENSE_URL = 'https://raw.githubusercontent.com/ms-01/defichain-app/refs/tags/v';
+export const EXPLORER_BASE_URL = 'https://defiscan.defichain.live';
+export const EXPLORER_BLOCKS_URL = `${EXPLORER_BASE_URL}/blocks`;
+export const EXPLORER_ADDRESS_URL = `${EXPLORER_BASE_URL}/address`;
+export const EXPLORER_DEX_URL = `${EXPLORER_BASE_URL}/dex`;
+export const EXPLORER_TX_URL = `${EXPLORER_BASE_URL}/transactions`;
