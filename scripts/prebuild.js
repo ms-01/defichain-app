@@ -64,11 +64,32 @@ async function downloadExtractAndCopy(
   binDir,
   tempDir
 ) {
+  const binFileName = 'defid' + (platform == 'win' ? '.exe' : '');
+  const cliFileName = 'defi-cli' + (platform == 'win' ? '.exe' : '');
+  const binFilePath = `${binDir}/${binFileName}`;
+
+  const localBinDir = process.env.PREBUILD_LOCAL_BIN_DIR;
+  if (localBinDir) {
+    const srcDefid = path.join(localBinDir, binFileName);
+    const srcCli = path.join(localBinDir, cliFileName);
+    console.log(`> local mode: copying from ${localBinDir} => ${binDir}`);
+    await fs.rm(binFilePath, { force: true });
+    await fs.copyFile(srcDefid, binFilePath);
+    if (platform !== 'win') await fs.chmod(binFilePath, 0755);
+    try {
+      const cliDst = path.join(binDir, cliFileName);
+      await fs.rm(cliDst, { force: true });
+      await fs.copyFile(srcCli, cliDst);
+      if (platform !== 'win') await fs.chmod(cliDst, 0755);
+    } catch {
+      // defi-cli is optional for packaging
+    }
+    return;
+  }
+
   const packageUrl = getUrl(platform, version, artifact);
   const fileName = path.basename(packageUrl);
   const filePath = `${tempDir}/${fileName}`;
-  const binFileName = 'defid' + (platform == 'win' ? '.exe' : '');
-  const binFilePath = `${binDir}/${binFileName}`;
 
   console.log(`plaform: ${platform}`);
   console.log(`package url: ${packageUrl}`);
