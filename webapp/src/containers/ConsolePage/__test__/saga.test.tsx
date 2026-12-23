@@ -21,12 +21,12 @@ describe('Console page saga unit test', () => {
   describe('fetchDataForQuery method', () => {
     let handleDataForQuery;
     beforeEach(() => {
-      handleDataForQuery = jest.spyOn(service, 'handleDataForQuery');
+      handleDataForQuery = vi.spyOn(service, 'handleDataForQuery');
     });
     afterEach(() => {
       handleDataForQuery.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleDataForQuery.mockImplementation(() => Promise.resolve(testData));
       const dispatched = await dispatchedFunc(fetchDataForQuery, {

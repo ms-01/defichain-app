@@ -53,12 +53,12 @@ describe('Masternode page saga unit test', () => {
   describe('fetchMasternodesRequest', () => {
     let handleFetchMasterNodes;
     beforeEach(() => {
-      handleFetchMasterNodes = jest.spyOn(service, 'handleFetchMasterNodes');
+      handleFetchMasterNodes = vi.spyOn(service, 'handleFetchMasterNodes');
     });
     afterEach(() => {
       handleFetchMasterNodes.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchMasterNodes.mockImplementation(() =>
         Promise.resolve(testData.fetchMasternodesSuccess)
@@ -90,12 +90,12 @@ describe('Masternode page saga unit test', () => {
     let handelCreateMasterNodes;
     const masterNodeName = 'TestMasterNode';
     beforeEach(() => {
-      handelCreateMasterNodes = jest.spyOn(service, 'handelCreateMasterNodes');
+      handelCreateMasterNodes = vi.spyOn(service, 'handelCreateMasterNodes');
     });
     afterEach(() => {
       handelCreateMasterNodes.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handelCreateMasterNodes.mockImplementation(() =>
         Promise.resolve(testData.saga.handelCreateMasterNodes)
@@ -125,12 +125,12 @@ describe('Masternode page saga unit test', () => {
     let handleResignMasterNode;
     const masterNodeHash = 'TestMasterNodeHash';
     beforeEach(() => {
-      handleResignMasterNode = jest.spyOn(service, 'handleResignMasterNode');
+      handleResignMasterNode = vi.spyOn(service, 'handleResignMasterNode');
     });
     afterEach(() => {
       handleResignMasterNode.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleResignMasterNode.mockImplementation(() =>
         Promise.resolve(testData.saga.handleResignMasterNode)
@@ -161,9 +161,9 @@ describe('Masternode page saga unit test', () => {
     let isElectron;
     beforeEach(() => {
       genObject = handleRestartNode();
-      getAddressInfo = jest.spyOn(service, 'getAddressInfo');
-      isElectron = jest.spyOn(electronFunc, 'isElectron');
-      restartNode = jest.spyOn(electronFunc, 'restartNode');
+      getAddressInfo = vi.spyOn(service, 'getAddressInfo');
+      isElectron = vi.spyOn(electronFunc, 'isElectron');
+      restartNode = vi.spyOn(electronFunc, 'restartNode');
     });
     afterEach(() => {
       getAddressInfo.mockRestore();

@@ -14,7 +14,7 @@ import * as Utility from '../../../utils/utility';
 import { MAINNET } from '../../../constants';
 describe('Token Page service unit test', () => {
   it('should return rpc client info', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: getAddressInfo,
     });
     mockAxios(post);
@@ -26,7 +26,7 @@ describe('Token Page service unit test', () => {
 
   it('should check for errors when address is empty in getAddressInfo', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);
@@ -39,7 +39,7 @@ describe('Token Page service unit test', () => {
   });
 
   it('should update token handleUpdateTokens', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: handleUpdateTokens,
     });
     mockAxios(post);
@@ -49,7 +49,7 @@ describe('Token Page service unit test', () => {
 
   it('should check for errors while updating token', async () => {
     try {
-      const post = jest.fn().mockResolvedValueOnce({
+      const post = vi.fn().mockResolvedValueOnce({
         data: handleUpdateTokens,
       });
       mockAxios(post);
@@ -60,7 +60,7 @@ describe('Token Page service unit test', () => {
   });
 
   it('should return hash for token in handleMintToken', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: handleMintTokens,
     });
     mockAxios(post);
@@ -70,7 +70,7 @@ describe('Token Page service unit test', () => {
 
   it('should check for errors in handleMintTokens', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);

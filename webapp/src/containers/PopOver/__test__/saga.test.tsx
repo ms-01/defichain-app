@@ -15,17 +15,17 @@ describe('Console page saga unit test', () => {
 
   describe('backupLoadingStart method', () => {
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
     it('should call api and dispatch success action', async () => {
-      const mockObj = jest
+      const mockObj = vi
         .spyOn(updateRenderer, 'backupWallet')
         .mockResolvedValue(true);
       const dispatched = await dispatchedFunc(backupWalletbeforeUpdate);
       expect(dispatched).toEqual([showUpdateAvailable()]);
     });
     it('should call api and dispatch success action', async () => {
-      const mockObj = jest
+      const mockObj = vi
         .spyOn(updateRenderer, 'backupWallet')
         .mockResolvedValue(false);
       const dispatched = await dispatchedFunc(backupWalletbeforeUpdate);

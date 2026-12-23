@@ -69,7 +69,7 @@ describe('liquidity page service unit test', () => {
   //   });
 
   // it('should check for handleSendData', async () => {
-  //   const post = jest.fn().mockResolvedValueOnce({
+  //   const post = vi.fn().mockResolvedValueOnce({
   //     data: getBalance,
   //   });
   //   mockAxios(post);
@@ -79,7 +79,7 @@ describe('liquidity page service unit test', () => {
   // });
 
   // it('should check for handleFetchWalletBalance', async () => {
-  //   const post = jest.fn().mockResolvedValueOnce({
+  //   const post = vi.fn().mockResolvedValueOnce({
   //     data: getBalance,
   //   });
   //   mockAxios(post);
@@ -89,7 +89,7 @@ describe('liquidity page service unit test', () => {
   // });
 
   //   it('should check for handleFetchPendingBalance', async () => {
-  //     const post = jest.fn().mockResolvedValueOnce({
+  //     const post = vi.fn().mockResolvedValueOnce({
   //       data: getBalances,
   //     });
   //     mockAxios(post);
@@ -99,7 +99,7 @@ describe('liquidity page service unit test', () => {
   //   });
 
   //   it('should check for isValidAddress', async () => {
-  //     const post = jest.fn().mockResolvedValueOnce({
+  //     const post = vi.fn().mockResolvedValueOnce({
   //       data: validateAddress,
   //     });
   //     const param = 'bcrt1qw2grcyqu9jfdwgrggtpasq0vdtwvecty4vf4jk';
@@ -110,8 +110,8 @@ describe('liquidity page service unit test', () => {
   //   });
 
   // it('should check for sendToAddress if getTxnSize is 0', async () => {
-  //   const utilMock = jest.spyOn(Utility, 'getTxnSize').mockResolvedValueOnce(0);
-  //   const post = jest.fn().mockResolvedValueOnce({
+  //   const utilMock = vi.spyOn(Utility, 'getTxnSize').mockResolvedValueOnce(0);
+  //   const post = vi.fn().mockResolvedValueOnce({
   //     data: sendToAddress,
   //   });
   //   const toAddress = 'bcrt1qw2grcyqu9jfdwgrggtpasq0vdtwvecty4vf4jk';
@@ -124,7 +124,7 @@ describe('liquidity page service unit test', () => {
   // });
 
   //   it('should check for getNewAddress', async () => {
-  //     const post = jest.fn().mockResolvedValueOnce({
+  //     const post = vi.fn().mockResolvedValueOnce({
   //       data: getNewAddress,
   //     });
   //     const label = 'test';
@@ -148,11 +148,11 @@ describe('liquidity page service unit test', () => {
   //   });
 
   //   it('should check for error if invalid data is comming from getNewAddress', async () => {
-  //     const spy = jest.spyOn(log, 'error');
+  //     const spy = vi.spyOn(log, 'error');
   //     const testData = Object.assign({}, getNewAddress);
   //     delete testData.result;
   //     try {
-  //       const post = jest.fn().mockResolvedValueOnce({
+  //       const post = vi.fn().mockResolvedValueOnce({
   //         data: testData,
   //       });
   //       const label = 'test';
@@ -166,7 +166,7 @@ describe('liquidity page service unit test', () => {
 
   //   it('should check for error sendToAddress', async () => {
   //     try {
-  //       const post = jest.fn().mockRejectedValueOnce('Error');
+  //       const post = vi.fn().mockRejectedValueOnce('Error');
   //       const toAddress = 'bcrt1qw2grcyqu9jfdwgrggtpasq0vdtwvecty4vf4jk';
   //       const amount = 10;
   //       mockAxios(post);
@@ -178,7 +178,7 @@ describe('liquidity page service unit test', () => {
 
   //   it('should check for error isValidAddress', async () => {
   //     try {
-  //       const post = jest.fn().mockRejectedValueOnce('Error');
+  //       const post = vi.fn().mockRejectedValueOnce('Error');
   //       const param = 'bcrt1qw2grcyqu9jfdwgrggtpasq0vdtwvecty4vf4jk';
   //       mockAxios(post);
   //       const test = await service.isValidAddress(param);
@@ -188,11 +188,11 @@ describe('liquidity page service unit test', () => {
   //   });
 
   //   it('should check for error handleFetchPendingBalance', async () => {
-  //     const spy = jest.spyOn(log, 'error');
+  //     const spy = vi.spyOn(log, 'error');
   //     const testBalancesData = Object.assign({}, getBalances);
   //     delete testBalancesData.result.mine.immature;
   //     try {
-  //       const post = jest.fn().mockResolvedValueOnce({
+  //       const post = vi.fn().mockResolvedValueOnce({
   //         data: testBalancesData,
   //       });
   //       mockAxios(post);
@@ -206,9 +206,9 @@ describe('liquidity page service unit test', () => {
   //   it('should check for error handleFetchWalletBalance', async () => {
   //     const testBalance = Object.assign({}, getBalance);
   //     delete testBalance.result;
-  //     const spy = jest.spyOn(log, 'error');
+  //     const spy = vi.spyOn(log, 'error');
   //     try {
-  //       const post = jest.fn().mockResolvedValueOnce({
+  //       const post = vi.fn().mockResolvedValueOnce({
   //         data: { error: null, id: 'curltest' },
   //       });
   //       mockAxios(post);
@@ -221,7 +221,7 @@ describe('liquidity page service unit test', () => {
 
   //   it('should check for error handleFetchWalletBalance', async () => {
   //     try {
-  //       const post = jest.fn().mockRejectedValueOnce('error');
+  //       const post = vi.fn().mockRejectedValueOnce('error');
   //       mockAxios(post);
   //       const test = await service.handleFetchWalletBalance();
   //     } catch (err) {
@@ -260,7 +260,7 @@ describe('liquidity page service unit test', () => {
   //   });
 
   //   it('should check if list data is not valid is throwing error handelFetchWalletTxns', async () => {
-  //     const spy = jest.spyOn(log, 'error');
+  //     const spy = vi.spyOn(log, 'error');
   //     const testListTransaction = Object.assign({}, listtransaction);
   //     delete testListTransaction.result[0].address;
   //     try {
@@ -281,7 +281,7 @@ describe('liquidity page service unit test', () => {
   //   });
 
   //   it('should check if get wallet data is not valid is throwing error handelFetchWalletTxns', async () => {
-  //     const spy = jest.spyOn(log, 'error');
+  //     const spy = vi.spyOn(log, 'error');
   //     const testWalletInfo = Object.assign({}, walletInfo);
   //     delete testWalletInfo.result.balance;
   //     try {

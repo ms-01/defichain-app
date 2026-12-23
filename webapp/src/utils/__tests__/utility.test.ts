@@ -90,7 +90,7 @@ describe('utility', () => {
   });
 
   it('getTxnDetails valid data pass when category is not send and fee attribute is not present', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: getTxnDetails.getBlock,
     });
     mockAxios(post);
@@ -103,7 +103,7 @@ describe('utility', () => {
   });
 
   it('getTxnDetails valid data pass when category is send and fee attribute present ', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: getTxnDetails.getBlock,
     });
     mockAxios(post);
@@ -114,7 +114,7 @@ describe('utility', () => {
   });
 
   it('getTxnDetails valid data pass when category is not send and fee attribute present ', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: getTxnDetails.getBlock,
     });
     mockAxios(post);
@@ -223,7 +223,7 @@ describe('utility', () => {
   });
 
   it('should test getTxnSize with two inputs', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: listUnspentTwo,
     });
     mockAxios(post);
@@ -242,7 +242,7 @@ describe('utility', () => {
   });
 
   it('validateSchema invalid object', () => {
-    const spy = jest.spyOn(log, 'error');
+    const spy = vi.spyOn(log, 'error');
     const data = Object.assign({}, validateSchema);
     delete (data as any).result[0].time;
     const isValid = utility.validateSchema(
@@ -254,7 +254,7 @@ describe('utility', () => {
   });
 
   it('should return empty array for token balances when there are no tokens', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: [] } });
+    const post = vi.fn().mockResolvedValue({ data: { result: [] } });
     mockAxios(post);
     const result = await utility.handleFetchTokenBalanceList();
     expect(result).toEqual([]);
@@ -301,7 +301,7 @@ describe('utility', () => {
   });
 
   it('should return token balance', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: { result: 13123 },
     });
     mockAxios(post);
@@ -310,7 +310,7 @@ describe('utility', () => {
   });
 
   it('should check for isValidAddress', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: {
         result: {
           isvalid: true,
@@ -334,7 +334,7 @@ describe('utility', () => {
 
   it('should check for error isValidAddress', async () => {
     try {
-      const post = jest.fn().mockRejectedValueOnce('Error');
+      const post = vi.fn().mockRejectedValueOnce('Error');
       const param = 'bcrt1qw2grcyqu9jfdwgrggtpasq0vdtwvecty4vf4jk';
       mockAxios(post);
       const test = await utility.isValidAddress(param);
@@ -549,56 +549,56 @@ describe('utility', () => {
   });
 
   it('should be validated account address', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: [] } });
+    const post = vi.fn().mockResolvedValue({ data: { result: [] } });
     mockAxios(post);
     const result = await utility.isAddressMine(address);
     expect(result).toBeFalsy();
   });
 
   it('should be validated hdWalletCheck', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: [] } });
+    const post = vi.fn().mockResolvedValue({ data: { result: [] } });
     mockAxios(post);
     const result = await utility.hdWalletCheck(address);
     expect(result).toBeTruthy();
   });
 
   it('should be validated getAddressAndAmountListForAccount', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: [] } });
+    const post = vi.fn().mockResolvedValue({ data: { result: [] } });
     mockAxios(post);
     const result = await utility.getAddressAndAmountListForAccount();
     expect(result).toStrictEqual([]);
   });
 
   it('should be validated getAddressAndAmountListForAccount', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: [] } });
+    const post = vi.fn().mockResolvedValue({ data: { result: [] } });
     mockAxios(post);
     const result = await utility.getAddressAndAmountListForAccount();
     expect(result).toStrictEqual([]);
   });
 
   it('should be return parsedCoinPriceData', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: 1 } });
+    const post = vi.fn().mockResolvedValue({ data: { result: 1 } });
     mockAxios(post);
     const result = await utility.parsedCoinPriceData({});
     expect(result[0]).toBeTruthy();
   });
 
   it('should be return Balance', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: 34.0 } });
+    const post = vi.fn().mockResolvedValue({ data: { result: 34.0 } });
     mockAxios(post);
     const result = await utility.getDfiUTXOS();
     expect(result).toBe(34.0);
   });
 
   it('should be return getAddressAndAmountListPoolShare', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: 6 } });
+    const post = vi.fn().mockResolvedValue({ data: { result: 6 } });
     mockAxios(post);
     const result = await utility.getAddressAndAmountListPoolShare(6);
     expect(result).toStrictEqual([]);
   });
 
   it('should be return getTotalAmountPoolShare', async () => {
-    const post = jest.fn().mockResolvedValue({ data: { result: 6 } });
+    const post = vi.fn().mockResolvedValue({ data: { result: 6 } });
     mockAxios(post);
     const result = await utility.getTotalAmountPoolShare(6);
     expect(result).toBe(0);
@@ -628,7 +628,7 @@ describe('utility', () => {
 
   it('should  be return TokenBalanceList', async () => {
     const TokenBalanceList = new Promise(function (resolve, reject) {});
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: { result: 13123 },
     });
     mockAxios(post);

@@ -6,13 +6,13 @@ import { runSaga } from 'redux-saga';
 import axios from 'axios';
 
 const mockPersistentStore = (getData, setData) => {
-  PersistentStore.get = jest.fn(() => getData);
-  PersistentStore.set = jest.fn(() => setData);
+  PersistentStore.get = vi.fn(() => getData);
+  PersistentStore.set = vi.fn(() => setData);
   return PersistentStore;
 };
 
 const mockAxios = mockFunc => {
-  axios.create = jest.fn().mockImplementation(() => ({
+  axios.create = vi.fn().mockImplementation(() => ({
     post: mockFunc,
   }));
 };
@@ -31,19 +31,19 @@ const dispatchedFunc = async (method, payload = {}) => {
 };
 
 const mockisElectron = () => {
-  return jest.spyOn(isElectron, 'isElectron');
+  return vi.spyOn(isElectron, 'isElectron');
 };
 const mockIpcRenderer = () => {
-  return jest.spyOn(isElectron, 'ipcRendererFunc');
+  return vi.spyOn(isElectron, 'ipcRendererFunc');
 };
 
 const spyLogger = () => {
-  return jest.spyOn(log, 'error');
+  return vi.spyOn(log, 'error');
 };
 
 const mockNotification = () => {
   return (
-    jest
+    vi
       .spyOn(Notifications, 'default')
       // tslint:disable-next-line: no-empty
       .mockImplementation(() => {})

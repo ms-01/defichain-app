@@ -9,7 +9,7 @@ import { MAINNET } from '../../../constants';
 
 describe('liquidity page service unit test', () => {
   it('should return a private key for the address getPrivateKey', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: {
         result: '027dd7f5cc0cf5e20d2c17a7085dd75afca0426ebd95cxxxxxxxxxxxx',
       },
@@ -24,7 +24,7 @@ describe('liquidity page service unit test', () => {
   });
 
   it('should return a private key for the address importPrivateKey', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: {
         result: '027dd7f5cc0cf5e20d2c17a7085dd75afca0426ebd95cxxxxxxxxxxxx',
       },
@@ -40,7 +40,7 @@ describe('liquidity page service unit test', () => {
 
   it('should check for error when address is not valid getPrivateKey', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);
@@ -52,7 +52,7 @@ describe('liquidity page service unit test', () => {
 
   it('should check for error when address is not valid importPrivateKey', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);
@@ -63,7 +63,7 @@ describe('liquidity page service unit test', () => {
   });
 
   it('should return master nodes list', async () => {
-    const post = jest.fn().mockResolvedValueOnce({
+    const post = vi.fn().mockResolvedValueOnce({
       data: { result: testData.fetchMasternodesSuccess },
     });
     mockAxios(post);
@@ -72,7 +72,7 @@ describe('liquidity page service unit test', () => {
   });
 
   it('should return empty master nodes list if masternodes are not present', async () => {
-    const post = jest.fn().mockResolvedValueOnce({ data: { result: [] } });
+    const post = vi.fn().mockResolvedValueOnce({ data: { result: [] } });
     mockAxios(post);
     const result = await service.handleFetchMasterNodes();
     expect(result).toEqual([]);
@@ -80,7 +80,7 @@ describe('liquidity page service unit test', () => {
 
   it('should check for errors in handleFetchMasterNodes', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);
@@ -91,7 +91,7 @@ describe('liquidity page service unit test', () => {
   });
 
   it('should return {} in handleResignMasterNode', async () => {
-    const post = jest.fn().mockResolvedValueOnce({ data: { result: {} } });
+    const post = vi.fn().mockResolvedValueOnce({ data: { result: {} } });
     mockAxios(post);
     const result = await service.handleResignMasterNode('123');
     expect(result).toEqual({});
@@ -99,7 +99,7 @@ describe('liquidity page service unit test', () => {
 
   it('should check for errors in handleResignMasterNode', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);

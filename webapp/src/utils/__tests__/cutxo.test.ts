@@ -14,7 +14,7 @@ import { BigNumber } from 'bignumber.js';
 
 describe('cutxo', () => {
   it('should check for one time inside loop', async () => {
-    const post = jest
+    const post = vi
       .fn()
       .mockResolvedValueOnce({
         data: listUnspentOne,
@@ -45,7 +45,7 @@ describe('cutxo', () => {
   });
 
   it('should check for multiple times inside loop', async () => {
-    const post = jest
+    const post = vi
       .fn()
       .mockResolvedValueOnce({
         data: listUnspentTwo,

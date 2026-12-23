@@ -86,12 +86,12 @@ describe('Swap page saga unit test', () => {
   describe('fetchPoolPairList', () => {
     let handleFetchPoolPairList;
     beforeEach(() => {
-      handleFetchPoolPairList = jest.spyOn(service, 'handleFetchPoolPairList');
+      handleFetchPoolPairList = vi.spyOn(service, 'handleFetchPoolPairList');
     });
     afterEach(() => {
       handleFetchPoolPairList.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchPoolPairList.mockImplementation(() =>
         Promise.resolve(testData.poolPairList)
@@ -111,12 +111,12 @@ describe('Swap page saga unit test', () => {
   describe('fetchTestPoolSwapTo', () => {
     let handleTestPoolSwapTo;
     beforeEach(() => {
-      handleTestPoolSwapTo = jest.spyOn(service, 'handleTestPoolSwapTo');
+      handleTestPoolSwapTo = vi.spyOn(service, 'handleTestPoolSwapTo');
     });
     afterEach(() => {
       handleTestPoolSwapTo.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleTestPoolSwapTo.mockImplementation(() =>
         Promise.resolve(testData.saga.handleTestPoolSwapTo)
@@ -145,12 +145,12 @@ describe('Swap page saga unit test', () => {
   describe('fetchTestPoolSwapFrom', () => {
     let handleTestPoolSwapFrom;
     beforeEach(() => {
-      handleTestPoolSwapFrom = jest.spyOn(service, 'handleTestPoolSwapFrom');
+      handleTestPoolSwapFrom = vi.spyOn(service, 'handleTestPoolSwapFrom');
     });
     afterEach(() => {
       handleTestPoolSwapFrom.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleTestPoolSwapFrom.mockImplementation(() =>
         Promise.resolve(testData.handleTestPoolSwapFrom)
@@ -179,7 +179,7 @@ describe('Swap page saga unit test', () => {
   describe('fetchTokenBalanceList', () => {
     let handleFetchTokenBalanceList;
     beforeEach(() => {
-      handleFetchTokenBalanceList = jest.spyOn(
+      handleFetchTokenBalanceList = vi.spyOn(
         utility,
         'handleFetchTokenBalanceList'
       );
@@ -187,7 +187,7 @@ describe('Swap page saga unit test', () => {
     afterEach(() => {
       handleFetchTokenBalanceList.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchTokenBalanceList.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchTokenBalanceList)
@@ -207,12 +207,12 @@ describe('Swap page saga unit test', () => {
   describe('poolSwap', () => {
     let handlePoolSwap;
     beforeEach(() => {
-      handlePoolSwap = jest.spyOn(service, 'handlePoolSwap');
+      handlePoolSwap = vi.spyOn(service, 'handlePoolSwap');
     });
     afterEach(() => {
       handlePoolSwap.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handlePoolSwap.mockImplementation(() =>
         Promise.resolve(testData.saga.handlePoolSwap)
@@ -239,12 +239,12 @@ describe('Swap page saga unit test', () => {
   describe('fetchUtxoDfi', () => {
     let handleFetchUtxoDFI;
     beforeEach(() => {
-      handleFetchUtxoDFI = jest.spyOn(utility, 'handleFetchUtxoDFI');
+      handleFetchUtxoDFI = vi.spyOn(utility, 'handleFetchUtxoDFI');
     });
     afterEach(() => {
       handleFetchUtxoDFI.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchUtxoDFI.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchUtxoDFI)
@@ -271,12 +271,12 @@ describe('Swap page saga unit test', () => {
   describe('fetchMaxAccountDfi', () => {
     let handleFetchTokenDFI;
     beforeEach(() => {
-      handleFetchTokenDFI = jest.spyOn(utility, 'handleFetchTokenDFI');
+      handleFetchTokenDFI = vi.spyOn(utility, 'handleFetchTokenDFI');
     });
     afterEach(() => {
       handleFetchTokenDFI.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchTokenDFI.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchTokenDFI)

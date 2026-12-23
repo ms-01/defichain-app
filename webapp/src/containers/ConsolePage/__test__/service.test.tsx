@@ -4,7 +4,7 @@ import { mockAxios } from '../../../utils/testUtils/mockUtils';
 
 describe('Console Page Service', () => {
   it('should check for handleDataForQuery', async () => {
-    const post = jest.fn().mockResolvedValue({ data: handleDataForQuery });
+    const post = vi.fn().mockResolvedValue({ data: handleDataForQuery });
     const query = 'defi-cli getnewaddress';
     mockAxios(post);
     const data = await service.handleDataForQuery(query);
@@ -13,7 +13,7 @@ describe('Console Page Service', () => {
   });
 
   it('should check for error in handleDataForQuery', async () => {
-    const post = jest.fn().mockRejectedValue('Error');
+    const post = vi.fn().mockRejectedValue('Error');
     const query = 'defi-cli getnewaddress';
     mockAxios(post);
     try {
