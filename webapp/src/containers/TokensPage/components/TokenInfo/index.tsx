@@ -318,7 +318,7 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
             <div className='text-center'>
               <MdCheckCircle className='footer-sheet-icon' />
               <p>{`${I18n.t('containers.tokens.tokenInfo.successText')}`}</p>
-              <p>{destroyTokenData}</p>
+              <p>{destroyTokenData?.hash}</p>
             </div>
           </div>
           <div className='d-flex align-items-center justify-content-center'>
