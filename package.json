@@ -8,7 +8,7 @@
     "email": "engineering@defichain.com",
     "url": "https://defichain.com/"
   },
-  "homepage": "https://github.com/DeFiCh/defichain-app",
+  "homepage": "https://github.com/ms-01/defichain-app",
   "publicPath": "./",
   "config": {
     "ainVersion": "4.2.7-beta9",
@@ -184,7 +184,7 @@
     "publish": {
       "provider": "github",
       "repo": "app",
-      "owner": "DeFiCh",
+      "owner": "ms-01",
       "releaseType": "prerelease"
     }
   },

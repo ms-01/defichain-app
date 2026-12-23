@@ -1,5 +1,4 @@
 import React from 'react';
-import MDSpinner from 'react-md-spinner';
 
 interface LoaderProps {
   size?: number;
@@ -9,16 +8,22 @@ interface LoaderProps {
 }
 
 const Loader: React.FunctionComponent<LoaderProps> = ({
-  size,
-  color,
-  className,
-  borderSize,
+  size = 28,
+  color = '#666666',
+  className = '',
+  borderSize = 4,
 }) => (
-  <div className={`${className || ''}`}>
-    <MDSpinner
-      size={size || 28}
-      singleColor={color || '#666666'}
-      borderSize={borderSize || 4}
+  <div className={className}>
+    <span
+      role='status'
+      aria-label='Loading'
+      className='spinner-border'
+      style={{
+        width: size,
+        height: size,
+        borderWidth: borderSize,
+        color,
+      }}
     />
   </div>
 );

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Popover, PopoverBody } from 'reactstrap';
-import QRCode from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
 import { AiOutlineQrcode } from 'react-icons/ai';
 
 interface QrCodeProps {
@@ -31,7 +31,11 @@ const QrCode: React.FunctionComponent<QrCodeProps> = (props: QrCodeProps) => {
         trigger='focus'
       >
         <PopoverBody>
-          <QRCode value={props.value} size={240} className={props.qrClass} />
+          <QRCodeCanvas
+            value={props.value || ''}
+            size={240}
+            className={props.qrClass}
+          />
         </PopoverBody>
       </Popover>
     </>

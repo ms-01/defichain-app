@@ -8,7 +8,7 @@ import { History } from 'history';
 import { Card, Table, CardBody } from 'reactstrap';
 
 import cloneDeep from 'lodash/cloneDeep';
-import EllipsisText from 'react-ellipsis-text';
+import EllipsisText from '../../../../../components/EllipsisText';
 
 import styles from './TransfersList.module.scss';
 import Pagination from '../../../../../components/Pagination';

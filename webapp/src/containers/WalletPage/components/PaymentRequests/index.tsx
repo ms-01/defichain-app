@@ -12,7 +12,7 @@ import {
 } from 'reactstrap';
 import { connect } from 'react-redux';
 import { I18n } from 'react-redux-i18n';
-import EllipsisText from 'react-ellipsis-text';
+import EllipsisText from '../../../../components/EllipsisText';
 import { MdMoreHoriz, MdDelete, MdAccessTime } from 'react-icons/md';
 import styles from './PaymentRequests.module.scss';
 import { fetchPaymentRequest, removeReceiveTxnsRequest } from '../../reducer';
