@@ -1,5 +1,6 @@
 {
   "name": "defi-wallet",
+  "desktopName": "DeFi Wallet",
   "version": "4.2.7-beta9",
   "description": "DeFi Wallet",
   "main": "./electron-app/build/electron-app/index.js",
@@ -98,7 +99,6 @@
   },
   "build": {
     "productName": "DeFi Wallet",
-    "desktopName": "DeFi Wallet",
     "appId": "com.defichain.DeFiWallet",
     "copyright": "Copyright © 2020-2023 ${author}",
     "asar": true,
