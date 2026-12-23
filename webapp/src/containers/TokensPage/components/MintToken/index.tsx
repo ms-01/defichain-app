@@ -5,18 +5,8 @@ import { NavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import classnames from 'classnames';
 import { MdArrowBack, MdCheckCircle, MdErrorOutline } from 'react-icons/md';
-import {
-  Row,
-  Col,
-  Button,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-} from 'reactstrap';
+import { Row, Col, Button, Form, FormGroup, Label, Input, InputGroup, InputGroupText } from 'reactstrap';
+import { InputGroupAddon } from '../../../../components/BootstrapCompat';
 
 import styles from '../../token.module.scss';
 import {

@@ -4,15 +4,8 @@ import { MdArrowBack, MdErrorOutline } from 'react-icons/md';
 import { I18n } from 'react-redux-i18n';
 import { NavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
-import {
-  Button,
-  Col,
-  Row,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-} from 'reactstrap';
+import { Button, Col, Row, Input, InputGroup, InputGroupText } from 'reactstrap';
+import { InputGroupAddon } from '../../../../components/BootstrapCompat';
 import classnames from 'classnames';
 
 import styles from './RestoreWallet.module.scss';

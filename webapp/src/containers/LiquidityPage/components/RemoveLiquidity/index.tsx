@@ -2,18 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { MdArrowBack, MdCheckCircle, MdErrorOutline } from 'react-icons/md';
 import { I18n } from 'react-redux-i18n';
-import {
-  Button,
-  Col,
-  FormGroup,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-  Label,
-  Row,
-  CustomInput,
-} from 'reactstrap';
+import { Button, Col, FormGroup, Input, InputGroup, InputGroupText, Label, Row } from 'reactstrap';
+import { InputGroupAddon, CustomInput } from '../../../../components/BootstrapCompat';
 import { NavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import classnames from 'classnames';

@@ -2,20 +2,8 @@ import React, { Component } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { connect } from 'react-redux';
 import * as log from '../../../../utils/electronLogger';
-import {
-  Row,
-  Col,
-  Button,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-  Modal,
-  ModalBody,
-} from 'reactstrap';
+import { Row, Col, Button, Form, FormGroup, Label, Input, InputGroup, InputGroupText, Modal, ModalBody } from 'reactstrap';
+import { InputGroupAddon } from '../../../../components/BootstrapCompat';
 import {
   MdArrowBack,
   MdCropFree,

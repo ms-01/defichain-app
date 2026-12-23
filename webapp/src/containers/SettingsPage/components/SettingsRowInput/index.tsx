@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  Label,
-  Input,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-} from 'reactstrap';
+import { Label, Input, InputGroup, InputGroupText } from 'reactstrap';
+import { InputGroupAddon } from '../../../../components/BootstrapCompat';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
 

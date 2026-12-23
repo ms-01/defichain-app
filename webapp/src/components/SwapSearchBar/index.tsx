@@ -1,6 +1,7 @@
 import React from 'react';
 import { MdSearch } from 'react-icons/md';
-import { Input, InputGroup, InputGroupAddon, InputGroupText } from 'reactstrap';
+import { Input, InputGroup, InputGroupText } from 'reactstrap';
+import { InputGroupAddon } from '../BootstrapCompat';
 import styles from './SwapSearchBar.module.scss';
 
 interface SwapSearchBarProps {
