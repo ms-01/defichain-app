@@ -9,7 +9,7 @@ describe('EncryptWalletPage component', () => {
   it('should check for snapshot', () => {
     const wrapper = Enzyme.mount(
       <Router>
-        <Provider store={store}></Provider>
+        <Provider store={store}><div /></Provider>
       </Router>
     );
     expect(wrapper).toMatchSnapshot();

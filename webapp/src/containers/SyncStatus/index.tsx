@@ -210,4 +210,4 @@ const mapDispatchToProps = {
   syncStatusPeersRequest,
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(SyncStatus);
+export default connect(mapStateToProps, mapDispatchToProps)(SyncStatus as any);

@@ -33,7 +33,7 @@ describe('swap slice', () => {
   const nextState = initialState;
 
   it('should return the initial state', () => {
-    const result = reducer(undefined, { type: undefined });
+    const result = reducer(undefined, { type: '' });
     expect(result).toEqual(nextState);
   });
 
