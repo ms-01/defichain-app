@@ -110,6 +110,7 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
           isLoading={isFetching}
           isRestart={isRestart}
           isAppClosing={isAppClosing}
+          onRetry={getRpcConfigsRequest}
         />
       )}
       <ReIndexModel />
