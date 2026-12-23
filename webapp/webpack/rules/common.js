@@ -43,11 +43,9 @@ export const txtRule = {
 
 export const mp3Rule = {
   test: /\.(mp3)$/,
-  use: {
-    loader: 'file-loader',
-    options: {
-      name: '[path][name].[ext]',
-    },
+  type: 'asset/resource',
+  generator: {
+    filename: '[path][name][ext]',
   },
 };
 
