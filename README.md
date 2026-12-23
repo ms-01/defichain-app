@@ -1,11 +1,11 @@
-[![GitHub release](https://img.shields.io/github/v/release/DeFiCh/app)](https://github.com/DeFiCh/app/releases)
-<a href="https://github.com/DeFiCh/app/releases">
-<img alt="GitHub release (latest by date)" src="https://img.shields.io/github/downloads/DeFiCh/app/latest/total">
+[![GitHub release](https://img.shields.io/github/v/release/ms-01/defichain-app)](https://github.com/ms-01/defichain-app/releases)
+<a href="https://github.com/ms-01/defichain-app/releases">
+<img alt="GitHub release (latest by date)" src="https://img.shields.io/github/downloads/ms-01/defichain-app/latest/total">
 </a>
-<a href="https://github.com/DeFiCh/app/graphs/contributors">
-<img alt="GitHub contributors" src="https://img.shields.io/github/contributors/DeFiCh/app">
+<a href="https://github.com/ms-01/defichain-app/graphs/contributors">
+<img alt="GitHub contributors" src="https://img.shields.io/github/contributors/ms-01/defichain-app">
 </a>
-[![GitHub license](https://img.shields.io/github/license/Naereen/StrapDown.js.svg)](https://github.com/DeFiCh/app/blob/main/LICENSE)
+[![GitHub license](https://img.shields.io/github/license/ms-01/defichain-app)](https://github.com/ms-01/defichain-app/blob/main/LICENSE)
 <a href="https://twitter.com/defichain">
 <img alt="Twitter Follow" src="https://img.shields.io/twitter/follow/defichain?style=social">
 </a>
@@ -26,7 +26,7 @@ Use DeFi Desktop Wallet to interact with DeFiChain. It is a wallet for \$DFI, wr
 
 # Getting Started
 
-[Download the desktop app](https://defichain.com/downloads/) or [check releases](https://github.com/DeFiCh/app/releases) for latest downloadable installers for Windows, Mac and Linux.
+[Download the desktop app](https://defichain.com/downloads/) or [check releases](https://github.com/ms-01/defichain-app/releases) for latest downloadable installers for Windows, Mac and Linux.
 
 # Development
 
