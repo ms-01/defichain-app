@@ -3,7 +3,7 @@ import * as path from 'path';
 import * as os from 'os';
 import osName from 'os-name';
 import * as url from 'url';
-import { app, BrowserWindow, ipcMain, Menu, protocol } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, protocol } from 'electron';
 import { autoUpdater } from 'electron-updater';
 
 import DefiProcessManager from './services/defiprocessmanager';
@@ -70,7 +70,16 @@ export default class App {
   async run() {
     /* Create config file if not existing */
     const uiConfig = new Uiconfig();
-    await uiConfig.get();
+    try {
+      await uiConfig.get();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      error(message);
+      await app.whenReady();
+      dialog.showErrorBox('DeFi Wallet — Configuration Error', message);
+      app.exit(1);
+      return;
+    }
     app.on(READY, this.onAppReady);
     app.on(ACTIVATE, this.onAppActivate);
     this.makeSingleInstance();

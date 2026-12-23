@@ -74,15 +74,20 @@ export default class UiConfig {
 
   getExistingConfig(path: string): RPCConfigItem {
     const fileData = getFileData(path);
-    // TODO add config specific error message to inform user about corrupt config file -HARSH
     const configData = ini.parse(fileData) as RPCConfigItem;
     // check for required data in default config
-    const { rpcauth, rpcuser, rpcpassword } = configData;
+    const missing = (['rpcauth', 'rpcuser', 'rpcpassword'] as const).filter(
+      (key) => !configData[key]
+    );
 
-    if (rpcauth && rpcuser && rpcpassword) {
+    if (missing.length === 0) {
       return configData;
     }
-    throw new Error('Inconsistent data in default config');
+    throw new Error(
+      `Invalid configuration in ${path}: missing required field(s): ${missing.join(
+        ', '
+      )}. Add them or remove the file to regenerate defaults.`
+    );
   }
 
   saveUiConfig = (
