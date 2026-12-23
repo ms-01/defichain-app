@@ -3,7 +3,7 @@ import classnames from 'classnames';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { I18n } from 'react-redux-i18n';
 import { connect, useSelector } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   MdAdd,
   MdCheckCircle,

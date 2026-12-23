@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { MdArrowBack, MdErrorOutline } from 'react-icons/md';
 import { I18n } from 'react-redux-i18n';
 import { NavLink } from 'react-router-dom';

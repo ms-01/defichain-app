@@ -3,7 +3,7 @@ import { NavLink as RRNavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import classnames from 'classnames';
 import {
   MdArrowBack,

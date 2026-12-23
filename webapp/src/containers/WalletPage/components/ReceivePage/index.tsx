@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Button, ButtonGroup } from 'reactstrap';
 import { MdArrowBack, MdAdd } from 'react-icons/md';
 import PaymentRequestList from './PaymentRequestList';

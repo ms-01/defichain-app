@@ -4,7 +4,7 @@ import { I18n } from 'react-redux-i18n';
 import { MdAdd } from 'react-icons/md';
 import { Button, ButtonGroup, Pagination } from 'reactstrap';
 import { NavLink as RRNavLink } from 'react-router-dom';
-import Helmet from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 
 import {
   CREATE_POOL_PAIR_PATH,

@@ -3,7 +3,7 @@ import { NavLink as RRNavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import BigNumber from 'bignumber.js';
 import { MdArrowBack, MdAdd, MdRemove } from 'react-icons/md';
 import { Button, Row, Col, ButtonGroup } from 'reactstrap';

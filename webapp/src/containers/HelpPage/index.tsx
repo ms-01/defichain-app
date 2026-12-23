@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { FaTelegram } from 'react-icons/fa';
 import { GoMarkGithub } from 'react-icons/go';
 import { FaReddit } from 'react-icons/fa';

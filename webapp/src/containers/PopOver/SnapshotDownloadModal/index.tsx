@@ -18,7 +18,7 @@ import {
 import { RootState } from '../../../app/rootTypes';
 import styles from '../popOver.module.scss';
 import { getPageTitle } from '../../../utils/utility';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { MdCamera, MdCheck } from 'react-icons/md';
 import { DownloadSnapshotSteps } from '../types';
 import {

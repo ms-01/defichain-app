@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import ChaplinGif from '../../assets/gif/chaplin.gif';
 import { Row, Col, Button } from 'reactstrap';
 import styles from './ErrorPage.module.scss';

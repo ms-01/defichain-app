@@ -2,7 +2,7 @@ import React, { FormEvent, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { uid } from 'uid';
 import { connect } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import {
   Button,
   Form,
