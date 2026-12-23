@@ -1,32 +1,25 @@
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
 export default defineConfig(({ mode }) => {
   const isProd = mode === 'production';
   return {
     base: './',
-    plugins: [
-      react(),
-      nodePolyfills({
-        include: ['buffer', 'process', 'stream', 'util', 'events'],
-        globals: {
-          Buffer: true,
-          global: true,
-          process: true,
-        },
-      }),
-    ],
+    plugins: [react()],
     define: {
       IS_PROD: JSON.stringify(isProd),
       IS_DEV: JSON.stringify(!isProd),
+      global: 'globalThis',
     },
     resolve: {
       alias: [
         { find: /^~(.+)/, replacement: '$1' },
         { find: '@defi_types', replacement: resolve(import.meta.dirname, '../typings') },
         { find: 'src', replacement: resolve(import.meta.dirname, './src') },
+        { find: 'buffer', replacement: 'buffer/' },
+        { find: 'stream', replacement: 'stream-browserify' },
+        { find: 'process/browser', replacement: 'process/browser.js' },
       ],
     },
     css: {
