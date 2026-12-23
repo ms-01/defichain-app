@@ -1,5 +1,8 @@
 import * as bip39 from 'bip39';
-import * as bip32 from 'bip32';
+import BIP32Factory from 'bip32';
+import * as ecc from 'tiny-secp256k1';
+
+const bip32 = BIP32Factory(ecc);
 
 export default class Mnemonic {
   isValidMnemonic = (mnemonic: string) => {
@@ -16,11 +19,11 @@ export default class Mnemonic {
   };
 
   getRootPrivateKey = (root: any) => {
-    return root.privateKey.toString('hex');
+    return Buffer.from(root.privateKey).toString('hex');
   };
 
   getRootPublicKey = (root: any) => {
-    return root.publicKey.toString('hex');
+    return Buffer.from(root.publicKey).toString('hex');
   };
 
   getPrivateKeyInWIF = (root: any) => {
