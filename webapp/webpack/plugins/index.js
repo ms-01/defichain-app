@@ -1,4 +1,3 @@
-export * from './pluginCleanWebpack';
 export * from './pluginCopy';
 export * from './pluginDefine';
 export * from './pluginForkTsChecker';
