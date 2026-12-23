@@ -22,7 +22,7 @@ import { DownloadSnapshotSteps } from '../containers/PopOver/types';
 import { shutDownNode } from '../worker/queue';
 import { stopNode } from './service';
 import showNotification from '../utils/notifications';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../utils/i18n';
 import { FileSizesModel } from '@defi_types/snapshot';
 
 const initSnapshotRenderers = () => {

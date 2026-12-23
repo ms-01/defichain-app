@@ -3,7 +3,7 @@ import { NavLink as RRNavLink } from 'react-router-dom';
 import cloneDeep from 'lodash/cloneDeep';
 import { connect, useSelector } from 'react-redux';
 import BigNumber from 'bignumber.js';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { MdAdd, MdInfoOutline, MdRemove } from 'react-icons/md';
 import {
   Card,

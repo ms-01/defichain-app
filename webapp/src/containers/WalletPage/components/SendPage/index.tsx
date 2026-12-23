@@ -14,7 +14,7 @@ import { NavLink } from 'react-router-dom';
 import UIfx from 'uifx';
 import QrReader from '../../../../components/QrScanner';
 import classnames from 'classnames';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import BigNumber from 'bignumber.js';
 import { fetchSendDataRequest } from '../../reducer';
 import {

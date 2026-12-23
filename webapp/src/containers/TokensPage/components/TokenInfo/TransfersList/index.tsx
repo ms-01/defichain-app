@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../utils/i18n';
 import { History } from 'history';
 import { Card, Table, CardBody } from 'reactstrap';
 

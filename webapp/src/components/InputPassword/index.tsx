@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { IoMdEye, IoMdEyeOff } from 'react-icons/io';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { FormGroup, Input, Label } from 'reactstrap';
 import styles from './InputPassword.module.scss';
 import { PasswordStrengthScore } from '../../utils/passwordUtility';

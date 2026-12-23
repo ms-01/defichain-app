@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { MdDone } from 'react-icons/md';
 import styles from './SyncStatus.module.scss';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { connect } from 'react-redux';
 import { syncStatusRequest, syncStatusPeersRequest } from './reducer';
 import { Progress } from 'reactstrap';

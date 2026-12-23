@@ -3,7 +3,7 @@ import * as log from '../../utils/electronLogger';
 import cloneDeep from 'lodash/cloneDeep';
 import isEmpty from 'lodash/isEmpty';
 import { shutDownNode } from '../../worker/queue';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import {
   fetchMasternodesRequest,
   fetchMasternodesSuccess,

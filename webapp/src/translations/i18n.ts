@@ -2,7 +2,7 @@ import {
   loadTranslations,
   setLocale,
   syncTranslationWithStore,
-} from 'react-redux-i18n';
+} from '../utils/i18n';
 import enTranslationMessages from './languages/en.json';
 import deTranslationMessages from './languages/de.json';
 import frTranslationMessages from './languages/fr.json';

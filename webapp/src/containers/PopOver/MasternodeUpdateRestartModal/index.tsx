@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { Button, Modal, ModalBody, ModalFooter } from 'reactstrap';
 import { RootState } from '../../../app/rootTypes';
 import { updateMasternodeStart } from '../../MasternodesPage/reducer';

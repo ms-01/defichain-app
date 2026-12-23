@@ -98,7 +98,7 @@ import {
   isValidMnemonic,
 } from '../../utils/utility';
 import { paginate, queuePush } from '../../utils/utility';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import uniqBy from 'lodash/uniqBy';
 import cloneDeep from 'lodash/cloneDeep';
 import {

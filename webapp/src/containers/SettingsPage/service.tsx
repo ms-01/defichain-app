@@ -3,7 +3,7 @@ import {
   ipcRendererFunc,
   restartNode,
 } from '../../utils/isElectron';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import * as log from '../../utils/electronLogger';
 import {
   LANG_VARIABLE,

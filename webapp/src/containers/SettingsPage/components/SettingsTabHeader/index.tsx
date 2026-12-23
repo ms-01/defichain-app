@@ -1,6 +1,6 @@
 import React from 'react';
 import { Nav, NavItem, NavLink } from 'reactstrap';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import classnames from 'classnames';
 import Header from '../../../HeaderComponent';
 import styles from './SettingsTabHeader.module.scss';

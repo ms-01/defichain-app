@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { Button, Row, Col } from 'reactstrap';
 import { MdArrowBack, MdErrorOutline } from 'react-icons/md';
 import { Controller, useForm } from 'react-hook-form';

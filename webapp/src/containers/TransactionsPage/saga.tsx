@@ -28,7 +28,7 @@ import store from '../../app/rootStore';
 import showNotification from '../../utils/notifications';
 import { convertEpochToDate, getErrorMessage } from '../../utils/utility';
 import { paginate, queuePush } from '../../utils/utility';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import uniqBy from 'lodash/uniqBy';
 import { AMOUNT_SEPARATOR, MAX_WALLET_TXN_PAGE_SIZE } from '../../constants';
 import minBy from 'lodash/minBy';

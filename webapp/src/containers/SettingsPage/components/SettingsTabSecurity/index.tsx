@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPane, Row, Col, Form, FormGroup, Button } from 'reactstrap';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 
 import SettingsRowDropDown from '../SettingsRowDropDown';
 import { SettingsTabs } from '../SettingsTabHeader';

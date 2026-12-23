@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import BlockchainTable from './components/BlockchainTable';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import Header from '../HeaderComponent';
 import { MdLaunch } from 'react-icons/md';
 import { ButtonGroup, Button } from 'reactstrap';

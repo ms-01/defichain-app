@@ -4,7 +4,7 @@ import { MdInfo, MdArrowForward } from 'react-icons/md';
 import styles from './BlockTxn.module.scss';
 import CopyToClipboard from '../../../../components/CopyToClipboard';
 import classnames from 'classnames';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { ITxn } from '../../interfaces';
 
 interface BlockTxnProps {

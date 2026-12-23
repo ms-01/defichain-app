@@ -1,5 +1,5 @@
 import { Reducer } from 'react';
-import { I18nState } from 'react-redux-i18n';
+import { I18nState } from '../utils/i18n';
 import { BlockchainState } from '../containers/BlockchainPage/types';
 import { ConsolePageState } from '../containers/ConsolePage/types';
 import { LiquidityPageState } from '../containers/LiquidityPage/types';

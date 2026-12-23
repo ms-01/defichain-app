@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Card, Table, CardBody } from 'reactstrap';
 import styles from './BlockchainTable.module.scss';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { fetchBlocksRequest } from '../../reducer';
 import { BLOCKCHAIN_BLOCK_BASE_PATH } from '../../../../constants';
 import { BLOCK_PAGE_SIZE } from '../../../../constants/configs';

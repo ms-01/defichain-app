@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { Helmet } from 'react-helmet-async';
 import Console from './ConsoleComponent';
 import Header from '../HeaderComponent';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { Card, CardBody, CardFooter, Input, Button } from 'reactstrap';
 import classNames from 'classnames';
 import { ITokenBalanceInfo } from '../../utils/interfaces';

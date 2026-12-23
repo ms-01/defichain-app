@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Button, ButtonGroup } from 'reactstrap';
 import { MdArrowBack, MdAdd } from 'react-icons/md';
 import PaymentRequestList from './PaymentRequestList';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import {

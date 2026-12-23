@@ -12,7 +12,7 @@ import {
 import classnames from 'classnames';
 import SearchBar from '../../components/SearchBar';
 import MasternodesList from './components/MasterNodesList';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import {
   MINIMUM_DFI_AMOUNT_FOR_MASTERNODE,
   CONFIRM_BUTTON_TIMEOUT,

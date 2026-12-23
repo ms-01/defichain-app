@@ -31,7 +31,7 @@ import {
   handleUnlockWallet,
 } from './service';
 import * as log from '../../utils/electronLogger';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { showErrorNotification } from '../../app/service';
 import { replaceWalletDat } from '../../app/service';
 import { backupWallet } from '../../app/update.ipcRenderer';

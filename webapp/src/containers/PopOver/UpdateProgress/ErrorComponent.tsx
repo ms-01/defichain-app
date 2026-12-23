@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, ModalBody, ModalFooter } from 'reactstrap';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { closeUpdateApp } from '../reducer';
 import openNewTab from '../../../utils/openNewTab';
 import { SITE_DOWNLOADS } from '@defi_types/settings';

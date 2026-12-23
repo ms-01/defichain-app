@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { Helmet } from 'react-helmet-async';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import { Button, ButtonGroup, Row, Col, Badge } from 'reactstrap';
 import {
   MdArrowUpward,

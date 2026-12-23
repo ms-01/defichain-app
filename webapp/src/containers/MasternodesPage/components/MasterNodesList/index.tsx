@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Table, CardBody, TabPane } from 'reactstrap';
 import styles from './MasternodesList.module.scss';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import { filterByValue } from '../../../../utils/utility';
 import {
   MASTER_NODES_PATH,

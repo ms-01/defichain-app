@@ -12,7 +12,7 @@ import { NavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import KeyValueLi from '../../../../components/KeyValueLi';
 import BlockTxn from '../BlockTxn';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import {
   fetchTxnsRequest,
   fetchBlockDataRequest,

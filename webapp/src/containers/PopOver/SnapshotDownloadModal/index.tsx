@@ -1,7 +1,7 @@
 import BigNumber from 'bignumber.js';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import {
   Button,
   Col,

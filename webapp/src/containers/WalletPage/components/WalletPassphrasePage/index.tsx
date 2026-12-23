@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import {
   Button,
   Row,

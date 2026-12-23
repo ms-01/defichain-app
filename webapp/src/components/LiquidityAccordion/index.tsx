@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardBody, Card, Row, Col } from 'reactstrap';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 
 import styles from './LiquidityAccordion.module.scss';
 import { LIQUIDITY_INFO_BASE_PATH } from '../../constants';

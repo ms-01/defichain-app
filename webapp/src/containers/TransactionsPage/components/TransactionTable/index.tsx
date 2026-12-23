@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, Table, CardBody, FormGroup, Row, Col } from 'reactstrap';
 import { CustomInput } from '../../../../components/BootstrapCompat';
 import styles from './TransactionTable.module.scss';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import {
   MdArrowDownward,
   MdArrowUpward,

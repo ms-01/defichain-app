@@ -1,7 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { TabPane, Form, FormText, Row, Col } from 'reactstrap';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../utils/i18n';
 import commaNumber from 'comma-number';
 import SettingsRowDropDown from '../SettingsRowDropDown';
 import { DFI_UNIT_MAP, DEFAULT_UNIT } from '../../../../constants';

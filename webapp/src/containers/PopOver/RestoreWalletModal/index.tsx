@@ -1,7 +1,7 @@
 import React from 'react';
 import { MdRestorePage } from 'react-icons/md';
 import { connect } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { Button, Modal, ModalBody, ModalFooter } from 'reactstrap';
 import { shortenedPathAddress } from '../../../utils/utility';
 

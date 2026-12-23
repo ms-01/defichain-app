@@ -1,7 +1,7 @@
 import React from 'react';
 import { MdLock } from 'react-icons/md';
 import { useDispatch, useSelector } from 'react-redux';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../utils/i18n';
 import { Button, Modal, ModalBody, ModalFooter } from 'reactstrap';
 import { RootState } from '../../../app/rootTypes';
 import { lockWalletStart } from '../../WalletPage/reducer';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { MdKeyboardArrowRight } from 'react-icons/md';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../../../../../utils/i18n';
 import { Card, CardBody, Row, Col, CardTitle, CardText } from 'reactstrap';
 import {
   MASTER_NODES_PATH,

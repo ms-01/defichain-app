@@ -55,7 +55,7 @@ import { CONFIG_DISABLED, CONFIG_ENABLED } from '@defi_types/rpcConfig';
 import { updateActiveNetwork } from '../RpcConfiguration/reducer';
 import { RootState } from '../../app/rootTypes';
 import showNotification from '../../utils/notifications';
-import { I18n } from 'react-redux-i18n';
+import { I18n } from '../../utils/i18n';
 import lruCache from 'src/utils/lruCache';
 
 export function* getSettingsOptions() {
