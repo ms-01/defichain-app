@@ -1,6 +1,7 @@
 import * as log from './electronLogger';
 import * as fs from 'fs';
 import * as http from 'http';
+import * as net from 'net';
 import * as path from 'path';
 import { spawn } from 'child_process';
 import {
@@ -175,6 +176,28 @@ export function isMatchingNetwork(chain: string, conf: any): boolean {
   return normalized === 'main' || normalized === 'mainnet';
 }
 
+function isLocalTcpPortOpen(
+  host: string,
+  port: number,
+  timeoutMs = 500
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = new net.Socket();
+    let settled = false;
+    const done = (result: boolean) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(result);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once('connect', () => done(true));
+    socket.once('timeout', () => done(false));
+    socket.once('error', () => done(false));
+    socket.connect(port, host);
+  });
+}
+
 function callLocalRpc(
   host: string,
   port: number,
@@ -205,11 +228,15 @@ function callLocalRpc(
         res.on('data', (chunk) => (raw += chunk));
         res.on('end', () => {
           try {
+            const parsed = JSON.parse(raw);
+            if (parsed.error) {
+              const err: any = new Error(parsed.error.message || 'RPC error');
+              err.code = parsed.error.code;
+              return reject(err);
+            }
             if ((res.statusCode || 500) >= 400) {
               return reject(new Error(`HTTP ${res.statusCode}`));
             }
-            const parsed = JSON.parse(raw);
-            if (parsed.error) return reject(new Error(parsed.error.message || 'RPC error'));
             resolve(parsed.result);
           } catch (err) {
             reject(err);
@@ -234,7 +261,7 @@ export default class DefiProcessManager {
   static async probeExistingNode(
     conf: any,
     expectedVersion: string
-  ): Promise<{ compatible: boolean; reason?: string; version?: string; chain?: string }> {
+  ): Promise<{ compatible: boolean; reason?: string; version?: string; chain?: string; detail?: string }> {
     const user = conf?.rpcuser;
     const password = conf?.rpcpassword;
     const isTestnet = conf?.testnet === CONFIG_ENABLED || conf?.testnet === '1';
@@ -260,7 +287,10 @@ export default class DefiProcessManager {
         return { compatible: false, reason: 'version_mismatch', version: versionStr, chain: chainStr };
       }
       return { compatible: true, version: versionStr, chain: chainStr };
-    } catch {
+    } catch (err: any) {
+      if (err?.code === -28) {
+        return { compatible: false, reason: 'loading', detail: err.message };
+      }
       return { compatible: false, reason: 'unreachable' };
     }
   }
@@ -304,13 +334,44 @@ export default class DefiProcessManager {
             externalNode: true,
           });
         }
-        if (probe.reason === 'network_mismatch' || probe.reason === 'version_mismatch') {
-          this.logger(
-            `External local node rejected (${probe.reason}: version=${probe.version}, chain=${probe.chain})`,
-            METHOD_NAME,
-            false
+        if (
+          probe.reason === 'loading' ||
+          probe.reason === 'network_mismatch' ||
+          probe.reason === 'version_mismatch'
+        ) {
+          const msg =
+            probe.reason === 'loading'
+              ? `A local DeFiChain node is already running and still initializing (${probe.detail || 'loading'}). DeFi Wallet will not start a second node. Please wait and click Retry.`
+              : `A local DeFiChain node is already running, but is incompatible (${probe.reason}: version=${probe.version}, chain=${probe.chain}). DeFi Wallet will not start a second node.`;
+          this.logger(msg, METHOD_NAME, true);
+          if (event) {
+            event.sender.send(
+              START_DEFI_CHAIN_REPLY,
+              createResponseMessage(false, { message: msg, walletMap })
+            );
+          }
+          return responseMessage(false, { message: msg });
+        }
+      }
+
+      // Never spawn a second defid if the local P2P port is already occupied by another node
+      const isTestnetP2P = existingConf?.testnet === CONFIG_ENABLED || existingConf?.testnet === '1';
+      const isRegtestP2P = existingConf?.regtest === CONFIG_ENABLED || existingConf?.regtest === '1';
+      const p2pPort = Number(
+        (isTestnetP2P ? existingConf?.test?.port : existingConf?.main?.port) ??
+          existingConf?.port ??
+          (isRegtestP2P ? 19555 : isTestnetP2P ? 18555 : 8555)
+      );
+      if (await isLocalTcpPortOpen('127.0.0.1', p2pPort)) {
+        const msg = `A DeFiChain node is already running on port ${p2pPort}, but its RPC interface could not be reached with the credentials in defi.conf. DeFi Wallet will not start a second node. Wait for the existing node to finish loading, configure matching RPC settings in defi.conf, or stop the other node.`;
+        this.logger(msg, METHOD_NAME, true);
+        if (event) {
+          event.sender.send(
+            START_DEFI_CHAIN_REPLY,
+            createResponseMessage(false, { message: msg, walletMap })
           );
         }
+        return responseMessage(false, { message: msg });
       }
 
       //* Set config array for initial RPC call
