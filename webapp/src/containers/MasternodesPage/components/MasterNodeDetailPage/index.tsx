@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { connect } from 'react-redux';
 import isEmpty from 'lodash/isEmpty';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import classnames from 'classnames';
 import { I18n } from 'react-redux-i18n';
 import {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { I18n } from 'react-redux-i18n';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import Console from './ConsoleComponent';
 import Header from '../HeaderComponent';
 import styles from './Console.module.scss';

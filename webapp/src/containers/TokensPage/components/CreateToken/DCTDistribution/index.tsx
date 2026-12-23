@@ -1,7 +1,7 @@
 // Not in use component. Don't delete it for future purposes
 
 import React, { useState } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { I18n } from 'react-redux-i18n';
 import { NavLink } from 'react-router-dom';
 import QrReader from '../../../../../components/QrScanner';

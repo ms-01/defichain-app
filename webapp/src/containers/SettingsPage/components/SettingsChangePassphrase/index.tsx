@@ -8,7 +8,7 @@ import InputPassword from '../../../../components/InputPassword';
 
 import styles from './settingsChangePassphrase.module.scss';
 import Header from '../../../HeaderComponent';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { getPageTitle } from '../../../../utils/utility';
 import { history } from '../../../../utils/history';
 import classnames from 'classnames';

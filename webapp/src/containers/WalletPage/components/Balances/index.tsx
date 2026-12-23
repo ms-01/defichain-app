@@ -1,6 +1,6 @@
 import { cloneDeep } from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import { I18n } from 'react-redux-i18n';
 import { RootState } from '../../../../app/rootTypes';

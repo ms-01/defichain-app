@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Button } from 'reactstrap';
 import { MdArrowBack } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';

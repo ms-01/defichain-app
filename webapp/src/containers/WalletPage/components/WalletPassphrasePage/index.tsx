@@ -12,7 +12,7 @@ import {
 
 import styles from './walletPassphrasePage.module.scss';
 import { connect } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { getPageTitle } from '../../../../utils/utility';
 import Header from '../../../HeaderComponent';
 import { Controller, useForm } from 'react-hook-form';

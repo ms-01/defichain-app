@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { connect } from 'react-redux';
 import { withRouter, RouteComponentProps } from '../utils/routerCompat';
 import { TransitionGroup, CSSTransition } from 'react-transition-group';

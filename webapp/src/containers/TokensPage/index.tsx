@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { MdSearch, MdAdd } from 'react-icons/md';
 import { Button, ButtonGroup, Col, Row } from 'reactstrap';
 import classnames from 'classnames';

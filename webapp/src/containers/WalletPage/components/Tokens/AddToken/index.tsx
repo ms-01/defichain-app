@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { I18n } from 'react-redux-i18n';
 import { connect } from 'react-redux';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { MdSearch, MdArrowBack } from 'react-icons/md';
 import cloneDeep from 'lodash/cloneDeep';
 import { Button, FormGroup, Col, InputGroup, Input } from 'reactstrap';
