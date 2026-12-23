@@ -1,5 +1,6 @@
 import * as log from './electronLogger';
 import * as fs from 'fs';
+import * as http from 'http';
 import * as path from 'path';
 import { spawn } from 'child_process';
 import {
@@ -153,18 +154,164 @@ const checkIfSPVSyncNeeded = (config: RPCConfigItem, walletMap: WalletMap) => {
     log.error(error);
   }
 };
+export function isCompatibleNodeVersion(
+  subversionOrVersion: string,
+  targetVersion: string
+): boolean {
+  const foundMatch = (subversionOrVersion || '').match(/(\d+)\.(\d+)/);
+  const targetMatch = (targetVersion || '').match(/(\d+)\.(\d+)/);
+  if (!foundMatch || !targetMatch) return false;
+  return foundMatch[1] === targetMatch[1] && foundMatch[2] === targetMatch[2];
+}
+
+export function isMatchingNetwork(chain: string, conf: any): boolean {
+  const normalized = (chain || '').toLowerCase();
+  if (conf?.regtest === CONFIG_ENABLED || conf?.regtest === '1' || conf?.regtest === 1) {
+    return normalized === 'regtest';
+  }
+  if (conf?.testnet === CONFIG_ENABLED || conf?.testnet === '1' || conf?.testnet === 1) {
+    return normalized === 'test' || normalized === 'testnet';
+  }
+  return normalized === 'main' || normalized === 'mainnet';
+}
+
+function callLocalRpc(
+  host: string,
+  port: number,
+  user: string,
+  password: string,
+  method: string,
+  timeoutMs = 2000
+): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const body = JSON.stringify({ jsonrpc: '1.0', id: 'probe', method, params: [] });
+    const auth = Buffer.from(`${user}:${password}`).toString('base64');
+    const req = http.request(
+      {
+        hostname: host,
+        port,
+        path: '/',
+        method: 'POST',
+        timeout: timeoutMs,
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(body),
+          Authorization: `Basic ${auth}`,
+        },
+      },
+      (res) => {
+        let raw = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => (raw += chunk));
+        res.on('end', () => {
+          try {
+            if ((res.statusCode || 500) >= 400) {
+              return reject(new Error(`HTTP ${res.statusCode}`));
+            }
+            const parsed = JSON.parse(raw);
+            if (parsed.error) return reject(new Error(parsed.error.message || 'RPC error'));
+            resolve(parsed.result);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error('RPC probe timed out'));
+    });
+    req.on('error', reject);
+    req.write(body);
+    req.end();
+  });
+}
+
 export default class DefiProcessManager {
   static isReindexReq: boolean;
   static isStartedNode: boolean = false;
+  static isExternalNode: boolean = false;
+
+  static async probeExistingNode(
+    conf: any,
+    expectedVersion: string
+  ): Promise<{ compatible: boolean; reason?: string; version?: string; chain?: string }> {
+    const user = conf?.rpcuser;
+    const password = conf?.rpcpassword;
+    const isTestnet = conf?.testnet === CONFIG_ENABLED || conf?.testnet === '1';
+    const isRegtest = conf?.regtest === CONFIG_ENABLED || conf?.regtest === '1';
+    const section = isTestnet ? conf?.test : conf?.main;
+    const port = Number(section?.rpcport ?? conf?.rpcport ?? (isRegtest ? 19554 : 8554));
+    const host = section?.rpcconnect ?? conf?.rpcconnect ?? '127.0.0.1';
+
+    if (!user || !password || !port) {
+      return { compatible: false, reason: 'missing_credentials' };
+    }
+    try {
+      const [netInfo, chainInfo] = await Promise.all([
+        callLocalRpc(host, port, user, password, 'getnetworkinfo'),
+        callLocalRpc(host, port, user, password, 'getblockchaininfo'),
+      ]);
+      const versionStr = String(netInfo?.subversion || netInfo?.version || '');
+      const chainStr = String(chainInfo?.chain || '');
+      if (!isMatchingNetwork(chainStr, conf)) {
+        return { compatible: false, reason: 'network_mismatch', version: versionStr, chain: chainStr };
+      }
+      if (!isCompatibleNodeVersion(versionStr, expectedVersion)) {
+        return { compatible: false, reason: 'version_mismatch', version: versionStr, chain: chainStr };
+      }
+      return { compatible: true, version: versionStr, chain: chainStr };
+    } catch {
+      return { compatible: false, reason: 'unreachable' };
+    }
+  }
 
   static async start(params: any, event: Electron.IpcMainEvent) {
     const METHOD_NAME = 'start';
     //* Enable/disable node checking for specific releases
     const enableNodeChecking = true;
+    this.isExternalNode = false;
     this.logger('Starting node connection...', METHOD_NAME, false);
     try {
       //* App wallet configurations
       const walletMap: WalletMap = createOrGetWalletMap();
+      const existingConf = this.getConfiguration();
+      const targetVersion = packageInfo.config.ainVersion;
+
+      // Reuse an already-running compatible local node instead of spawning a second defid
+      if (!params?.isReindexReq && !this.isReindexReq && existingConf) {
+        const probe = await this.probeExistingNode(existingConf, targetVersion);
+        if (probe.compatible) {
+          this.isExternalNode = true;
+          this.isStartedNode = false;
+          this.logger(
+            `Reusing compatible external local node (${probe.version}, chain=${probe.chain})`,
+            METHOD_NAME,
+            false
+          );
+          if (event) {
+            event.sender.send(
+              START_DEFI_CHAIN_REPLY,
+              createResponseMessage(true, {
+                message: 'Connected to existing local node',
+                conf: existingConf,
+                walletMap,
+                externalNode: true,
+              })
+            );
+          }
+          return responseMessage(true, {
+            message: 'Connected to existing local node',
+            externalNode: true,
+          });
+        }
+        if (probe.reason === 'network_mismatch' || probe.reason === 'version_mismatch') {
+          this.logger(
+            `External local node rejected (${probe.reason}: version=${probe.version}, chain=${probe.chain})`,
+            METHOD_NAME,
+            false
+          );
+        }
+      }
 
       //* Set config array for initial RPC call
       const configArray = [
@@ -374,6 +521,12 @@ export default class DefiProcessManager {
    * @description - App triggers the closing of RPC. This method just waits for all processes to close before sending a response.
    */
   static async stop() {
+    if (this.isExternalNode) {
+      log.info('[Stop Node] Connected to external local node — leaving it running');
+      return responseMessage(true, {
+        message: 'External node left running',
+      });
+    }
     try {
       log.info('[Stop Node] Start DeFiProcessManager shutdown...');
       const pid = getFileData(PID_FILE_NAME);
@@ -424,6 +577,12 @@ export default class DefiProcessManager {
   }
 
   static async forceClose() {
+    if (this.isExternalNode) {
+      log.info('[Force Close] Connected to external local node — leaving it running');
+      return responseMessage(true, {
+        message: 'External node left running',
+      });
+    }
     try {
       log.info('Force Close DeFi Process Manager');
       const pid = getFileData(PID_FILE_NAME);
