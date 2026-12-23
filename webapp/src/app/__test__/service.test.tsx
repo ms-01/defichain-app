@@ -19,9 +19,9 @@ describe('App Service', () => {
     ipc.mockRestore();
     isElectron.mockRestore();
   });
-  afterAll(jest.clearAllMocks);
+  afterAll(vi.clearAllMocks);
   it('should check for getRpcConfig', () => {
-    const sendSync = jest.fn().mockReturnValue(testData.getRpcConfig);
+    const sendSync = vi.fn().mockReturnValue(testData.getRpcConfig);
     isElectron.mockReturnValue(true);
     ipc.mockReturnValue({
       sendSync,
@@ -40,7 +40,7 @@ describe('App Service', () => {
   });
 
   it('should check for stopNode', () => {
-    const sendSync = jest.fn().mockReturnValue(testData.getRpcConfig);
+    const sendSync = vi.fn().mockReturnValue(testData.getRpcConfig);
     isElectron.mockReturnValue(true);
     ipc.mockReturnValue({
       sendSync,
@@ -59,7 +59,7 @@ describe('App Service', () => {
   });
 
   it('should check for importWallet', async () => {
-    const post = jest.fn().mockResolvedValue({
+    const post = vi.fn().mockResolvedValue({
       status: HttpStatus.OK,
     });
     mockAxios(post);
@@ -68,7 +68,7 @@ describe('App Service', () => {
   });
 
   it('should check for importWallet', async () => {
-    const post = jest.fn().mockRejectedValue({});
+    const post = vi.fn().mockRejectedValue({});
     mockAxios(post);
     try {
       await service.importWallet(["m/44'/0'/0'/0/1"]);
@@ -82,11 +82,11 @@ describe('App Service', () => {
     const res = {
       success: true,
     };
-    const send = jest.fn();
-    const spyon = jest
+    const send = vi.fn();
+    const spyon = vi
       .spyOn(RpcService, 'isBlockchainStarted')
-      .mockImplementation();
-    const on = jest.fn((action, callback) => callback(null, res));
+      .mockImplementation(async () => {});
+    const on = vi.fn((action, callback) => callback(null, res));
     ipc.mockReturnValue({
       send,
       on,
@@ -101,11 +101,11 @@ describe('App Service', () => {
     const res = {
       success: false,
     };
-    const send = jest.fn();
-    const spyon = jest
+    const send = vi.fn();
+    const spyon = vi
       .spyOn(RpcService, 'isBlockchainStarted')
-      .mockImplementation();
-    const on = jest.fn((action, callback) => callback(null, res));
+      .mockImplementation(async () => {});
+    const on = vi.fn((action, callback) => callback(null, res));
     ipc.mockReturnValue({
       send,
       on,

@@ -50,7 +50,7 @@ describe('Settings page service', () => {
       notify.mockClear();
     });
     afterAll(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
     it('should check initalData if no data is present', () => {
       const persistence = mockPersistentStore(null, null);
@@ -64,7 +64,7 @@ describe('Settings page service', () => {
       const ipc = mockIpcRenderer();
       const result = Object.assign({}, serviceTestData.initialData);
       result.launchAtLogin = true;
-      const sendSync = jest.fn().mockReturnValue({
+      const sendSync = vi.fn().mockReturnValue({
         success: true,
         data: {
           enabled: true,
@@ -83,7 +83,7 @@ describe('Settings page service', () => {
     });
 
     it('should check initalData if prelaunch is failed', () => {
-      const sendSync = jest.fn().mockReturnValue({
+      const sendSync = vi.fn().mockReturnValue({
         success: false,
         data: {
           enabled: true,
@@ -133,7 +133,7 @@ describe('Settings page service', () => {
     it('should check disablePreLaunchStatus ipcRenderer success ', () => {
       const iselec = mockisElectron();
       const ipc = mockIpcRenderer();
-      const sendSync = jest.fn().mockReturnValue({
+      const sendSync = vi.fn().mockReturnValue({
         success: true,
         data: {
           enabled: true,
@@ -155,7 +155,7 @@ describe('Settings page service', () => {
       const iselec = mockisElectron();
       const ipc = mockIpcRenderer();
       const notify = mockNotification();
-      const sendSync = jest.fn().mockReturnValue({
+      const sendSync = vi.fn().mockReturnValue({
         success: false,
         data: {
           enabled: true,
@@ -186,7 +186,7 @@ describe('Settings page service', () => {
     it('should check enablePreLaunchStatus', () => {
       const iselec = mockisElectron();
       const ipc = mockIpcRenderer();
-      const sendSync = jest.fn().mockReturnValue({
+      const sendSync = vi.fn().mockReturnValue({
         success: true,
         data: {
           enabled: true,
@@ -209,7 +209,7 @@ describe('Settings page service', () => {
       const iselec = mockisElectron();
       const ipc = mockIpcRenderer();
       const notify = mockNotification();
-      const sendSync = jest.fn().mockReturnValue({
+      const sendSync = vi.fn().mockReturnValue({
         success: false,
         data: {
           enabled: true,

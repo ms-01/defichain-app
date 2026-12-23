@@ -24,8 +24,8 @@ describe('RPC configuration saga unit test', () => {
     let startNode;
 
     beforeEach(() => {
-      getRpcConfig = jest.spyOn(appService, 'getRpcConfig');
-      startNode = jest.spyOn(appService, 'startNode');
+      getRpcConfig = vi.spyOn(appService, 'getRpcConfig');
+      startNode = vi.spyOn(appService, 'startNode');
     });
 
     afterEach(() => {
@@ -33,7 +33,7 @@ describe('RPC configuration saga unit test', () => {
       startNode.mockRestore();
     });
 
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       getRpcConfig.mockImplementation(() =>
         Promise.resolve({

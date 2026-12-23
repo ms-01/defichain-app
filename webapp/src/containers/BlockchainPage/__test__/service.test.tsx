@@ -14,7 +14,7 @@ const errorMessage = 'Bad Request';
 describe('Blockchain Page', () => {
   describe('handleFetchBlockData function', () => {
     it('should check for handleFetchBlockData', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockHash,
@@ -30,7 +30,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error from getBlockHashData is comming handleFetchBlockData', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockRejectedValueOnce(errorMessage)
         .mockResolvedValueOnce({
@@ -47,7 +47,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error from getBlockData is comming handleFetchBlockData', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({ data: getBlockHash })
         .mockRejectedValueOnce(errorMessage);
@@ -64,7 +64,7 @@ describe('Blockchain Page', () => {
 
   describe('handleFetchBlockCount function', () => {
     it('should check for handleFetchBlockCount', async () => {
-      const post = jest.fn().mockResolvedValueOnce({
+      const post = vi.fn().mockResolvedValueOnce({
         data: getBlockCount,
       });
       mockAxios(post);
@@ -74,7 +74,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error in handleFetchBlockCount', async () => {
-      const post = jest.fn().mockRejectedValueOnce(errorMessage);
+      const post = vi.fn().mockRejectedValueOnce(errorMessage);
       mockAxios(post);
       try {
         await service.handleFetchBlockCount();
@@ -87,7 +87,7 @@ describe('Blockchain Page', () => {
 
   describe('handelFetchBlocks function', () => {
     it('should check for handelFetchBlocks', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: handelFetchBlocks.getBlockCount,
@@ -105,7 +105,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error in getBlockCount handelFetchBlocks', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockRejectedValueOnce(errorMessage)
         .mockResolvedValueOnce({
@@ -124,7 +124,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error in getBlockHash in handelFetchBlocks', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockCount,
@@ -143,7 +143,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error in getBlockHash in handelFetchBlocks', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockCount,
@@ -164,7 +164,7 @@ describe('Blockchain Page', () => {
 
   describe('handelFetchTxns function', () => {
     it('should check for handelFetchTxns', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockHash,
@@ -185,10 +185,10 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error if invalid data is passed to handelFetchTxns', async () => {
-      const spy = jest.spyOn(log, 'error');
+      const spy = vi.spyOn(log, 'error');
       const updatedGetrawtransaction = Object.assign({}, getrawtransaction);
       delete (updatedGetrawtransaction as any).result;
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockHash,
@@ -213,7 +213,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error getBlockHash is rejected in handelFetchTxns', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockRejectedValueOnce(errorMessage)
         .mockResolvedValueOnce({
@@ -235,7 +235,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error getBlock is rejected in handelFetchTxns', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockHash,
@@ -257,7 +257,7 @@ describe('Blockchain Page', () => {
     });
 
     it('should check for error getRawTransaction is rejected in handelFetchTxns', async () => {
-      const post = jest
+      const post = vi
         .fn()
         .mockResolvedValueOnce({
           data: getBlockHash,

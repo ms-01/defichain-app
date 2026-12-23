@@ -96,12 +96,12 @@ describe('Liquidity page saga unit test', () => {
   describe('fetchPoolshares', () => {
     let handleFetchPoolshares;
     beforeEach(() => {
-      handleFetchPoolshares = jest.spyOn(service, 'handleFetchPoolshares');
+      handleFetchPoolshares = vi.spyOn(service, 'handleFetchPoolshares');
     });
     afterEach(() => {
       handleFetchPoolshares.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchPoolshares.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchPoolshares)
@@ -132,12 +132,12 @@ describe('Liquidity page saga unit test', () => {
   describe('fetchPoolPairList', () => {
     let getPoolPairsOcean;
     beforeEach(() => {
-      getPoolPairsOcean = jest.spyOn(service, 'getPoolPairsOcean');
+      getPoolPairsOcean = vi.spyOn(service, 'getPoolPairsOcean');
     });
     afterEach(() => {
       getPoolPairsOcean.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       getPoolPairsOcean.mockImplementation(() =>
         Promise.resolve(testData.poolPairList)
@@ -165,12 +165,12 @@ describe('Liquidity page saga unit test', () => {
   describe('fetchPoolPair', () => {
     let handleFetchPoolpair;
     beforeEach(() => {
-      handleFetchPoolpair = jest.spyOn(service, 'handleFetchPoolpair');
+      handleFetchPoolpair = vi.spyOn(service, 'handleFetchPoolpair');
     });
     afterEach(() => {
       handleFetchPoolpair.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchPoolpair.mockImplementation(() =>
         Promise.resolve(testData.poolPairList)
@@ -197,7 +197,7 @@ describe('Liquidity page saga unit test', () => {
   describe('fetchTokenBalanceList', () => {
     let handleFetchTokenBalanceList;
     beforeEach(() => {
-      handleFetchTokenBalanceList = jest.spyOn(
+      handleFetchTokenBalanceList = vi.spyOn(
         utility,
         'handleFetchTokenBalanceList'
       );
@@ -205,7 +205,7 @@ describe('Liquidity page saga unit test', () => {
     afterEach(() => {
       handleFetchTokenBalanceList.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchTokenBalanceList.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchTokenBalanceList)
@@ -225,12 +225,12 @@ describe('Liquidity page saga unit test', () => {
   describe('addPoolLiquidity', () => {
     let handleAddPoolLiquidity;
     beforeEach(() => {
-      handleAddPoolLiquidity = jest.spyOn(service, 'handleAddPoolLiquidity');
+      handleAddPoolLiquidity = vi.spyOn(service, 'handleAddPoolLiquidity');
     });
     afterEach(() => {
       handleAddPoolLiquidity.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleAddPoolLiquidity.mockImplementation(() =>
         Promise.resolve(testData.saga.handleAddPoolLiquidity)
@@ -257,7 +257,7 @@ describe('Liquidity page saga unit test', () => {
   describe('removePoolLiquidity', () => {
     let handleRemovePoolLiquidity;
     beforeEach(() => {
-      handleRemovePoolLiquidity = jest.spyOn(
+      handleRemovePoolLiquidity = vi.spyOn(
         service,
         'handleRemovePoolLiquidity'
       );
@@ -265,7 +265,7 @@ describe('Liquidity page saga unit test', () => {
     afterEach(() => {
       handleRemovePoolLiquidity.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleRemovePoolLiquidity.mockImplementation(() =>
         Promise.resolve(testData.saga.handleRemovePoolLiquidity)
@@ -296,12 +296,12 @@ describe('Liquidity page saga unit test', () => {
   describe('fetchUtxoDfi', () => {
     let handleFetchUtxoDFI;
     beforeEach(() => {
-      handleFetchUtxoDFI = jest.spyOn(utility, 'handleFetchUtxoDFI');
+      handleFetchUtxoDFI = vi.spyOn(utility, 'handleFetchUtxoDFI');
     });
     afterEach(() => {
       handleFetchUtxoDFI.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchUtxoDFI.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchUtxoDFI)
@@ -328,12 +328,12 @@ describe('Liquidity page saga unit test', () => {
   describe('fetchMaxAccountDfi', () => {
     let handleFetchTokenDFI;
     beforeEach(() => {
-      handleFetchTokenDFI = jest.spyOn(utility, 'handleFetchTokenDFI');
+      handleFetchTokenDFI = vi.spyOn(utility, 'handleFetchTokenDFI');
     });
     afterEach(() => {
       handleFetchTokenDFI.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchTokenDFI.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchTokenDFI)

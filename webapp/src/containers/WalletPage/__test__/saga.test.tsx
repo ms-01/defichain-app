@@ -170,12 +170,12 @@ describe('Token page saga unit test', () => {
   describe('addReceiveTxns', () => {
     let handleAddReceiveTxns;
     beforeEach(() => {
-      handleAddReceiveTxns = jest.spyOn(service, 'handleAddReceiveTxns');
+      handleAddReceiveTxns = vi.spyOn(service, 'handleAddReceiveTxns');
     });
     afterEach(() => {
       handleAddReceiveTxns.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleAddReceiveTxns.mockImplementation(() =>
         Promise.resolve(testData.saga.networkName)
@@ -197,12 +197,12 @@ describe('Token page saga unit test', () => {
   describe('fetchTokens', () => {
     let handleFetchTokens;
     beforeEach(() => {
-      handleFetchTokens = jest.spyOn(service, 'handleFetchTokens');
+      handleFetchTokens = vi.spyOn(service, 'handleFetchTokens');
     });
     afterEach(() => {
       handleFetchTokens.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchTokens.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchTokens)
@@ -231,12 +231,12 @@ describe('Token page saga unit test', () => {
   describe('fetchAccountTokens', () => {
     let handleFetchAccounts;
     beforeEach(() => {
-      handleFetchAccounts = jest.spyOn(service, 'handleFetchAccounts');
+      handleFetchAccounts = vi.spyOn(service, 'handleFetchAccounts');
     });
     afterEach(() => {
       handleFetchAccounts.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchAccounts.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchAccounts)
@@ -266,7 +266,7 @@ describe('Token page saga unit test', () => {
   describe('fetchInstantBalance', () => {
     let handleFetchWalletBalance;
     beforeEach(() => {
-      handleFetchWalletBalance = jest.spyOn(
+      handleFetchWalletBalance = vi.spyOn(
         service,
         'handleFetchWalletBalance'
       );
@@ -274,7 +274,7 @@ describe('Token page saga unit test', () => {
     afterEach(() => {
       handleFetchWalletBalance.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchWalletBalance.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchWalletBalance)
@@ -304,12 +304,12 @@ describe('Token page saga unit test', () => {
   describe('fetchAccountTokens', () => {
     let handleFetchAccounts;
     beforeEach(() => {
-      handleFetchAccounts = jest.spyOn(service, 'handleFetchAccounts');
+      handleFetchAccounts = vi.spyOn(service, 'handleFetchAccounts');
     });
     afterEach(() => {
       handleFetchAccounts.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchAccounts.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchAccounts)
@@ -339,7 +339,7 @@ describe('Token page saga unit test', () => {
   describe('fetchInstantPendingBalance', () => {
     let handleFetchPendingBalance;
     beforeEach(() => {
-      handleFetchPendingBalance = jest.spyOn(
+      handleFetchPendingBalance = vi.spyOn(
         service,
         'handleFetchPendingBalance'
       );
@@ -347,7 +347,7 @@ describe('Token page saga unit test', () => {
     afterEach(() => {
       handleFetchPendingBalance.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchPendingBalance.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchPendingBalance)
@@ -379,12 +379,12 @@ describe('Token page saga unit test', () => {
   describe('checkRestartCriteria', () => {
     let handleRestartCriteria;
     beforeEach(() => {
-      handleRestartCriteria = jest.spyOn(service, 'handleRestartCriteria');
+      handleRestartCriteria = vi.spyOn(service, 'handleRestartCriteria');
     });
     afterEach(() => {
       handleRestartCriteria.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleRestartCriteria.mockImplementation(() => Promise.resolve([]));
       await dispatchedFunc(checkRestartCriteria);

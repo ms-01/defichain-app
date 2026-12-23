@@ -57,12 +57,12 @@ describe('Token page saga unit test', () => {
   describe('fetchTokens', () => {
     let handleFetchTokens;
     beforeEach(() => {
-      handleFetchTokens = jest.spyOn(service, 'handleFetchTokens');
+      handleFetchTokens = vi.spyOn(service, 'handleFetchTokens');
     });
     afterEach(() => {
       handleFetchTokens.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchTokens.mockImplementation(() =>
         Promise.resolve(testData.fetchTokensSuccess)
@@ -94,12 +94,12 @@ describe('Token page saga unit test', () => {
     let handleCreateTokens;
     const tokenData = {};
     beforeEach(() => {
-      handleCreateTokens = jest.spyOn(service, 'handleCreateTokens');
+      handleCreateTokens = vi.spyOn(service, 'handleCreateTokens');
     });
     afterEach(() => {
       handleCreateTokens.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleCreateTokens.mockImplementation(() =>
         Promise.resolve(testData.saga.handleCreateTokens)
@@ -127,12 +127,12 @@ describe('Token page saga unit test', () => {
     let handleDestroyToken;
     const tokenSymbol = 'DAT';
     beforeEach(() => {
-      handleDestroyToken = jest.spyOn(service, 'handleDestroyToken');
+      handleDestroyToken = vi.spyOn(service, 'handleDestroyToken');
     });
     afterEach(() => {
       handleDestroyToken.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleDestroyToken.mockImplementation(() =>
         Promise.resolve(testData.saga.handleDestroyToken)
@@ -160,12 +160,12 @@ describe('Token page saga unit test', () => {
     let handleFetchToken;
     const tokenSymbol = 'DAT';
     beforeEach(() => {
-      handleFetchToken = jest.spyOn(service, 'handleFetchToken');
+      handleFetchToken = vi.spyOn(service, 'handleFetchToken');
     });
     afterEach(() => {
       handleFetchToken.mockRestore();
     });
-    afterAll(jest.clearAllMocks);
+    afterAll(vi.clearAllMocks);
     it('should call api and dispatch success action', async () => {
       handleFetchToken.mockImplementation(() =>
         Promise.resolve(testData.saga.handleFetchToken)

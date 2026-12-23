@@ -8,7 +8,7 @@ import { MAINNET } from '../../../constants';
 
 describe('SyncStatus page service unit test', () => {
   it('should return block sync info data', async () => {
-    const post = jest
+    const post = vi
       .fn()
       .mockResolvedValueOnce({ data: { result: 1 } })
       .mockResolvedValueOnce({ data: { result: { data: 1 } } });
@@ -26,7 +26,7 @@ describe('SyncStatus page service unit test', () => {
 
   it('should check for errors in getBlockSyncInfo', async () => {
     try {
-      const post = jest
+      const post = vi
         .fn()
         .mockImplementationOnce(() => Promise.reject('Error'));
       mockAxios(post);

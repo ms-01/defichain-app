@@ -6,20 +6,20 @@ import { DIFF } from '../../../constants';
 
 describe('Name of the group', () => {
   beforeAll(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
   });
   afterEach(() => {
-    jest.clearAllTimers();
-    jest.clearAllMocks();
+    vi.clearAllTimers();
+    vi.clearAllMocks();
   });
   it('should check for isBlockChainFunc', async () => {
-    const post = jest
+    const post = vi
       .fn()
       .mockResolvedValue({ data: testData.isBlockchainStarted });
-    const emmitter = jest.fn();
+    const emmitter = vi.fn();
     mockAxios(post);
     isBlockchainStarted(emmitter, {});
-    jest.advanceTimersByTime(DIFF);
+    vi.advanceTimersByTime(DIFF);
     expect(post).toHaveBeenCalledTimes(1);
     expect(setInterval).toHaveBeenCalledTimes(1);
     expect(setInterval).toHaveBeenLastCalledWith(expect.any(Function), DIFF);
@@ -27,11 +27,11 @@ describe('Name of the group', () => {
 
   it('should check for isBlockChainFunc', async () => {
     const count = 50;
-    const post = jest.fn().mockRejectedValue('Error');
-    const emmitter = jest.fn();
+    const post = vi.fn().mockRejectedValue('Error');
+    const emmitter = vi.fn();
     mockAxios(post);
     isBlockchainStarted(emmitter, {});
-    jest.advanceTimersByTime(DIFF * count);
+    vi.advanceTimersByTime(DIFF * count);
     expect(post).toHaveBeenCalledTimes(count);
     expect(setInterval).toHaveBeenCalledTimes(1);
     expect(setInterval).toHaveBeenLastCalledWith(expect.any(Function), DIFF);

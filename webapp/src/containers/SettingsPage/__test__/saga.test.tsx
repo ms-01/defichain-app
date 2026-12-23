@@ -67,7 +67,7 @@ describe('Settings page saga unit test', () => {
     });
 
     it('should call api and dispatch failure action', async () => {
-      const language = jest
+      const language = vi
         .spyOn(service, 'getLanguage')
         .mockImplementation(() => {
           throw new Error('error while fetching language');
