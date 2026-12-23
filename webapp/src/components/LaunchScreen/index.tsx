@@ -36,22 +36,18 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
               className={style.subAppVersion}
             >{`v${PACKAGE_VERSION}`}</label>
             {hasError ? (
-              <div
-                role='alert'
-                className='mt-3 p-3 border border-danger rounded bg-light text-start'
-                style={{ maxWidth: '520px' }}
-              >
-                <div className='fw-semibold text-danger mb-1'>
+              <div role='alert' className={style.errorCard}>
+                <div className={style.errorTitle}>
                   Could not start DeFiChain node
                 </div>
-                <div className='small text-body mb-2'>{message}</div>
-                <div className='small text-muted mb-3'>
+                <div className={style.errorMessage}>{message}</div>
+                <div className={style.errorHint}>
                   Check Logs → Open debug.log for full technical details.
                 </div>
                 {onRetry && (
                   <button
                     type='button'
-                    className='btn btn-sm btn-primary'
+                    className={style.retryButton}
                     onClick={onRetry}
                   >
                     Retry

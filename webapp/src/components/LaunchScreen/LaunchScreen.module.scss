@@ -36,4 +36,54 @@
     line-height: 16px;
     text-align: center;
   }
+
+  .errorCard {
+    max-width: 520px;
+    margin: 24px auto 0;
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    text-align: left;
+  }
+
+  .errorTitle {
+    color: #1f1f1f;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .errorMessage {
+    color: #3a3a3a;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    word-break: break-word;
+  }
+
+  .errorHint {
+    color: $secondary;
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+
+  .retryButton {
+    background: $primary;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.92;
+    }
+  }
 }
