@@ -1,11 +1,11 @@
 import * as log from './electronLogger';
-import Cache from 'lru-cache';
+import { LRUCache } from 'lru-cache';
 class LruCache {
-  private readonly cache;
+  private readonly cache: LRUCache<string, any>;
 
   constructor() {
     // setting ttl to 2 min
-    this.cache = new Cache({
+    this.cache = new LRUCache<string, any>({
       max: 50000,
       ttl: 1000 * 60 * 2,
     });
@@ -30,7 +30,7 @@ class LruCache {
 
   public clear(): void {
     log.info(`Clearing local cache!`);
-    this.cache.reset();
+    this.cache.clear();
   }
 }
 

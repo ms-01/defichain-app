@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { FaTelegram } from 'react-icons/fa';
-import { GoMarkGithub } from 'react-icons/go';
-import { FaReddit } from 'react-icons/fa';
+import { FaGithub, FaTelegram, FaReddit } from 'react-icons/fa';
 import { MdBook, MdHelp, MdSearch } from 'react-icons/md';
 import { I18n } from 'react-redux-i18n';
 import Header from '../HeaderComponent';
@@ -143,7 +141,7 @@ const HelpPage: React.FunctionComponent<RouteComponentProps> = () => {
               >
                 <CardBody className={styles.helpOptionRow}>
                   <div className={styles.helpOptionIcon}>
-                    <GoMarkGithub />
+                    <FaGithub />
                   </div>
                   <div className={styles.helpOptionDescription}>
                     <h3>{I18n.t('containers.helpPage.github')}</h3>

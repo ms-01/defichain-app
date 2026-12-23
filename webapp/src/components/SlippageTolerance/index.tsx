@@ -11,7 +11,7 @@ import {
 } from 'reactstrap';
 import { debounce } from 'lodash';
 import { MdClose } from 'react-icons/md';
-import NumberFormat from 'react-number-format';
+import { NumericFormat } from 'react-number-format';
 
 interface SlippageToleranceProps {
   slippage: BigNumber;
@@ -91,7 +91,7 @@ function SlippageSelector({
       <Col lg='8' md='6' />
       <Col lg='4' md='6'>
         <InputGroup>
-          <NumberFormat
+          <NumericFormat
             value={selectedSlippage.toString()}
             customInput={Input}
             type='text'
