@@ -49,6 +49,7 @@ import {
 } from '../controllers/wallets';
 import { CONFIG_ENABLED, RPCConfigItem } from '../../../typings/rpcConfig';
 import { isCompatibleNodeVersion } from '../utils/nodeVersion';
+import { REGTEST_SECTION_ALIAS } from '../configFormat';
 
 export { isCompatibleNodeVersion };
 
@@ -318,7 +319,11 @@ function getRpcConnectionFromConf(conf: any): {
   const password = conf?.rpcpassword;
   const isTestnet = conf?.testnet === CONFIG_ENABLED || conf?.testnet === '1';
   const isRegtest = conf?.regtest === CONFIG_ENABLED || conf?.regtest === '1';
-  const section = isTestnet ? conf?.test : conf?.main;
+  const section = isTestnet
+    ? conf?.test
+    : isRegtest
+    ? conf?.[REGTEST_SECTION_ALIAS]
+    : conf?.main;
   const port = Number(
     section?.rpcport ?? conf?.rpcport ?? (isRegtest ? 19554 : 8554)
   );
@@ -680,8 +685,13 @@ export default class DefiProcessManager {
       // Never spawn a second defid if the local P2P port is already occupied by another node
       const isTestnetP2P = existingConf?.testnet === CONFIG_ENABLED || existingConf?.testnet === '1';
       const isRegtestP2P = existingConf?.regtest === CONFIG_ENABLED || existingConf?.regtest === '1';
+      const p2pSection = isTestnetP2P
+        ? existingConf?.test
+        : isRegtestP2P
+        ? existingConf?.[REGTEST_SECTION_ALIAS]
+        : existingConf?.main;
       const p2pPort = Number(
-        (isTestnetP2P ? existingConf?.test?.port : existingConf?.main?.port) ??
+        p2pSection?.port ??
           existingConf?.port ??
           (isRegtestP2P ? 19555 : isTestnetP2P ? 18555 : 8555)
       );
