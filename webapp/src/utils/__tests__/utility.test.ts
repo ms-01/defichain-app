@@ -46,12 +46,12 @@ describe('utility', () => {
 
   it('convertEpochToDate feature', () => {
     const data = utility.convertEpochToDate(1590584379);
-    expect(data).toBe('May 27, 06:29 pm');
+    expect(data).toBe('May 27 2020, 06:29 pm');
   });
 
   it('convertEpochToDate feature when value is null', () => {
     const data = utility.convertEpochToDate(null);
-    expect(data).toBe('Jan 1, 05:30 am');
+    expect(data).toBe('Jan 1 1970, 05:30 am');
   });
 
   it('range feature value is valid', () => {
@@ -66,12 +66,30 @@ describe('utility', () => {
 
   it('dateTimeFormat is string', () => {
     const data = utility.dateTimeFormat('Wed May 27 2020 18:55:22');
-    expect(data).toBe('May 27, 06:55 pm');
+    expect(data).toBe('May 27 2020, 06:55 pm');
   });
 
   it('dateTimeFormat is Date object', () => {
     const data = utility.dateTimeFormat(new Date(2020, 4, 27, 19, 2, 15));
-    expect(data).toBe('May 27, 07:02 pm');
+    expect(data).toBe('May 27 2020, 07:02 pm');
+  });
+
+  it('getBlockDetails preserves raw timestamp alongside formatted time', () => {
+    const data = utility.getBlockDetails({
+      hash: 'abc',
+      size: 250,
+      height: 99,
+      version: 536870912,
+      merkleroot: 'def',
+      tx: ['tx1'],
+      nonce: 2,
+      bits: '207fffff',
+      difficulty: 1,
+      time: 1590584379,
+      nTx: 1,
+    });
+    expect(data.time).toBe('May 27 2020, 06:29 pm');
+    expect(data.timestamp).toBe(1590584379);
   });
 
   it('getAddressAndAmount pass valid data ', async () => {
