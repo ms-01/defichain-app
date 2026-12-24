@@ -36,7 +36,12 @@ import {
 import { DAT_FILE_TYPE, ZIP_FILE_TYPE } from '@defi_types/fileExtensions';
 import * as log from '././services/electronLogger';
 import { IPCResponseModel } from '@defi_types/common';
-import { ADDNODE, MASTERNODE_OPERATOR } from '../../typings/rpcConfig';
+import {
+  formatConfigFileRead,
+  formatConfigFileWrite,
+} from './configFormat';
+
+export { formatConfigFileRead, formatConfigFileWrite };
 
 export const getPlatform = () => {
   switch (platform()) {
@@ -90,20 +95,6 @@ export const createDir = (dirPath: string) => {
 export const getFileData = (filePath: string) => {
   const fileData = fs.readFileSync(filePath, { encoding: 'utf-8' });
   return formatConfigFileRead(fileData);
-};
-
-// Add squarebrackets masternode_operator in config file
-export const formatConfigFileRead = (fileData: string) => {
-  return fileData
-    .replace(new RegExp(MASTERNODE_OPERATOR, 'gi'), `${MASTERNODE_OPERATOR}[]`)
-    .replace(new RegExp(ADDNODE, 'gi'), `${ADDNODE}[]`);
-};
-
-// Remove squarebrackets masternode_operator in config file
-export const formatConfigFileWrite = (fileData: string) => {
-  return fileData
-    .replace(/masternode_operator[\[\]']+/g, MASTERNODE_OPERATOR)
-    .replace(/addnode[\[\]']+/g, ADDNODE);
 };
 
 // write / append on UI config file
