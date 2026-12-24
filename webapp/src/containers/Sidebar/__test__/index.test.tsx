@@ -50,13 +50,14 @@ function renderSidebar(nodeVersion: string) {
 describe('Sidebar version display', () => {
   it('displays both the app version and connected node version when available', () => {
     renderSidebar('4.2.5');
-    expect(screen.getByText(PACKAGE_VERSION)).toBeInTheDocument();
-    expect(screen.getByText('Node 4.2.5')).toBeInTheDocument();
+    expect(
+      screen.getByText(`App ${PACKAGE_VERSION} · Node 4.2.5`)
+    ).toBeInTheDocument();
   });
 
   it('displays only the app version when nodeVersion is empty', () => {
     renderSidebar('');
-    expect(screen.getByText(PACKAGE_VERSION)).toBeInTheDocument();
-    expect(screen.queryByText(/^Node /)).not.toBeInTheDocument();
+    expect(screen.getByText(`App ${PACKAGE_VERSION}`)).toBeInTheDocument();
+    expect(screen.queryByText(/Node /)).not.toBeInTheDocument();
   });
 });

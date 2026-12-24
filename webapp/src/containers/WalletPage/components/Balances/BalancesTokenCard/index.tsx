@@ -10,7 +10,7 @@ import BigNumber from 'bignumber.js';
 import {
   MdArrowDownward,
   MdArrowUpward,
-  MdCompareArrows,
+  MdImportExport,
   MdInfoOutline,
   MdSwapHoriz,
 } from 'react-icons/md';
@@ -155,23 +155,31 @@ const BalancesTokenCard: React.FunctionComponent<BalancesTokenCardProps> = (
                       title={I18n.t('containers.wallet.walletPage.convert')}
                       tag={NavLink}
                       to={WALLET_CONVERT_PATH}
-                      className={`${styles.icons} clickable`}
+                      className={`${styles.icons} clickable d-inline-flex align-items-center text-nowrap`}
                       color='link'
+                      size='sm'
                       data-testid='convert-dfi-btn'
                     >
-                      <MdCompareArrows className='clickable'></MdCompareArrows>
+                      <MdImportExport className='clickable mr-1'></MdImportExport>
+                      <span className='clickable small'>
+                        {I18n.t('containers.wallet.walletPage.convert')}
+                      </span>
                     </Button>
                   )}
                   <Button
                     title={I18n.t('containers.swap.swapPage.swap')}
                     className={`${styles.icons} ${
                       hideSwap ? styles.visibilityHidden : ''
-                    } clickable`}
+                    } clickable d-inline-flex align-items-center text-nowrap`}
                     color='link'
+                    size='sm'
                     tag={NavLink}
                     to={`${SWAP_PATH}?${SwapParameters.symbol1}=${token.symbolKey}&${SwapParameters.hash1}=${token.hash}&${SwapParameters.balance1}=${token.amount}`}
                   >
-                    <MdSwapHoriz className='clickable'></MdSwapHoriz>
+                    <MdSwapHoriz className='clickable mr-1'></MdSwapHoriz>
+                    <span className='clickable small'>
+                      {I18n.t('containers.swap.swapPage.swap')}
+                    </span>
                   </Button>
                   <Button
                     title={I18n.t('containers.wallet.sendPage.send')}

@@ -110,7 +110,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
   };
 
   return (
-    <>
+    <div className='main-wrapper'>
       <Helmet>
         <title>
           {getPageTitle(
@@ -253,7 +253,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
           </>
         )
       )}
-    </>
+    </div>
   );
 };
 

@@ -144,56 +144,48 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
 
   return (
     <div className={`${styles.sidebar} ${blur && styles.blur}`} disabled={blur}>
-      <div className={`text-right m-2 mr-3 ${styles.iconSideBar}`}>
-        {isWalletCreatedFlag && (
-          <>
-            {!isWalletEncrypted ? (
-              <MdLockOpen
-                className={`${styles.iconNavTop}`}
-                size={ICON_SIZE}
-                onClick={openEncryptWalletModal}
-                title={I18n.t('containers.wallet.encryptWalletPage.title')}
-              />
-            ) : isWalletUnlocked ? (
-              <MdLockOpen
-                className={`${styles.iconNavTop}`}
-                size={ICON_SIZE}
-                onClick={onLockWallet}
-                title={I18n.t('alerts.encryptWalletNoticeTitle')}
-              />
-            ) : (
-              <MdLockOutline
-                className={`${styles.iconNavTop} ${styles.navBadgeLocked}`}
-                size={ICON_SIZE}
-                onClick={openWalletPassphraseModal}
-                title={I18n.t('containers.wallet.unlockWalletPage.title')}
-              />
-            )}
-            <MdExitToApp
-              onClick={() => openExitWalletModal(true)}
-              className={`ml-2 ${styles.flipX} ${styles.iconNavTop}`}
-              size={ICON_SIZE}
-              title={I18n.t('alerts.exitWallet')}
-            />
-          </>
-        )}
-      </div>
       <div className={styles.currentNetwork}>
+        <div className={styles.iconSideBar}>
+          {isWalletCreatedFlag && (
+            <>
+              {!isWalletEncrypted ? (
+                <MdLockOpen
+                  className={`${styles.iconNavTop}`}
+                  size={ICON_SIZE}
+                  onClick={openEncryptWalletModal}
+                  title={I18n.t('containers.wallet.encryptWalletPage.title')}
+                />
+              ) : isWalletUnlocked ? (
+                <MdLockOpen
+                  className={`${styles.iconNavTop}`}
+                  size={ICON_SIZE}
+                  onClick={onLockWallet}
+                  title={I18n.t('alerts.encryptWalletNoticeTitle')}
+                />
+              ) : (
+                <MdLockOutline
+                  className={`${styles.iconNavTop} ${styles.navBadgeLocked}`}
+                  size={ICON_SIZE}
+                  onClick={openWalletPassphraseModal}
+                  title={I18n.t('containers.wallet.unlockWalletPage.title')}
+                />
+              )}
+              <MdExitToApp
+                onClick={() => openExitWalletModal(true)}
+                className={`ml-2 ${styles.flipX} ${styles.iconNavTop}`}
+                size={ICON_SIZE}
+                title={I18n.t('alerts.exitWallet')}
+              />
+            </>
+          )}
+        </div>
         <div className={styles.currentNetworkHeading}>
           {I18n.t('components.syncStatus.network')}
         </div>
         <div className={styles.currentNetworkValue}>
           <div>{chainName}</div>
-          <div className='ml-auto'>{PACKAGE_VERSION}</div>
         </div>
-        {nodeVersion && (
-          <div
-            className={styles.currentNodeVersion}
-            title={`Node ${nodeVersion}`}
-          >
-            {`Node ${nodeVersion}`}
-          </div>
-        )}
+        <SyncStatus />
       </div>
       <div className={styles.navs}>
         {!isWalletCreatedFlag ? (
@@ -354,7 +346,15 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
           </NavItem>
         </Nav>
       </div>
-      <SyncStatus />
+      <div
+        className={`${styles.currentNodeVersion} text-center pb-3`}
+        title={`App ${PACKAGE_VERSION}${
+          nodeVersion ? ` · Node ${nodeVersion}` : ''
+        }`}
+      >
+        {`App ${PACKAGE_VERSION}`}
+        {nodeVersion ? ` · Node ${nodeVersion}` : ''}
+      </div>
     </div>
   );
 };

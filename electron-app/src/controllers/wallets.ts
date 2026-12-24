@@ -45,10 +45,11 @@ import {
 } from '@defi_types/rpcConfig';
 
 const saveFileDialog = async (
-  extensions: { name: string; extensions: string[] }[]
+  extensions: { name: string; extensions: string[] }[],
+  defaultPath?: string
 ) => {
   const dialogManager = new DialogManager();
-  const paths = await dialogManager.saveFilePath(extensions);
+  const paths = await dialogManager.saveFilePath(extensions, defaultPath);
   if (!paths.length) {
     throw new Error('No valid path available');
   }
@@ -271,10 +272,25 @@ export const setWalletEvents = () => {
       shouldAppendWalletPath: boolean = false
     ) => {
       try {
+        const baseFolder = getBaseFolder();
+        const defaultWalletPath = path.join(baseFolder, WALLET_DAT);
+        const nestedWalletPath = path.join(baseFolder, 'wallets', WALLET_DAT);
+        const defaultWalletExists =
+          fs.existsSync(defaultWalletPath) || fs.existsSync(nestedWalletPath);
+        if (shouldAppendWalletPath && !hasExtension && !defaultWalletExists) {
+          event.returnValue = responseMessage(true, {
+            paths: baseFolder,
+            walletPath: defaultWalletPath,
+          });
+          return;
+        }
         const extension = hasExtension
           ? [{ name: DAT_FILE.toUpperCase(), extensions: [DAT_FILE] }]
           : [];
-        const paths = await saveFileDialog(extension);
+        const paths = await saveFileDialog(
+          extension,
+          hasExtension ? defaultWalletPath : baseFolder
+        );
         const filePath = hasExtension
           ? appendExtension(paths, DAT_FILE)
           : paths;
