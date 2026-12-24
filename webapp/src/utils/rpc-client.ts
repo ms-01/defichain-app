@@ -498,19 +498,26 @@ export default class RpcClient {
   };
 
   // need to look into psbt rpc calls where used and why we are using those
-  walletCreateFundedPsbt = async (inputs, outputs, feeRate) => {
+  walletCreateFundedPsbt = async (
+    inputs,
+    outputs,
+    feeRate?: number,
+    subtractFeeFromOutputs: number[] = [0]
+  ) => {
+    const options: {
+      subtractFeeFromOutputs: number[];
+      feeRate?: number;
+    } = {
+      subtractFeeFromOutputs,
+    };
+    if (feeRate !== undefined) {
+      options.feeRate = feeRate;
+    }
+
     const { data } = await this.call(
       '/',
       methodNames.WALLET_CREATE_FUNDED_PSBT,
-      [
-        inputs,
-        outputs,
-        0,
-        {
-          subtractFeeFromOutputs: [0],
-          feeRate,
-        },
-      ]
+      [inputs, outputs, 0, options]
     );
 
     const isValid = validateSchema(

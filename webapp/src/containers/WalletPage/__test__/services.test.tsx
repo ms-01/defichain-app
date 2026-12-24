@@ -15,6 +15,7 @@ import {
 } from '../../../utils/testUtils/mockUtils';
 import { MAINNET } from '../../../constants';
 import BigNumber from 'bignumber.js';
+import store from '../../../app/rootStore';
 describe('Wallet page service unit test', () => {
   it('should check for handleGetPaymentRequest', () => {
     const PersistentStore = mockPersistentStore(null, null);
@@ -224,5 +225,133 @@ describe('Wallet page service unit test', () => {
       expect(spy).toHaveBeenCalled();
       expect(err).toBeTruthy();
     }
+  });
+
+  describe('estimateSendFee', () => {
+    let getStateSpy;
+
+    beforeEach(() => {
+      getStateSpy = vi.spyOn(store, 'getState').mockReturnValue({
+        app: {
+          rpcConfig: {
+            rpcuser: 'testuser',
+            rpcpassword: 'testpassword',
+            rpcconnect: '127.0.0.1',
+            regtest: { rpcport: 19554 },
+          },
+          activeNetwork: 'regtest',
+        },
+      } as any);
+    });
+
+    afterEach(() => {
+      getStateSpy.mockRestore();
+      vi.restoreAllMocks();
+    });
+
+    it('should estimate fee with subtractFeeFromOutputs=[] for partial-balance sends', async () => {
+      const post = vi.fn().mockImplementation((_url, body) => {
+        if (body.method === 'getbalance') {
+          return Promise.resolve({ data: getBalance });
+        }
+        return Promise.resolve({
+          data: {
+            result: {
+              psbt: 'cHNidP8=',
+              fee: 0.00002218,
+              changepos: 1,
+            },
+            error: null,
+            id: 'test',
+          },
+        });
+      });
+      mockAxios(post);
+      const amount = new BigNumber(1);
+      const fee = await service.estimateSendFee('df1qrecipient', amount, false);
+      expect(fee).toEqual(new BigNumber(0.00002218));
+      expect(post).toHaveBeenCalledWith(
+        '/',
+        expect.objectContaining({
+          method: 'walletcreatefundedpsbt',
+          params: [
+            [],
+            [{ df1qrecipient: '1.00000000' }],
+            0,
+            { subtractFeeFromOutputs: [] },
+          ],
+        })
+      );
+    });
+
+    it('should estimate fee with subtractFeeFromOutputs=[0] for full-balance sends', async () => {
+      const post = vi.fn().mockImplementation((_url, body) => {
+        if (body.method === 'getbalance') {
+          return Promise.resolve({ data: getBalance });
+        }
+        return Promise.resolve({
+          data: {
+            result: {
+              psbt: 'cHNidP8=',
+              fee: 0.00002218,
+              changepos: -1,
+            },
+            error: null,
+            id: 'test',
+          },
+        });
+      });
+      mockAxios(post);
+      const amount = new BigNumber(49.9);
+      const fee = await service.estimateSendFee('df1qrecipient', amount, true);
+      expect(fee).toEqual(new BigNumber(0.00002218));
+      expect(post).toHaveBeenCalledWith(
+        '/',
+        expect.objectContaining({
+          method: 'walletcreatefundedpsbt',
+          params: [
+            [],
+            [{ df1qrecipient: '49.90000000' }],
+            0,
+            { subtractFeeFromOutputs: [0] },
+          ],
+        })
+      );
+    });
+
+    it('should return null when amount exceeds regular UTXO DFI balance', async () => {
+      const post = vi.fn().mockImplementation((_url, body) => {
+        if (body.method === 'getbalance') {
+          return Promise.resolve({ data: getBalance });
+        }
+        return Promise.reject(new Error('should not be called'));
+      });
+      mockAxios(post);
+      const amount = new BigNumber(50.9);
+      const fee = await service.estimateSendFee('df1qrecipient', amount, true);
+      expect(fee).toBeNull();
+      expect(post).not.toHaveBeenCalledWith(
+        '/',
+        expect.objectContaining({ method: 'walletcreatefundedpsbt' })
+      );
+    });
+
+    it('should return null and log error when RPC fails', async () => {
+      const spy = vi.spyOn(log, 'error');
+      const post = vi.fn().mockImplementation((_url, body) => {
+        if (body.method === 'getbalance') {
+          return Promise.resolve({ data: getBalance });
+        }
+        return Promise.reject(new Error('Insufficient funds'));
+      });
+      mockAxios(post);
+      const fee = await service.estimateSendFee(
+        'df1qrecipient',
+        new BigNumber(1),
+        false
+      );
+      expect(fee).toBeNull();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });
