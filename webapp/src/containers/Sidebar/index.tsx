@@ -8,6 +8,7 @@ import { connect } from 'react-redux';
 import {
   MdAccountBalanceWallet,
   MdDns,
+  MdHowToVote,
   MdViewWeek,
   MdToll,
   MdPieChart,
@@ -32,6 +33,7 @@ import {
   WALLET_PAGE_PATH,
   WALLET_BASE_PATH,
   MASTER_NODES_PATH,
+  GOVERNANCE_PATH,
   TOKENS_PATH,
   SWAP_PATH,
   WALLET_TOKENS_PATH,
@@ -303,6 +305,16 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
                     <span className={`txn-status-enabled mt-1 ml-1`}></span>
                   </div>
                 )}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={GOVERNANCE_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(GOVERNANCE_PATH)}
+              >
+                <MdHowToVote />
+                {I18n.t('containers.sideBar.governance')}
               </NavLink>
             </NavItem>
           </Nav>
