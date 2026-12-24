@@ -79,6 +79,7 @@ interface SendPageState {
   sendStep: string;
   waitToSend: number;
   isAmountValid: boolean | string;
+  isAmountExceedsBalance: boolean;
   isAddressValid: boolean | string;
   uriData: string;
   errMessage: string;
@@ -115,6 +116,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     sendStep: 'default',
     waitToSend: 5,
     isAmountValid: false,
+    isAmountExceedsBalance: false,
     isAddressValid: false,
     uriData: '',
     errMessage: '',
@@ -409,16 +411,18 @@ class SendPage extends Component<SendPageProps, SendPageState> {
       amount = this.tokenAmount;
     }
 
-    const isLessThanBalance = new BigNumber(
-      this.state.amountToSendDisplayed
-    ).lte(amount);
+    const availableBalance = new BigNumber(amount || 0);
+    const enteredAmount = new BigNumber(this.state.amountToSendDisplayed);
+    const isLessThanBalance = enteredAmount.lte(availableBalance);
+    const isAmountExceedsBalance =
+      Boolean(this.state.amountToSend) && !isLessThanBalance;
 
     const isAmountValid =
       this.state.amountToSend &&
       this.state.amountToSendDisplayed > 0 &&
       isLessThanBalance &&
       !isLessThanDustAmount(this.state.amountToSendDisplayed, this.props.unit);
-    this.setState({ isAmountValid });
+    this.setState({ isAmountValid, isAmountExceedsBalance });
   };
 
   isQRCodeValid = async () => {
@@ -522,6 +526,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                       id='amountToSend'
                       value={this.state.amountToSend}
                       onChange={this.updateAmountToSend}
+                      invalid={this.state.isAmountExceedsBalance}
                       autoFocus
                     />
                     <Label for='amountToSend'>
@@ -539,13 +544,18 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                       </InputGroupText>
                     </InputGroupAddon>
                   </InputGroup>
+                  {this.state.isAmountExceedsBalance && (
+                    <div className='text-danger small mt-1' role='alert'>
+                      {I18n.t('containers.wallet.sendPage.insufficientBalance')}
+                    </div>
+                  )}
                 </Col>
                 <Col className='col-auto'>
                   <Button
                     color='outline-primary'
                     onClick={this.maxAmountToSend}
                   >
-                    {I18n.t('containers.wallet.sendPage.MAX')}
+                    {I18n.t('containers.wallet.sendPage.max')}
                   </Button>
                 </Col>
               </FormGroup>
