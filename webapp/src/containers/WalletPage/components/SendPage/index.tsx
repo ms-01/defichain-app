@@ -9,6 +9,7 @@ import {
   MdCropFree,
   MdCheckCircle,
   MdErrorOutline,
+  MdContacts,
 } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
 import UIfx from 'uifx';
@@ -42,6 +43,8 @@ import Spinner from '../../../../components/Svg/Spinner';
 import Header from '../../../HeaderComponent';
 import NumberMask from '../../../../components/NumberMask';
 import SendLPWarning from './SendLPWarning';
+import AddressBookPickerModal from '../AddressBookPage/AddressBookPickerModal';
+import { AddressBookEntry } from '../../addressBookService';
 import ViewOnChain from '../../../../components/ViewOnChain';
 import { WalletPathEnum } from '../../types';
 import {
@@ -89,6 +92,7 @@ interface SendPageState {
   estimatedFee: BigNumber | null;
   isEstimatingFee: boolean;
   subtractFeeFromAmount: boolean;
+  addressBookOpen: boolean;
 }
 
 //* TODO Convert to React Hooks
@@ -126,6 +130,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     estimatedFee: null,
     isEstimatingFee: false,
     subtractFeeFromAmount: false,
+    addressBookOpen: false,
   };
 
   componentDidMount() {
@@ -196,6 +201,28 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     this.setState({
       scannerOpen: !this.state.scannerOpen,
     });
+  };
+
+  openAddressBook = () => {
+    this.setState({
+      addressBookOpen: true,
+    });
+  };
+
+  closeAddressBook = () => {
+    this.setState({
+      addressBookOpen: false,
+    });
+  };
+
+  handleSelectAddressBookEntry = (entry: AddressBookEntry) => {
+    this.setState(
+      {
+        toAddress: entry.address,
+        addressBookOpen: false,
+      },
+      this.isAddressValid
+    );
   };
 
   handleScan = (data) => {
@@ -575,6 +602,21 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                     {I18n.t('containers.wallet.sendPage.toAddress')}
                   </Label>
                   <InputGroupAddon addonType='append'>
+                    {!isSPV && (
+                      <Button
+                        color='outline-primary'
+                        onClick={this.openAddressBook}
+                        title={I18n.t(
+                          'containers.wallet.sendPage.selectFromAddressBook'
+                        )}
+                        aria-label={I18n.t(
+                          'containers.wallet.sendPage.selectFromAddressBook'
+                        )}
+                        data-testid='open-address-book-picker'
+                      >
+                        <MdContacts />
+                      </Button>
+                    )}
                     <Button color='outline-primary' onClick={this.openScanner}>
                       <MdCropFree />
                     </Button>
@@ -602,6 +644,13 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                 />
               </ModalBody>
             </Modal>
+            {!isSPV && (
+              <AddressBookPickerModal
+                isOpen={this.state.addressBookOpen}
+                onClose={this.closeAddressBook}
+                onSelect={this.handleSelectAddressBookEntry}
+              />
+            )}
           </section>
           {this.isLPS && (
             <section>

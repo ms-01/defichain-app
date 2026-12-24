@@ -44,7 +44,8 @@
       "console": "Console",
       "liquidity": "Liquidity",
       "selectCreateRestore": "Select, create or restore a wallet to access wallet functions",
-      "transactions": "Transactions"
+      "transactions": "Transactions",
+      "addressBook": "Address Book"
     },
     "blockChainPage": {
       "blockChainPage": {
@@ -719,7 +720,8 @@
         "txHash": "Transaction hash",
         "insufficientUtxos": "Insufficient UTXOS",
         "sendLPWarning": "It appears you are sending liquidity pools share (LP) tokens. Please be aware that sending your LP tokens to another DeFiChain address will transfer your liquidity pool share to that address. Sending LP tokens anywhere other than another DeFiChain wallet, such as an exchange, may result in irreversible loss of funds.",
-        "sendLPConfirm": "I confirm that I intend to send LP tokens and I acknowledge that sending LP tokens to addresses that are not DeFiChain wallets may result in irreversible loss of funds."
+        "sendLPConfirm": "I confirm that I intend to send LP tokens and I acknowledge that sending LP tokens to addresses that are not DeFiChain wallets may result in irreversible loss of funds.",
+        "selectFromAddressBook": "Select from Address Book"
       },
       "receivePage": {
         "receiveDFITitle": "Receive DFI",
@@ -834,7 +836,6 @@
         "convertFrom": "Convert from",
         "to": "To",
         "utxoVsDFI": "UTXO DFI vs Token DFI, what's the difference?",
-        "convert": "Convert",
         "utxoVsToken": "UTXO vs Token",
         "twoForms": "DFI exists in two forms – UTXO and Token, which are interchangeable depending on the usage. You can easily convert between the two forms within the app.",
         "mainForm": "UTXO DFI is the main form DFI and is used for core cryptocurrency purposes like send, receive and fees. Token DFI are used for DeFi functions such as swaps and liquidity mining.",
@@ -915,6 +916,40 @@
       },
       "unlockWalletPage": {
         "title": "Unlock wallet"
+      },
+      "addressBookPage": {
+        "title": "Address Book",
+        "addAddress": "Add Address",
+        "editAddress": "Edit Address",
+        "searchPlaceholder": "Search label, address, or note...",
+        "networkScope": "Network",
+        "emptyList": "No saved addresses for this network yet.",
+        "noMatches": "No addresses match your search.",
+        "label": "Label",
+        "address": "Address",
+        "note": "Note",
+        "noteOptional": "Note (optional)",
+        "actions": "Actions",
+        "copy": "Copy address",
+        "copied": "Copied",
+        "edit": "Edit",
+        "delete": "Delete",
+        "save": "Save",
+        "validating": "Validating...",
+        "cancel": "Cancel",
+        "deleteConfirmTitle": "Delete Address",
+        "deleteConfirmMessage": "Are you sure you want to remove this address from your local address book?",
+        "pickerTitle": "Select Recipient Address",
+        "manageAddressBook": "Manage Address Book",
+        "errors": {
+          "labelRequired": "Please enter a label.",
+          "labelTooLong": "Label must be 40 characters or fewer.",
+          "noteTooLong": "Note must be 200 characters or fewer.",
+          "addressRequired": "Please enter an address.",
+          "addressInvalid": "Please enter a valid address for the current network.",
+          "addressDuplicate": "This address is already in your address book.",
+          "saveFailed": "Failed to save address book entry."
+        }
       }
     },
     "transaction": {

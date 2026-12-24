@@ -44,7 +44,8 @@
       "console": "Konsole",
       "liquidity": "Liquidität",
       "selectCreateRestore": "Wallet erstellen oder wiederherstellen, um Zugriff auf die Funktionen der Wallet zu erhalten",
-      "transactions": "Transaktionen"
+      "transactions": "Transaktionen",
+      "addressBook": "Adressbuch"
     },
     "blockChainPage": {
       "blockChainPage": {
@@ -719,7 +720,8 @@
         "txHash": "Transaktion-Hash",
         "insufficientUtxos": "Ungenügend UTXOS",
         "sendLPWarning": "Es scheint, als würdest du Liquiditätspool-Anteile (LP-Token) versenden. Bitte beachte, dass das Senden deiner LP-Token an eine andere DeFiChain-Adresse deinen Liquiditätspool-Anteil an diese Adresse überträgt. Das Versenden von LP-Token an einen anderen Ort als eine andere DeFiChain-Wallet, wie z.B. eine Börse, kann zu einem irreversiblen Verlust der Gelder führen.",
-        "sendLPConfirm": "Ich bestätige, dass ich beabsichtige, LP-Token zu senden und nehme zur Kenntnis, dass das Senden von LP-Token an Adressen, die keine DeFiChain-Wallets sind, zu einem irreversiblen Verlust von Geldern führen kann."
+        "sendLPConfirm": "Ich bestätige, dass ich beabsichtige, LP-Token zu senden und nehme zur Kenntnis, dass das Senden von LP-Token an Adressen, die keine DeFiChain-Wallets sind, zu einem irreversiblen Verlust von Geldern führen kann.",
+        "selectFromAddressBook": "Aus dem Adressbuch wählen"
       },
       "receivePage": {
         "receiveDFITitle": "DFI empfangen",
@@ -832,7 +834,6 @@
         "convertFrom": "Konvertieren von",
         "to": "Zu",
         "utxoVsDFI": "UTXO DFI vs. Token DFI, was ist der Unterschied?",
-        "convert": "Konvertieren",
         "utxoVsToken": "UTXO vs Token",
         "twoForms": "DFI existiert in zwei Formen - UTXO und Token, die je nach Verwendung ausgetauscht werden können. Du kannst innerhalb der App leicht zwischen den beiden Formen wechseln.",
         "mainForm": "UTXO DFI ist die Hauptform von DFI und wird für die Kernaufgaben der Kryptowährung wie das Senden, das Empfangen oder Gebühren, benutzt. Token-DFI werden für DeFi-Funktionen, wie Tauschgeschäfte und Liquiditätsmining verwendet.",
@@ -913,6 +914,40 @@
       },
       "unlockWalletPage": {
         "title": "Entsperre Wallet"
+      },
+      "addressBookPage": {
+        "title": "Adressbuch",
+        "addAddress": "Adresse hinzufügen",
+        "editAddress": "Adresse bearbeiten",
+        "searchPlaceholder": "Nach Bezeichnung, Adresse oder Notiz suchen...",
+        "networkScope": "Netzwerk",
+        "emptyList": "Für dieses Netzwerk sind noch keine Adressen gespeichert.",
+        "noMatches": "Keine Adressen entsprechen Ihrer Suche.",
+        "label": "Bezeichnung",
+        "address": "Adresse",
+        "note": "Notiz",
+        "noteOptional": "Notiz (optional)",
+        "actions": "Aktionen",
+        "copy": "Adresse kopieren",
+        "copied": "Kopiert",
+        "edit": "Bearbeiten",
+        "delete": "Löschen",
+        "save": "Speichern",
+        "validating": "Wird geprüft...",
+        "cancel": "Abbrechen",
+        "deleteConfirmTitle": "Adresse löschen",
+        "deleteConfirmMessage": "Möchten Sie diese Adresse wirklich aus Ihrem lokalen Adressbuch entfernen?",
+        "pickerTitle": "Empfängeradresse auswählen",
+        "manageAddressBook": "Adressbuch verwalten",
+        "errors": {
+          "labelRequired": "Bitte geben Sie eine Bezeichnung ein.",
+          "labelTooLong": "Die Bezeichnung darf höchstens 40 Zeichen lang sein.",
+          "noteTooLong": "Die Notiz darf höchstens 200 Zeichen lang sein.",
+          "addressRequired": "Bitte geben Sie eine Adresse ein.",
+          "addressInvalid": "Bitte geben Sie eine gültige Adresse für das aktuelle Netzwerk ein.",
+          "addressDuplicate": "Diese Adresse befindet sich bereits in Ihrem Adressbuch.",
+          "saveFailed": "Der Adressbucheintrag konnte nicht gespeichert werden."
+        }
       }
     },
     "transaction": {
