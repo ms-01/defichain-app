@@ -44,6 +44,18 @@ import {
   RPCConfigItem,
 } from '@defi_types/rpcConfig';
 
+const getDefaultNewWalletPath = (baseFolder: string): string => {
+  const candidate = path.join(baseFolder, 'wallet');
+  if (!fs.existsSync(candidate)) {
+    return candidate;
+  }
+  let index = 2;
+  while (fs.existsSync(path.join(baseFolder, `wallet-${index}`))) {
+    index += 1;
+  }
+  return path.join(baseFolder, `wallet-${index}`);
+};
+
 const saveFileDialog = async (
   extensions: { name: string; extensions: string[] }[],
   defaultPath?: string
@@ -142,6 +154,11 @@ export const getWalletMap = () => {
     const src = getWalletMapPath();
     if (checkPathExists(src)) {
       const data = fs.readFileSync(src, 'utf8');
+      const parsed = JSON.parse(data);
+      if (Array.isArray(parsed?.paths)) {
+        parsed.paths = parsed.paths.filter((p: string) => checkPathExists(p));
+        return JSON.stringify(parsed, null, 4);
+      }
       return data;
     }
   } catch (error) {
@@ -277,20 +294,21 @@ export const setWalletEvents = () => {
         const nestedWalletPath = path.join(baseFolder, 'wallets', WALLET_DAT);
         const defaultWalletExists =
           fs.existsSync(defaultWalletPath) || fs.existsSync(nestedWalletPath);
+        const defaultNewWalletDir = getDefaultNewWalletPath(baseFolder);
         if (shouldAppendWalletPath && !hasExtension && !defaultWalletExists) {
           event.returnValue = responseMessage(true, {
-            paths: baseFolder,
-            walletPath: defaultWalletPath,
+            paths: defaultNewWalletDir,
+            walletPath: path.join(defaultNewWalletDir, WALLET_DAT),
           });
           return;
         }
         const extension = hasExtension
           ? [{ name: DAT_FILE.toUpperCase(), extensions: [DAT_FILE] }]
           : [];
-        const paths = await saveFileDialog(
-          extension,
-          hasExtension ? defaultWalletPath : baseFolder
-        );
+        const defaultSavePath = hasExtension
+          ? defaultWalletPath
+          : defaultNewWalletDir;
+        const paths = await saveFileDialog(extension, defaultSavePath);
         const filePath = hasExtension
           ? appendExtension(paths, DAT_FILE)
           : paths;
@@ -337,10 +355,15 @@ export const createWalletMap = (): Partial<WalletMap> => {
     }
 
     if (!checkPathExists(src)) {
-      const walletDat = path.join(getBaseFolder(), WALLET_DAT);
+      const baseFolder = getBaseFolder();
+      const walletDat = path.join(baseFolder, WALLET_DAT);
+      const nestedWalletDat = path.join(baseFolder, 'wallets', WALLET_DAT);
+      const existingPaths = [walletDat, nestedWalletDat].filter(
+        checkPathExists
+      );
       const ainVersion = packageInfo.config.ainVersion;
       const data: Partial<WalletMap> = {
-        paths: [walletDat],
+        paths: existingPaths,
         nodeVersion: ainVersion,
         hasSyncSPV: false,
         hasRescan: false

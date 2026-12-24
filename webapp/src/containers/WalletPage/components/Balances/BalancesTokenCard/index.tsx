@@ -139,17 +139,17 @@ const BalancesTokenCard: React.FunctionComponent<BalancesTokenCardProps> = (
                   </div>
                 </div>
               </Col>
-              <Col md='4'>
+              <Col md='3' className='pr-3'>
                 <div className='d-flex justify-content-end'>
-                  <b className='text-dark'>
+                  <b className='text-dark text-nowrap'>
                     <NumberMask
                       value={new BigNumber(token.amount || 0).toFixed(8)}
                     />
                   </b>
                 </div>
               </Col>
-              <Col md='5' className='p-0'>
-                <div className={`d-flex justify-content-end`}>
+              <Col md='6' className='p-0'>
+                <div className={`d-flex justify-content-end flex-nowrap`}>
                   {token.hash === DFI_SYMBOL && (
                     <Button
                       title={I18n.t('containers.wallet.walletPage.convert')}
@@ -249,7 +249,7 @@ const BalancesTokenCard: React.FunctionComponent<BalancesTokenCardProps> = (
                       {I18n.t('containers.wallet.walletPage.token')}
                     </div>
                   </Col>
-                  <Col md='4'>
+                  <Col md='3' className='pr-3'>
                     <div className='d-flex justify-content-end'>
                       <NumberMask value={utxos.toFixed(8)} />
                     </div>
