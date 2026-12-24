@@ -1,4 +1,4 @@
-import { takeLatest } from 'redux-saga/effects';
+import { call, delay, put, takeLatest } from 'redux-saga/effects';
 import * as testData from './testData.json';
 import mySaga, {
   addReceiveTxns,
@@ -13,6 +13,8 @@ import mySaga, {
   accountHistoryCount,
   createWallet,
   restoreWallet,
+  restoreWalletStep,
+  handleCreateWalletStart,
   fetchInstantBalance,
   fetchInstantPendingBalance,
   fetchWalletTokenTransactionsList,
@@ -50,6 +52,9 @@ import {
   accountHistoryCountRequest,
 } from '../reducer';
 import * as service from '../service';
+import { closeErrorModal, restartModal } from '../../PopOver/reducer';
+import { shutDownNode } from '../../../worker/queue';
+import { restartNodeSync } from '../../../utils/isElectron';
 import { dispatchedFunc } from '../../../utils/testUtils/mockUtils';
 
 const errorObj = {
@@ -406,6 +411,42 @@ describe('Token page saga unit test', () => {
       expect(dispatched).toEqual([
         checkRestartCriteriaRequestFailure(errorObj.message),
       ]);
+    });
+  });
+
+  describe('wallet restart modal guards', () => {
+    it('restoreWalletStep dispatches restartModal before shutDownNode and restartNodeSync', () => {
+      const gen = restoreWalletStep();
+      expect(gen.next().value).toEqual(put(restartModal()));
+      expect(gen.next().value).toEqual(delay(0));
+      gen.next(); // enableMenuResetWalletBtn
+      expect(gen.next().value).toEqual(call(shutDownNode));
+      gen.next(); // fetchWalletReset
+      expect(gen.next().value).toEqual(call(restartNodeSync));
+    });
+
+    it('restoreWalletStep dispatches closeErrorModal if shutDownNode throws before restartNodeSync', () => {
+      const gen = restoreWalletStep();
+      gen.next(); // restartModal
+      gen.next(); // delay(0)
+      gen.next(); // enableMenuResetWalletBtn
+      gen.next(); // shutDownNode
+      const err = new Error('shutdown failed');
+      expect(gen.throw(err).value).toEqual(put(closeErrorModal()));
+      expect(() => gen.next()).toThrow('shutdown failed');
+    });
+
+    it('handleCreateWalletStart dispatches restartModal before shutDownNode and closes modal if shutDownNode throws', () => {
+      const gen = handleCreateWalletStart({
+        payload: { passphrase: 'secret' },
+      });
+      expect(gen.next().value.type).toBe('CALL'); // createNewWallet
+      expect(gen.next({ success: true }).value).toEqual(put(restartModal()));
+      expect(gen.next().value).toEqual(delay(0));
+      expect(gen.next().value).toEqual(call(shutDownNode));
+      expect(gen.throw(new Error('shutdown failed')).value).toEqual(
+        put(closeErrorModal())
+      );
     });
   });
 });

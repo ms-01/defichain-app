@@ -75,7 +75,7 @@ const SyncStatus: React.FunctionComponent<SyncStatusProps> = (
   }, [latestSyncedBlock, latestBlock]);
 
   const syncBlock = () => {
-    if (isPeersLoading || isLoading) {
+    if (isRestart || isPeersLoading || isLoading || latestBlock <= 0) {
       return (
         <>
           <div className={styles.syncHeading}>
