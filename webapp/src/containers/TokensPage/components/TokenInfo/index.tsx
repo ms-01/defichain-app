@@ -5,6 +5,7 @@ import { I18n } from '../../../../utils/i18n';
 import { connect } from 'react-redux';
 import { Helmet } from 'react-helmet-async';
 import classnames from 'classnames';
+import isEmpty from 'lodash/isEmpty';
 import {
   MdArrowBack,
   MdMoreHoriz,
@@ -12,7 +13,10 @@ import {
   MdErrorOutline,
 } from 'react-icons/md';
 import {
+  Badge,
   Button,
+  Card,
+  CardBody,
   Row,
   Col,
   UncontrolledDropdown,
@@ -34,6 +38,10 @@ import {
 } from '../../../../constants';
 import { ITokenResponse } from '../../../../utils/interfaces';
 import TokenAvatar from '../../../../components/TokenAvatar';
+import {
+  formatMetricValue,
+  getTokenStatusTags,
+} from '../../../../utils/detailMetrics';
 import { getCountdownValue, getPageTitle } from '../../../../utils/utility';
 import Header from '../../../HeaderComponent';
 import ViewOnChain from '../../../../components/ViewOnChain';
@@ -47,6 +55,8 @@ interface RouteParams {
 
 interface TokenInfoProps extends RouteComponentProps<RouteParams> {
   tokenInfo: any;
+  isLoadingTokenInfo?: boolean;
+  isTokenInfoLoaded?: boolean;
   fetchToken: (id: string | undefined) => void;
   destroyToken: (id) => void;
   destroyTokenData: ITokenResponse;
@@ -83,6 +93,8 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
 
   const {
     tokenInfo,
+    isLoadingTokenInfo,
+    isTokenInfoLoaded,
     destroyToken,
     destroyTokenData,
     isErrorDestroyingToken,
@@ -118,8 +130,10 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
   }, [isConfirmationModalOpen]);
 
   useEffect(() => {
-    props.fetchToken(`${hash}`);
-  }, []);
+    if (hash !== undefined) {
+      props.fetchToken(`${hash}`);
+    }
+  }, [hash]);
 
   const handleDropDowns = (data: string) => {
     if (data === DELETE) {
@@ -136,6 +150,26 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
       setWait(0);
     }
   });
+
+  const hasToken = !isEmpty(tokenInfo);
+  const statusTags = getTokenStatusTags(tokenInfo);
+  const displaySymbol = tokenInfo?.symbolKey || tokenInfo?.symbol || id || '';
+  const decimalPlaces =
+    typeof tokenInfo?.decimal === 'number' ? tokenInfo.decimal : 8;
+  const formatBool = (value: any) => {
+    if (value === undefined || value === null || value === '') {
+      return '-';
+    }
+    return value
+      ? I18n.t('containers.tokens.tokenInfo.yes')
+      : I18n.t('containers.tokens.tokenInfo.no');
+  };
+  const limitDisplay =
+    tokenInfo?.limit === undefined || tokenInfo?.limit === null
+      ? '-'
+      : Number(tokenInfo.limit) === 0
+      ? I18n.t('containers.tokens.tokenInfo.unlimited')
+      : formatMetricValue(tokenInfo.limit, decimalPlaces);
 
   return (
     <div className='main-wrapper'>
@@ -156,16 +190,8 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
             {I18n.t('containers.tokens.tokenInfo.back')}
           </span>
         </Button>
-        <h1>{tokenInfo.symbolKey}</h1>
-        {/* {tokenInfo.hash !== '0' && <ButtonGroup>
-          <Button to={MINT_TOKENS_PATH} tag={RRNavLink} color='link'>
-            <MdAdd />
-            <span className='d-lg-inline'>
-              {I18n.t('containers.tokens.tokenInfo.mint')}
-            </span>
-          </Button>
-        </ButtonGroup>} */}
-        {tokenInfo.hash !== DFI_SYMBOL && tokenInfo.ismine && (
+        <h1>{displaySymbol}</h1>
+        {hasToken && tokenInfo.hash !== DFI_SYMBOL && tokenInfo.ismine && (
           <UncontrolledDropdown>
             <DropdownToggle color='link' size='md'>
               <MdMoreHoriz />
@@ -188,7 +214,8 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
           </UncontrolledDropdown>
         )}
       </Header>
-      {tokenInfo.minted === 0 &&
+      {hasToken &&
+        tokenInfo.minted === 0 &&
         tokenInfo.hash !== DFI_SYMBOL &&
         tokenInfo.ismine && (
           <div className={`${styles.mintAlert} m-5`}>
@@ -206,69 +233,119 @@ const TokenInfo: React.FunctionComponent<TokenInfoProps> = (
           </div>
         )}
       <div className='content'>
-        <section className='mb-5'>
-          <Row className='mb-4'>
-            <Col md='6'>
-              <TokenAvatar
-                symbol={tokenInfo.symbolKey}
-                size='64px'
-                textSizeRatio={2}
-              />
-            </Col>
-            <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.name')}
-                value={(tokenInfo.name || '').toString()}
-              />
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.symbol')}
-                value={(tokenInfo.symbolKey || '').toString()}
-              />
-            </Col>
-            <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.decimals')}
-                value={(tokenInfo.decimal || '').toString()}
-              />
-            </Col>
-            <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.limit')}
-                value={(tokenInfo.limit || '0').toString()}
-              />
-            </Col>
-            <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.minitingSupport')}
-                value={(tokenInfo.mintable || '').toString()}
-              />
-            </Col>
-            <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.tradeable')}
-                value={(tokenInfo.tradeable || '').toString()}
-              />
-            </Col>
-            {/* <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.marketCap')}
-                value={(tokenInfo.marketCap || '').toString()}
-              />
-            </Col>
-            <Col md='6'>
-              <KeyValueLi
-                label={I18n.t('containers.tokens.tokenInfo.officialSite')}
-                value={(tokenInfo.officialSite || '').toString()}
-              />
-            </Col> */}
-          </Row>
-        </section>
-        {/* <Tabs
-          activeTab={activeTab} i
-          d={id}
-          history={history}
-          setActiveTab={setActiveTab}
-        /> */}
+        {isLoadingTokenInfo && !hasToken ? (
+          <div data-testid='token-info-loading'>
+            {I18n.t('containers.tokens.tokenInfo.loading')}
+          </div>
+        ) : isTokenInfoLoaded && !hasToken ? (
+          <Card data-testid='token-info-not-found'>
+            <CardBody>
+              <p className='mb-3'>
+                {I18n.t('containers.tokens.tokenInfo.notFound')}
+              </p>
+              <Button color='primary' to={TOKENS_PATH} tag={RRNavLink}>
+                {I18n.t('containers.tokens.tokenInfo.backToTokenPage')}
+              </Button>
+            </CardBody>
+          </Card>
+        ) : (
+          <section className='mb-5'>
+            <Row className='mb-4 align-items-center'>
+              <Col md='6' className='d-flex align-items-center mb-3 mb-md-0'>
+                <TokenAvatar
+                  symbol={displaySymbol}
+                  size='64px'
+                  textSizeRatio={2}
+                />
+                <div className='ml-3'>
+                  <div className='mb-1' data-testid='token-info-status'>
+                    <Badge
+                      color={
+                        statusTags.isLPS
+                          ? 'info'
+                          : statusTags.isDAT
+                          ? 'primary'
+                          : 'secondary'
+                      }
+                    >
+                      {I18n.t(
+                        `containers.tokens.tokenInfo.${statusTags.labelKey}`
+                      )}
+                    </Badge>
+                  </div>
+                  <div className='text-muted'>
+                    {I18n.t('containers.tokens.tokenInfo.id')}:{' '}
+                    {tokenInfo.hash || hash || '-'}
+                  </div>
+                </div>
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.name')}
+                  value={(tokenInfo.name || '-').toString()}
+                />
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.symbol')}
+                  value={displaySymbol || '-'}
+                />
+              </Col>
+            </Row>
+            <Row className='mb-4'>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.status')}
+                  value={I18n.t(
+                    `containers.tokens.tokenInfo.${statusTags.labelKey}`
+                  )}
+                />
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.userBalance')}
+                  value={`${formatMetricValue(
+                    tokenInfo.userBalance,
+                    decimalPlaces,
+                    '0.00000000'
+                  )} ${displaySymbol}`.trim()}
+                />
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.minted')}
+                  value={formatMetricValue(tokenInfo.minted, decimalPlaces)}
+                />
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.limit')}
+                  value={limitDisplay}
+                />
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.decimals')}
+                  value={
+                    tokenInfo.decimal !== undefined
+                      ? tokenInfo.decimal.toString()
+                      : '-'
+                  }
+                />
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.minitingSupport')}
+                  value={formatBool(tokenInfo.mintable)}
+                />
+              </Col>
+              <Col md='6'>
+                <KeyValueLi
+                  label={I18n.t('containers.tokens.tokenInfo.tradeable')}
+                  value={formatBool(tokenInfo.tradeable)}
+                />
+              </Col>
+            </Row>
+          </section>
+        )}
       </div>
       <footer className='footer-bar'>
         <div
@@ -361,12 +438,16 @@ const mapStateToProps = (state) => {
   const { tokens } = state;
   const {
     tokenInfo,
+    isLoadingTokenInfo,
+    isTokenInfoLoaded,
     isTokenDestroying,
     destroyTokenData,
     isErrorDestroyingToken,
   } = tokens;
   return {
     tokenInfo,
+    isLoadingTokenInfo,
+    isTokenInfoLoaded,
     isTokenDestroying,
     destroyTokenData,
     isErrorDestroyingToken,

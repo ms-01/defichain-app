@@ -19,6 +19,7 @@ import PairIcon from '../../../../components/PairIcon';
 import NumberMask from '../../../../components/NumberMask';
 import {
   CREATE_POOL_PAIR_PATH,
+  LIQUIDITY_INFO_BASE_PATH,
   REMOVE_LIQUIDITY_BASE_PATH,
 } from '../../../../constants';
 import Pagination from '../../../../components/Pagination';
@@ -136,7 +137,17 @@ const AvailablePoolPairsList: React.FunctionComponent<AvailablePoolPairsListProp
                         <PairIcon poolpair={poolpair} />
                       </td>
                       <td>
-                        <div>{poolpair.symbol}</div>
+                        <div>
+                          {poolpair.id ? (
+                            <RRNavLink
+                              to={`${LIQUIDITY_INFO_BASE_PATH}/${poolpair.id}`}
+                            >
+                              {poolpair.symbol}
+                            </RRNavLink>
+                          ) : (
+                            poolpair.symbol
+                          )}
+                        </div>
                       </td>
                       <td>
                         <div>

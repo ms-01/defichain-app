@@ -317,7 +317,18 @@
         "deleteToken": "Delete token",
         "editToken": "Edit token",
         "mint": "Mint",
-        "notMintedAlert": "You have not minted the token"
+        "notMintedAlert": "You have not minted the token",
+        "loading": "Loading token details...",
+        "notFound": "Token not found.",
+        "status": "Status",
+        "dat": "DAT",
+        "lps": "LPS",
+        "dct": "DCT",
+        "minted": "Minted supply",
+        "userBalance": "Your balance",
+        "yes": "Yes",
+        "no": "No",
+        "unlimited": "Unlimited"
       },
       "mintToken": {
         "title": "Mint",
@@ -389,7 +400,17 @@
         "totalReward": "Total reward",
         "pooledDFI": "Pooled DFI",
         "dfiPoolShare": "DFI pool share",
-        "poolShare": "Pool share percentage"
+        "poolShare": "Pool share percentage",
+        "loading": "Loading pool details...",
+        "notFound": "Liquidity pool not found.",
+        "poolMetrics": "Pool metrics",
+        "yourPosition": "Your position",
+        "reserve": "Reserve",
+        "priceRatio": "Price ratio",
+        "commission": "Commission rate",
+        "totalLiquidity": "Total liquidity",
+        "yourLpBalance": "Your LP balance",
+        "estimatedPooled": "Estimated pooled"
       }
     },
     "swap": {
