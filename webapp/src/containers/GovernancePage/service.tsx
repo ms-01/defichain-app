@@ -183,14 +183,22 @@ export const filterGovProposals = (
   statusFilter: ProposalFilterStatus,
   typeFilter: ProposalFilterType
 ): GovProposal[] => {
-  return proposals.filter((proposal) => {
-    const matchesStatus =
-      statusFilter === 'all' ||
-      proposal.status.toLowerCase() === statusFilter.toLowerCase();
-    const matchesType =
-      typeFilter === 'all' || proposal.displayType === typeFilter;
-    return matchesStatus && matchesType;
-  });
+  return proposals
+    .filter((proposal) => {
+      const matchesStatus =
+        statusFilter === 'all' ||
+        proposal.status.toLowerCase() === statusFilter.toLowerCase();
+      const matchesType =
+        typeFilter === 'all' || proposal.displayType === typeFilter;
+      return matchesStatus && matchesType;
+    })
+    .sort((a, b) => {
+      const heightDiff = (b.cycleEndHeight || 0) - (a.cycleEndHeight || 0);
+      if (heightDiff !== 0) {
+        return heightDiff;
+      }
+      return a.proposalId.localeCompare(b.proposalId);
+    });
 };
 
 export const getEligibleVotingMasternodes = (
