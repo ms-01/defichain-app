@@ -1,3 +1,6 @@
+import { afterEach } from 'vitest';
+import moment from 'moment';
+import 'moment/locale/de';
 import * as utility from '../utility';
 import { rpcResponseSchemaMap } from '../schemas/rpcMethodSchemaMapping';
 import * as methodNames from '@defi_types/rpcMethods';
@@ -29,6 +32,10 @@ const MAIN: string = 'main';
 const OTHER_NETWORK = 'other_network';
 
 describe('utility', () => {
+  afterEach(() => {
+    moment.locale('en');
+  });
+
   it('fetchPageNumbers when currentPage, totalPages, pageNeighbors', () => {
     const data = utility.fetchPageNumbers(0, 0, 0);
     expect(data).toHaveLength(0);
@@ -72,6 +79,20 @@ describe('utility', () => {
   it('dateTimeFormat is Date object', () => {
     const data = utility.dateTimeFormat(new Date(2020, 4, 27, 19, 2, 15));
     expect(data).toBe('May 27 2020, 07:02 pm');
+  });
+
+  it('formats dates in German 24-hour format when moment locale is de', () => {
+    moment.locale('de');
+    expect(utility.convertEpochToDate(1590584379)).toBe(
+      moment.unix(1590584379).locale('de').format('D. MMM YYYY, HH:mm')
+    );
+    expect(utility.convertEpochToDate(1590584379)).toContain('27. Mai 2020, ');
+    expect(utility.dateTimeFormat('Wed May 27 2020 18:55:22')).toBe(
+      '27. Mai 2020, 18:55'
+    );
+    expect(utility.dateTimeFormat(new Date(2020, 4, 27, 19, 2, 15))).toBe(
+      '27. Mai 2020, 19:02'
+    );
   });
 
   it('getBlockDetails preserves raw timestamp alongside formatted time', () => {

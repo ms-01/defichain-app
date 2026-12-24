@@ -1,3 +1,12 @@
+import moment from 'moment';
+import 'moment/locale/de';
+import 'moment/locale/en-gb';
+import 'moment/locale/fr';
+import 'moment/locale/nl';
+import 'moment/locale/ru';
+import 'moment/locale/uk';
+import 'moment/locale/zh-cn';
+import 'moment/locale/zh-tw';
 import {
   loadTranslations,
   setLocale,
@@ -53,6 +62,41 @@ const translationsObject = {
   [UKRAINIAN]: formatTranslationMessages(UKRAINIAN, uaTranslationMessages),
 };
 
+export const syncMomentLocale = (appLocale: string): string => {
+  let momentLocale = 'en';
+  switch (appLocale) {
+    case ENGLISH_BRITISH:
+      momentLocale = 'en-gb';
+      break;
+    case GERMAN:
+      momentLocale = 'de';
+      break;
+    case FRENCH:
+      momentLocale = 'fr';
+      break;
+    case CHINESE_SIMPLIFIED:
+      momentLocale = 'zh-cn';
+      break;
+    case CHINESE_TRADITIONAL:
+      momentLocale = 'zh-tw';
+      break;
+    case DUTCH:
+      momentLocale = 'nl';
+      break;
+    case RUSSIAN:
+      momentLocale = 'ru';
+      break;
+    case UKRAINIAN:
+      momentLocale = 'uk';
+      break;
+    default:
+      momentLocale = 'en';
+      break;
+  }
+  moment.locale(momentLocale);
+  return momentLocale;
+};
+
 export const setupI18n = (store) => {
   syncTranslationWithStore(store);
   store.dispatch(loadTranslations(translationsObject));
@@ -68,10 +112,15 @@ export const setupI18n = (store) => {
     locale = lang;
   }
   PersistentStore.set(LANG_VARIABLE, locale);
-  store.dispatch(setLocale(getLocales(locale)));
+  const resolvedLocale = getLocales(locale);
+  syncMomentLocale(resolvedLocale);
+  store.dispatch(setLocale(resolvedLocale));
 };
 
 export const getLocales = (lang: string) => {
+  if (!lang) {
+    return ENGLISH;
+  }
   switch (lang) {
     case ENGLISH:
     case ENGLISH_BRITISH:
@@ -88,6 +137,24 @@ export const getLocales = (lang: string) => {
       return DUTCH;
     case RUSSIAN:
       return RUSSIAN;
+    case UKRAINIAN:
+      return UKRAINIAN;
+    default:
+      break;
+  }
+  const base = lang.toLowerCase().split('-')[0];
+  switch (base) {
+    case ENGLISH:
+      return ENGLISH;
+    case GERMAN:
+      return GERMAN;
+    case FRENCH:
+      return FRENCH;
+    case DUTCH:
+      return DUTCH;
+    case RUSSIAN:
+      return RUSSIAN;
+    case 'uk':
     case UKRAINIAN:
       return UKRAINIAN;
     default:
