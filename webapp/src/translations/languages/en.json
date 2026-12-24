@@ -699,6 +699,7 @@
         "max": "Max",
         "toAddress": "To address",
         "walletBalance": "Wallet balance",
+        "insufficientBalance": "Amount exceeds available balance",
         "amountToSend": "Amount to send",
         "cancel": "Cancel",
         "continue": "Continue",

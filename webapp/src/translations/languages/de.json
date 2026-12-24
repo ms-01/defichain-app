@@ -699,6 +699,7 @@
         "max": "Max",
         "toAddress": "Adresse",
         "walletBalance": "Wallet-Guthaben",
+        "insufficientBalance": "Der Betrag übersteigt das verfügbare Guthaben",
         "amountToSend": "Betrag senden",
         "cancel": "Abbrechen",
         "continue": "Weiter",
