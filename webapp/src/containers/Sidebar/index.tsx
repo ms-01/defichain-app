@@ -18,6 +18,7 @@ import {
   MdLockOpen,
   MdSwapVert,
   MdSwapHoriz,
+  MdContacts,
 } from 'react-icons/md';
 import { HiTerminal } from 'react-icons/hi';
 import {
@@ -34,6 +35,7 @@ import {
   TOKENS_PATH,
   SWAP_PATH,
   WALLET_TOKENS_PATH,
+  WALLET_ADDRESS_BOOK_PATH,
   LIQUIDITY_PATH,
   HELP_PATH,
   SETTING_PATH,
@@ -235,6 +237,16 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               >
                 <MdSwapVert />
                 {I18n.t('containers.sideBar.transactions')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={WALLET_ADDRESS_BOOK_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(WALLET_ADDRESS_BOOK_PATH)}
+              >
+                <MdContacts />
+                {I18n.t('containers.sideBar.addressBook')}
               </NavLink>
             </NavItem>
             <NavItem className={styles.navItem}>

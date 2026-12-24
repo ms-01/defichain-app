@@ -2,6 +2,7 @@ import { DEFAULT_RPC_BIND, DEFAULT_RPC_PORT } from '@defi_types/settings';
 import packageInfo from '../../package.json';
 
 export const PAYMENT_REQUEST = 'paymentRequests';
+export const ADDRESS_BOOK = 'addressBook';
 export const UNIT = 'unit';
 export const BLOCK_STORAGE = 'blockStorage';
 export const DATABASE_CACHE = 'databaseCache';

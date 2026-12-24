@@ -1,7 +1,7 @@
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
@@ -53,6 +53,7 @@ vi.mock('../../../utils/utility', async () => {
 });
 
 import WalletSendPage from '../components/SendPage';
+import { addAddressBookEntry } from '../addressBookService';
 
 const makeStore = (walletBalance = 10, locale = 'en') => {
   const store = configureStore({
@@ -95,6 +96,10 @@ const renderSendPage = (walletBalance = 10, locale = 'en', search = '') =>
   );
 
 describe('WalletPage SendPage', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   afterEach(() => {
     setLocale('en');
   });
@@ -147,6 +152,51 @@ describe('WalletPage SendPage', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     }
   );
+
+  it('opens Address Book picker and populates recipient address', async () => {
+    const entry = addAddressBookEntry(
+      {
+        label: 'Saved Recipient',
+        address: 'bcrt1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+        note: 'Test note',
+      },
+      'main'
+    );
+
+    renderSendPage(10, 'en');
+
+    const pickerBtn = screen.getByTestId('open-address-book-picker');
+    fireEvent.click(pickerBtn);
+
+    const item = await screen.findByTestId(
+      `address-book-picker-item-${entry.id}`
+    );
+    fireEvent.click(item);
+
+    await waitFor(() => {
+      const toAddressInput = screen.getByLabelText(
+        I18n.t('containers.wallet.sendPage.toAddress')
+      ) as HTMLInputElement;
+      expect(toAddressInput.value).toBe(entry.address);
+    });
+  });
+
+  it('shows empty state link in Address Book picker when no entries exist', async () => {
+    renderSendPage(10, 'en');
+    fireEvent.click(screen.getByTestId('open-address-book-picker'));
+
+    const manageLink = await screen.findByTestId(
+      'address-book-picker-manage-link'
+    );
+    expect(manageLink).toHaveAttribute('href', '/wallet/addressbook');
+  });
+
+  it('hides Address Book picker in SPV (BTC) mode', () => {
+    renderSendPage(10, 'en', '?isSPV=true&symbol=BTC');
+    expect(
+      screen.queryByTestId('open-address-book-picker')
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe('TransactionsPage SendPage i18n and validation consistency', () => {
