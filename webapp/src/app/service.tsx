@@ -390,9 +390,14 @@ export const onSetAppNodeVersionRequest = async (): Promise<string> => {
   if (isElectron()) {
     const rpcClient = new RpcClient();
     const nodeVersion = await rpcClient.getNodeVersion();
-    return nodeVersion != undefined
-      ? nodeVersion.replaceAll('/', '').replace('DeFiChain:', '')
-      : '';
+    if (typeof nodeVersion !== 'string') {
+      return '';
+    }
+    return nodeVersion
+      .replaceAll('/', '')
+      .replace('DeFiChain:', '')
+      .trim()
+      .replace(/^v(?=\d)/i, '');
   }
   return '';
 };

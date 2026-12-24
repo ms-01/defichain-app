@@ -142,8 +142,10 @@ const EchoConsole: React.FunctionComponent<EchoConsoleProps> = (
     }
   };
 
-  const nv =
-    nodeVersion ?? (walletMap?.nodeVersion ? `${walletMap.nodeVersion}` : '');
+  const rawNodeVersion =
+    nodeVersion?.trim() ||
+    (walletMap?.nodeVersion ? `${walletMap.nodeVersion}`.trim() : '');
+  const nv = rawNodeVersion.replace(/^v(?=\d)/i, '');
 
   return (
     <div
