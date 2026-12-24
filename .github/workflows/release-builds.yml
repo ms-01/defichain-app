@@ -151,9 +151,84 @@ jobs:
         run: npm run pre:build:win
 
       - name: Publish app
-        run: npm run publish
+        shell: pwsh
+        run: |
+          $hasSigningKey = -not [string]::IsNullOrWhiteSpace($env:RAW_WIN_CSC_LINK)
+          if ($env:REQUIRE_WINDOWS_SIGNING -eq 'true' -and -not $hasSigningKey) {
+            Write-Host "::error::REQUIRE_WINDOWS_SIGNING is true, but WIN_CSC_LINK secret is not configured."
+            exit 1
+          }
+
+          if ($hasSigningKey) {
+            if ([string]::IsNullOrWhiteSpace($env:RAW_WIN_CSC_KEY_PASSWORD)) {
+              Write-Host "::warning::WIN_CSC_LINK is set without WIN_CSC_KEY_PASSWORD; continuing without password."
+            }
+            $env:WIN_CSC_LINK = $env:RAW_WIN_CSC_LINK
+            if (-not [string]::IsNullOrWhiteSpace($env:RAW_WIN_CSC_KEY_PASSWORD)) {
+              $env:WIN_CSC_KEY_PASSWORD = $env:RAW_WIN_CSC_KEY_PASSWORD
+            }
+          } else {
+            Remove-Item Env:WIN_CSC_LINK -ErrorAction SilentlyContinue
+            Remove-Item Env:WIN_CSC_KEY_PASSWORD -ErrorAction SilentlyContinue
+            Write-Host "::warning::WIN_CSC_LINK secret is not configured; publishing unsigned Windows artifacts."
+          }
+
+          Remove-Item Env:RAW_WIN_CSC_LINK -ErrorAction SilentlyContinue
+          Remove-Item Env:RAW_WIN_CSC_KEY_PASSWORD -ErrorAction SilentlyContinue
+
+          npm run publish
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RAW_WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          RAW_WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          REQUIRE_WINDOWS_SIGNING: ${{ vars.REQUIRE_WINDOWS_SIGNING }}
+
+      - name: Verify Windows code signatures
+        shell: pwsh
+        run: |
+          $hasSigningKey = -not [string]::IsNullOrWhiteSpace($env:RAW_WIN_CSC_LINK)
+          $requireSigning = ($env:REQUIRE_WINDOWS_SIGNING -eq 'true') -or $hasSigningKey
+
+          $appExe = 'dist/win-unpacked/DeFi Wallet.exe'
+          if (-not (Test-Path -Path $appExe -PathType Leaf)) {
+            Write-Host "::error::Expected Windows app executable not found: $appExe"
+            exit 1
+          }
+
+          $installers = @(Get-ChildItem -Path 'dist' -Filter 'DeFi Wallet Setup *.exe' -File -ErrorAction SilentlyContinue)
+          if ($installers.Count -eq 0) {
+            Write-Host "::error::No Windows NSIS installer matched 'dist/DeFi Wallet Setup *.exe'."
+            exit 1
+          }
+
+          $targets = @($appExe) + ($installers | ForEach-Object { $_.FullName })
+          $failed = $false
+
+          foreach ($target in $targets) {
+            $sig = Get-AuthenticodeSignature -FilePath $target
+            $subject = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { '<none>' }
+            $thumbprint = if ($sig.SignerCertificate) { $sig.SignerCertificate.Thumbprint } else { '<none>' }
+            Write-Host "Signature check: $target | Status=$($sig.Status) | Subject=$subject | Thumbprint=$thumbprint | Message=$($sig.StatusMessage)"
+
+            if ($sig.Status -ne 'Valid') {
+              if ($requireSigning) {
+                Write-Host "::error::Invalid or missing Authenticode signature on $target (Status=$($sig.Status): $($sig.StatusMessage))"
+                $failed = $true
+              } else {
+                Write-Host "::warning::Unsigned or unverified Windows artifact: $target (Status=$($sig.Status))"
+              }
+            }
+          }
+
+          if ($failed) {
+            exit 1
+          }
+        env:
+          RAW_WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          REQUIRE_WINDOWS_SIGNING: ${{ vars.REQUIRE_WINDOWS_SIGNING }}
 
   create-windows-checksum:
     needs:
