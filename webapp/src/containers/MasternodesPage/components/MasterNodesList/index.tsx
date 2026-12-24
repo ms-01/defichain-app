@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Table, CardBody, TabPane } from 'reactstrap';
+import { Card, Table, CardBody, TabPane, Spinner } from 'reactstrap';
 import styles from './MasternodesList.module.scss';
 import { I18n } from '../../../../utils/i18n';
 import { filterByValue } from '../../../../utils/utility';
@@ -18,13 +18,19 @@ interface MasternodesListProps {
   searchQuery: string;
   enabledMasternodes: MasterNodeObject[];
   isLoadingMasternodes: boolean;
+  isMasternodesLoaded: boolean;
 }
 
 const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
   props: MasternodesListProps
 ) => {
   const defaultPage = 1;
-  const { searchQuery, enabledMasternodes, isLoadingMasternodes } = props;
+  const {
+    searchQuery,
+    enabledMasternodes,
+    isLoadingMasternodes,
+    isMasternodesLoaded,
+  } = props;
   const [tableData, settableData] = useState<MasterNodeObject[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(defaultPage);
 
@@ -58,13 +64,31 @@ const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
   }, [enabledMasternodes, searchQuery]);
 
   const loadHtml = () => {
+    if (isLoadingMasternodes || !isMasternodesLoaded) {
+      return (
+        <TabPane tabId={ALL}>
+          <Card className='table-responsive-md'>
+            <CardBody className='d-flex align-items-center'>
+              <Spinner size='sm' className='me-2'>
+                {I18n.t('containers.masterNodes.masterNodesList.loading')}
+              </Spinner>
+              <span aria-hidden='true'>
+                {I18n.t('containers.masterNodes.masterNodesList.loading')}
+              </span>
+            </CardBody>
+          </Card>
+        </TabPane>
+      );
+    }
     if (!tableData.length) {
       return (
-        <Card className='table-responsive-md'>
-          <CardBody>
-            {I18n.t('containers.masterNodes.masterNodesList.noMasterNodes')}
-          </CardBody>
-        </Card>
+        <TabPane tabId={ALL}>
+          <Card className='table-responsive-md'>
+            <CardBody>
+              {I18n.t('containers.masterNodes.masterNodesList.noMasterNodes')}
+            </CardBody>
+          </Card>
+        </TabPane>
       );
     }
     return (
@@ -149,10 +173,11 @@ const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
 
 const mapStateToProps = (state) => {
   const {
-    masterNodes: { isLoadingMasternodes },
+    masterNodes: { isLoadingMasternodes, isMasternodesLoaded },
   } = state;
   return {
     isLoadingMasternodes,
+    isMasternodesLoaded,
   };
 };
 
