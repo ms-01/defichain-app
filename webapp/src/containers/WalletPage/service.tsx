@@ -875,10 +875,11 @@ export const createNewWallet = async (
     }
     return resp;
   } catch (error: any) {
+    const errMsg = getErrorMessage(error);
     log.error(error, 'createNewWallet');
     return {
       success: false,
-      message: error?.message,
+      message: errMsg || error?.message,
     };
   }
 };

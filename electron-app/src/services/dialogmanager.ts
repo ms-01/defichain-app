@@ -38,7 +38,10 @@ export default class DialogManager {
     }
   }
 
-  async saveFilePath(filters?: { name: string; extensions: string[] }[]) {
+  async saveFilePath(
+    filters?: { name: string; extensions: string[] }[],
+    defaultPath?: string
+  ) {
     try {
       const res = await dialog.showSaveDialog(null, {
         properties: [
@@ -47,7 +50,7 @@ export default class DialogManager {
           'treatPackageAsDirectory',
         ],
         filters,
-        defaultPath: getBaseFolder(),
+        defaultPath: defaultPath || getBaseFolder(),
       });
       if (res.canceled || !res.filePath) {
         throw new Error('File not selected');
