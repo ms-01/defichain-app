@@ -11,6 +11,7 @@ export interface IBlock {
   bits: string;
   difficulty: number;
   time: string;
+  timestamp?: number;
   nTxns: number;
 }
 

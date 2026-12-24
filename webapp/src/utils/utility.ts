@@ -211,6 +211,7 @@ export const getBlockDetails = (block) => {
     bits: block.bits,
     difficulty: block.difficulty,
     time: convertEpochToDate(block.time),
+    timestamp: block.time,
     nTxns: block.nTx,
   };
   return blockDetails;

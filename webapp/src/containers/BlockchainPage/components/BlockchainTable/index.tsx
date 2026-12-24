@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import moment from 'moment';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Card, Table, CardBody } from 'reactstrap';
@@ -13,6 +14,7 @@ interface BlockchainTableProps {
   blocks: {
     height: number;
     time: string;
+    timestamp?: number;
     nTxns: string;
     size: string;
   }[];
@@ -87,7 +89,11 @@ const BlockchainTable: React.FunctionComponent<BlockchainTableProps> = (
                         </Link>
                       </td>
                       <td>
-                        <div>{block.time}</div>
+                        <div title={block.time}>
+                          {block.timestamp
+                            ? moment.unix(block.timestamp).fromNow()
+                            : block.time}
+                        </div>
                       </td>
                       <td>
                         <div>{block.nTxns}</div>
