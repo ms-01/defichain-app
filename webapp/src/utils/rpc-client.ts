@@ -1215,4 +1215,64 @@ export default class RpcClient {
     }
     return result;
   };
+
+  listGovProposals = async (
+    type: string = 'all',
+    status: string = 'all',
+    cycle: number = 0,
+    pagination?: {
+      start?: string;
+      including_start?: boolean;
+      limit?: number;
+    }
+  ): Promise<any[]> => {
+    const params: any[] = [type, status, cycle];
+    if (pagination) {
+      params.push(pagination);
+    }
+    const { data } = await this.call('/', methodNames.LIST_GOV_PROPOSALS, params);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  getGovProposal = async (proposalId: string): Promise<any> => {
+    const { data } = await this.call('/', methodNames.GET_GOV_PROPOSAL, [
+      proposalId,
+    ]);
+    return data?.result;
+  };
+
+  listGovProposalVotes = async (
+    proposalId: string,
+    masternode: string = 'mine',
+    cycle: number = 0,
+    pagination?: {
+      start?: number;
+      including_start?: boolean;
+      limit?: number;
+    }
+  ): Promise<any[]> => {
+    const params: any[] = [proposalId, masternode, cycle];
+    if (pagination) {
+      params.push(pagination);
+    }
+    const { data } = await this.call(
+      '/',
+      methodNames.LIST_GOV_PROPOSAL_VOTES,
+      params
+    );
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  voteGov = async (
+    proposalId: string,
+    masternodeId: string,
+    decision: 'yes' | 'no' | 'neutral'
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.VOTE_GOV, [
+      proposalId,
+      masternodeId,
+      decision,
+    ]);
+    return data?.result;
+  };
 }

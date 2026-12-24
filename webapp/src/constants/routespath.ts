@@ -7,6 +7,7 @@ export const EXCHANGE_PATH = '/exchange';
 export const HELP_PATH = '/help';
 export const INDEX_PATH = '/index.html';
 export const MASTER_NODES_PATH = '/masternodes';
+export const GOVERNANCE_PATH = '/governance';
 export const TOKENS_PATH = '/tokens';
 export const SWAP_PATH = '/swap';
 export const LIQUIDITY_PATH = '/liquidity';

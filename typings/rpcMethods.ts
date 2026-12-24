@@ -96,3 +96,7 @@ export const SPV_LISTRECEIVEDBYADDRESS = 'spv_listreceivedbyaddress';
 export const SPV_VALIDATEADDRESS = 'spv_validateaddress';
 export const SPV_GETALLADDRESSES = 'spv_getalladdresses';
 export const GET_NETWORK_INFO = 'getnetworkinfo';
+export const LIST_GOV_PROPOSALS = 'listgovproposals';
+export const GET_GOV_PROPOSAL = 'getgovproposal';
+export const LIST_GOV_PROPOSAL_VOTES = 'listgovproposalvotes';
+export const VOTE_GOV = 'votegov';

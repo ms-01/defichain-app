@@ -28,6 +28,64 @@
     }
   },
   "containers": {
+    "governance": {
+      "title": "Governance",
+      "refresh": "Refresh",
+      "readOnlyBanner": "Read-only mode: Your wallet has no owned enabled masternodes eligible to vote.",
+      "emptyState": "No governance proposals match the selected filters.",
+      "emergency": "Emergency",
+      "loadDetails": "Load tallies",
+      "vote": "Vote",
+      "myVoteBadge": "Your vote: %{vote}",
+      "filters": {
+        "status": {
+          "all": "All",
+          "Voting": "Voting",
+          "Completed": "Completed",
+          "Rejected": "Rejected"
+        },
+        "type": {
+          "all": "All",
+          "CFP": "CFP",
+          "DFIP": "DFIP"
+        }
+      },
+      "fields": {
+        "cycle": "Cycle",
+        "cycleEndHeight": "Cycle End Height",
+        "amount": "Amount",
+        "context": "Context",
+        "openContext": "Open link"
+      },
+      "tallies": {
+        "yes": "Yes",
+        "no": "No",
+        "neutral": "Neutral",
+        "turnout": "Turnout"
+      },
+      "voteModal": {
+        "title": "Vote on Proposal",
+        "decisionLabel": "Vote Decision",
+        "decision": {
+          "yes": "Yes",
+          "no": "No",
+          "neutral": "Neutral"
+        },
+        "masternodesLabel": "Select Masternodes",
+        "mintedCount": "%{count} minted",
+        "noMintedBlocksBadge": "0 minted blocks",
+        "unmintedWarning": "One or more selected masternodes have not minted a block yet; the vote can be broadcast but will not be counted as valid until at least one block has been minted.",
+        "confirmSummary": "Confirm casting '%{decision}' vote from %{count} masternode(s).",
+        "voteSuccess": "Vote broadcast successfully (txid: %{txid}).",
+        "voteFailure": "Vote failed: %{error}",
+        "back": "Back",
+        "cancel": "Cancel",
+        "reviewVote": "Review Vote",
+        "confirmVote": "Confirm & Cast Vote",
+        "submitting": "Submitting...",
+        "close": "Close"
+      }
+    },
     "sideBar": {
       "balance": "Balance",
       "balances": "Balances",
@@ -35,6 +93,7 @@
       "wallets": "Wallets",
       "dex": "DEX",
       "masterNodes": "Masternodes",
+      "governance": "Governance",
       "blockchain": "Blockchain",
       "tokens": "Tokens",
       "swap": "Swap",
@@ -130,6 +189,7 @@
         "title": "Masternodes",
         "createMasterNode": "Create",
         "masterNodes": "Masternodes",
+      "governance": "Governance",
         "statistics": "Statistics",
         "list": "List",
         "weeklyIncome": "Weekly income",

@@ -28,6 +28,64 @@
     }
   },
   "containers": {
+    "governance": {
+      "title": "Governance",
+      "refresh": "Aktualisieren",
+      "readOnlyBanner": "Nur-Lese-Modus: Ihre Wallet besitzt keine aktiven Masternodes mit Stimmberechtigung.",
+      "emptyState": "Keine Governance-Vorschläge entsprechen den gewählten Filtern.",
+      "emergency": "Notfall",
+      "loadDetails": "Stimmen laden",
+      "vote": "Abstimmen",
+      "myVoteBadge": "Ihre Stimme: %{vote}",
+      "filters": {
+        "status": {
+          "all": "Alle",
+          "Voting": "Abstimmung",
+          "Completed": "Abgeschlossen",
+          "Rejected": "Abgelehnt"
+        },
+        "type": {
+          "all": "Alle",
+          "CFP": "CFP",
+          "DFIP": "DFIP"
+        }
+      },
+      "fields": {
+        "cycle": "Zyklus",
+        "cycleEndHeight": "Zyklus-Endhöhe",
+        "amount": "Betrag",
+        "context": "Kontext",
+        "openContext": "Link öffnen"
+      },
+      "tallies": {
+        "yes": "Ja",
+        "no": "Nein",
+        "neutral": "Neutral",
+        "turnout": "Beteiligung"
+      },
+      "voteModal": {
+        "title": "Über Vorschlag abstimmen",
+        "decisionLabel": "Entscheidung",
+        "decision": {
+          "yes": "Ja",
+          "no": "Nein",
+          "neutral": "Neutral"
+        },
+        "masternodesLabel": "Masternodes auswählen",
+        "mintedCount": "%{count} gemintet",
+        "noMintedBlocksBadge": "0 gemintete Blöcke",
+        "unmintedWarning": "Mindestens eine ausgewählte Masternode hat noch keinen Block gemintet; die Stimme kann gesendet werden, zählt aber erst als gültig, sobald mindestens ein Block gemintet wurde.",
+        "confirmSummary": "Bestätigen Sie die Stimmabgabe '%{decision}' für %{count} Masternode(s).",
+        "voteSuccess": "Stimme erfolgreich gesendet (txid: %{txid}).",
+        "voteFailure": "Stimmabgabe fehlgeschlagen: %{error}",
+        "back": "Zurück",
+        "cancel": "Abbrechen",
+        "reviewVote": "Stimme prüfen",
+        "confirmVote": "Bestätigen & abstimmen",
+        "submitting": "Wird gesendet...",
+        "close": "Schließen"
+      }
+    },
     "sideBar": {
       "balance": "Balance",
       "balances": "Guthaben",
@@ -35,6 +93,7 @@
       "wallets": "Wallets",
       "dex": "DEX",
       "masterNodes": "Masternodes",
+      "governance": "Governance",
       "blockchain": "Blockchain",
       "tokens": "Token",
       "swap": "Tausch",
@@ -130,6 +189,7 @@
         "title": "Masternodes",
         "createMasterNode": "Erstellen",
         "masterNodes": "Masternodes",
+      "governance": "Governance",
         "statistics": "Statistik",
         "list": "Liste",
         "weeklyIncome": "Wöchentliches Einkommen",
