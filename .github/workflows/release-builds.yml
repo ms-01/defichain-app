@@ -4,6 +4,9 @@ on:
   release:
     types: [created]
 
+permissions:
+  contents: write
+
 # TODO(fuxing): All external actions that are not maintained by an org or reputable individual to be removed.
 
 jobs:
