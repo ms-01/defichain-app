@@ -1,6 +1,12 @@
 import * as log from '../../utils/electronLogger';
 import RpcClient from '../../utils/rpc-client';
 import {
+  fetchOwnedHistoryAddresses,
+  getMergedAccountHistory,
+  getMergedAccountHistoryCount,
+} from '../../utils/accountHistoryQueue';
+import store from '../../app/rootStore';
+import {
   LIST_TOKEN_PAGE_SIZE,
   LIST_ACCOUNTS_PAGE_SIZE,
   RECIEVE_CATEGORY_LABEL,
@@ -376,9 +382,27 @@ export const handleAccountFetchTokens = async (ownerAddress) => {
   return await Promise.all(transformedData);
 };
 
-export const handleFetchAccountHistoryCount = async (no_rewards, token) => {
+export const handleFetchAccountHistoryCount = async (
+  no_rewards,
+  token,
+  isCancelled?: () => boolean
+) => {
   const rpcClient = new RpcClient();
-  const count = await rpcClient.accountHistoryCount(no_rewards, token);
+  const paymentRequests = store.getState()?.wallet?.walletMap?.paymentRequests ?? [];
+  const ownedAddresses = await fetchOwnedHistoryAddresses(
+    rpcClient,
+    paymentRequests
+  );
+  const shouldAbort = () =>
+    Boolean(store.getState()?.app?.isAppClosing) ||
+    Boolean(isCancelled && isCancelled());
+  const count = await getMergedAccountHistoryCount(
+    rpcClient,
+    no_rewards,
+    token,
+    ownedAddresses,
+    shouldAbort
+  );
   return count;
 };
 
@@ -470,15 +494,34 @@ export const getMixWords = (mnemonicObject: any, randomWordObject: any) => {
   return getMixWordsObject(mnemonicObject, randomWordObject);
 };
 
-export const getListAccountHistory = (query: {
+export const getListAccountHistory = async (query: {
   limit: number;
   token: string;
   no_rewards?: boolean;
   cancelToken?: string;
   blockHeight?: number;
+  isCancelled?: () => boolean;
 }) => {
   const rpcClient = new RpcClient(query.cancelToken);
-  return rpcClient.getListAccountHistory(query);
+  const paymentRequests = store.getState()?.wallet?.walletMap?.paymentRequests ?? [];
+  const ownedAddresses = await fetchOwnedHistoryAddresses(
+    rpcClient,
+    paymentRequests
+  );
+  const shouldAbort = () =>
+    Boolean(store.getState()?.app?.isAppClosing) ||
+    Boolean(query.isCancelled && query.isCancelled());
+  return getMergedAccountHistory(
+    rpcClient,
+    {
+      limit: query.limit,
+      token: query.token,
+      no_rewards: query.no_rewards,
+      blockHeight: query.blockHeight,
+    },
+    ownedAddresses,
+    shouldAbort
+  );
 };
 
 export const prepareTxDataRows = (data: any[]) => {

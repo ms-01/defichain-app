@@ -18,6 +18,7 @@ import { LOGGING_SHUT_DOWN } from '@defi_types/loggingMethodSource';
 import { unlockWalletSuccess } from '../../containers/WalletPage/reducer';
 import { closeAllPopovers } from '../../containers/PopOver/reducer';
 import LruCache from '../../utils/lruCache';
+import { cancelPendingHistoryQueries } from '../../utils/accountHistoryQueue';
 
 const worker = (task, callback) => {
   task
@@ -58,6 +59,7 @@ export const triggerNodeShutdown = async (
   shutdownPromise = (async () => {
     const ipcRenderer = ipcRendererFunc();
     log.info('Removing all node and Queue listeners..', LOGGING_SHUT_DOWN);
+    cancelPendingHistoryQueries(true);
     store.dispatch(isAppClosing({ isAppClosing: true }));
     store.dispatch(closeAllPopovers());
     ipcRenderer.removeAllListeners(STOP_NODE_AND_QUEUE);
@@ -98,6 +100,7 @@ const lockWalletOnShutdownNode = async (rpcClient: RpcClient) => {
 
 export const shutDownNode = async () => {
   try {
+    cancelPendingHistoryQueries(true);
     LruCache.clear();
     log.info('Starting node shutdown...', LOGGING_SHUT_DOWN);
     store.dispatch(killQueue());

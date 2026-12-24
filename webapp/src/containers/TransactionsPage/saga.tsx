@@ -33,6 +33,7 @@ import uniqBy from 'lodash/uniqBy';
 import { AMOUNT_SEPARATOR, MAX_WALLET_TXN_PAGE_SIZE } from '../../constants';
 import minBy from 'lodash/minBy';
 import orderBy from 'lodash/orderBy';
+import { isHistoryCancelledError } from '../../utils/accountHistoryQueue';
 
 export function* getNetwork() {
   const {
@@ -102,6 +103,9 @@ export function* accountHistoryCount(action) {
       payload: { accountHistoryCount: data },
     });
   } catch (e) {
+    if (isHistoryCancelledError(e)) {
+      return;
+    }
     yield put({
       type: accountHistoryCountFailure.type,
       payload: getErrorMessage(e),
@@ -153,8 +157,11 @@ export function* fetchWalletTokenTransactionsList(action) {
       blockHeight,
     });
 
-    const minHeightData = data.length ? minBy(data, 'blockHeight') : -1;
-    const minBlockHeightData = minHeightData.blockHeight - 1;
+    const minHeightData = data.length ? minBy(data, 'blockHeight') : null;
+    const minBlockHeightData =
+      minHeightData && typeof minHeightData.blockHeight === 'number'
+        ? minHeightData.blockHeight - 1
+        : 0;
 
     const parsedData = data.map((d) => {
       const amounts = Array.isArray(d.amounts) ? d.amounts : [d.amounts];
@@ -183,6 +190,9 @@ export function* fetchWalletTokenTransactionsList(action) {
       })
     );
   } catch (err: any) {
+    if (isHistoryCancelledError(err)) {
+      return;
+    }
     log.error(err, 'fetchWalletTokenTransactionsList');
     yield put(fetchWalletTokenTransactionsListRequestFailure(err.message));
   }

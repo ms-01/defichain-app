@@ -46,6 +46,8 @@ import ValueLi from '../../../../components/KeyValueLi/ValueLi';
 import CustomPaginationComponent from '../../../../components/CustomPagination';
 import DownloadCsvModal from './components/DownloadCsvModal';
 import { getListAccountHistory } from '../../service';
+import { isHistoryCancelledError } from '../../../../utils/accountHistoryQueue';
+import Loader from '../../../../components/Loader';
 import { fetchBlockCountRequest } from '../../../BlockchainPage/reducer';
 import moment from 'moment';
 
@@ -129,11 +131,21 @@ const WalletTxns: React.FunctionComponent<WalletTxnsProps> = (
   }, [CsvModalOpen]);
 
   useEffect(() => {
+    if (!CsvModalOpen) {
+      return;
+    }
+    let cancelled = false;
     const getData = async () => {
       let txns;
       try {
         setDownloadDisable(true);
-        txns = await getListAccountHistory(reqData);
+        txns = await getListAccountHistory({
+          ...reqData,
+          isCancelled: () => cancelled,
+        });
+        if (cancelled) {
+          return;
+        }
         if (txns.length != 0 && blockCount != 0) {
           setDownloadDisable(false);
         }
@@ -145,12 +157,24 @@ const WalletTxns: React.FunctionComponent<WalletTxnsProps> = (
         });
         setTransationData(txns);
       } catch (err) {
+        if (cancelled || isHistoryCancelledError(err)) {
+          return;
+        }
         const errorMessage = getErrorMessage(err);
         setError(errorMessage);
       }
     };
     getData();
-  }, [reqData.limit, reqData.no_rewards, reqData.blockHeight]);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    CsvModalOpen,
+    reqData.limit,
+    reqData.no_rewards,
+    reqData.blockHeight,
+    tokenSymbol,
+  ]);
 
   const handleRegularNumInputs = (
     event: { target: { name: string; value: any } },
@@ -216,7 +240,7 @@ const WalletTxns: React.FunctionComponent<WalletTxnsProps> = (
       no_rewards: !includeRewards,
       token: tokenSymbol,
     });
-  }, [includeRewards]);
+  }, [includeRewards, tokenSymbol]);
 
   const fetchData = (pageNum, cancelToken) => {
     setCurrentPage(pageNum);
@@ -256,7 +280,7 @@ const WalletTxns: React.FunctionComponent<WalletTxnsProps> = (
     source = axios.CancelToken.source();
     sourceArray.current.push(source);
     fetchData(currentPage, source.token);
-  }, [includeRewards]);
+  }, [includeRewards, tokenSymbol]);
 
   useEffect(() => {
     setData({
@@ -358,7 +382,19 @@ const WalletTxns: React.FunctionComponent<WalletTxnsProps> = (
 
   const walletTxnList = () => {
     if (isLoading || combineAccountHistoryData.isLoading)
-      return <div>{I18n.t('containers.wallet.walletPage.loading')}</div>;
+      return (
+        <Card className='table-responsive-md'>
+          <CardBody className='d-flex align-items-center gap-3'>
+            <Loader size={20} />
+            <div>
+              <div>{I18n.t('containers.wallet.walletPage.loadingHistory')}</div>
+              <small className='text-muted'>
+                {I18n.t('containers.wallet.walletPage.loadingHistoryHint')}
+              </small>
+            </div>
+          </CardBody>
+        </Card>
+      );
     if (isError || combineAccountHistoryData.isError)
       return <div>{isError || combineAccountHistoryData.isError}</div>;
     if (!data.length || !tableRows.length)
