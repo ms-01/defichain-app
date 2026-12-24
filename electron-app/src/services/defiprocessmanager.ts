@@ -31,6 +31,7 @@ import {
 } from '../utils';
 import {
   START_DEFI_CHAIN_REPLY,
+  STARTUP_STATUS_UPDATE,
 } from '@defi_types/ipcEvents';
 import {
   DEFAULT_FALLBACK_FEE,
@@ -105,7 +106,127 @@ export interface ShutdownStatus {
   blockHeight?: number;
 }
 
+export type StartupPhase =
+  | 'starting'
+  | 'loading'
+  | 'rewinding'
+  | 'verifying'
+  | 'rescanning'
+  | 'ready';
+
+export interface StartupStatus {
+  phase?: StartupPhase;
+  detail?: string;
+  blockHeight?: number;
+  targetHeight?: number;
+  blocksUndone?: number;
+}
+
 const SHUTDOWN_LOG_THROTTLE_MS = 30000;
+const STARTUP_PROGRESS_INTERVAL_MS = 5000;
+
+export function extractStartupProgress(content: string): StartupStatus {
+  if (!content) return {};
+  const lines = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(-120);
+
+  let fallbackBlockHeight: number | undefined;
+
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].replace(/^\d{4}-\d{2}-\d{2}T\S+\s+/, '');
+
+    if (/done loading/i.test(line)) {
+      return { phase: 'ready', detail: line };
+    }
+
+    const rewindMatch = line.match(
+      /rewinding the chain:\s*(\d+)\s+blocks?\s+undone,\s*now\s+at\s+height\s+(\d+),\s*target\s+height\s+(\d+)/i
+    );
+    if (rewindMatch) {
+      const blocksUndone = parseInt(rewindMatch[1], 10);
+      const blockHeight = parseInt(rewindMatch[2], 10);
+      const targetHeight = parseInt(rewindMatch[3], 10);
+      if (
+        Number.isFinite(blocksUndone) &&
+        Number.isFinite(blockHeight) &&
+        Number.isFinite(targetHeight)
+      ) {
+        return {
+          phase: 'rewinding',
+          detail: line,
+          blocksUndone,
+          blockHeight,
+          targetHeight,
+        };
+      }
+    }
+
+    if (fallbackBlockHeight === undefined) {
+      const heightMatch =
+        line.match(/\bheight[=\s:]+(\d+)/i) ||
+        line.match(/\bdisconnect(?:ing)?\s+block\s+(\d+)/i);
+      if (heightMatch) {
+        const parsed = parseInt(heightMatch[1], 10);
+        if (Number.isFinite(parsed)) {
+          fallbackBlockHeight = parsed;
+        }
+      }
+    }
+
+    if (/rewinding/i.test(line)) {
+      return {
+        phase: 'rewinding',
+        detail: line,
+        ...(fallbackBlockHeight !== undefined
+          ? { blockHeight: fallbackBlockHeight }
+          : {}),
+      };
+    }
+    if (/verifying blocks/i.test(line)) {
+      return {
+        phase: 'verifying',
+        detail: line,
+        ...(fallbackBlockHeight !== undefined
+          ? { blockHeight: fallbackBlockHeight }
+          : {}),
+      };
+    }
+    if (/rescanning/i.test(line)) {
+      return {
+        phase: 'rescanning',
+        detail: line,
+        ...(fallbackBlockHeight !== undefined
+          ? { blockHeight: fallbackBlockHeight }
+          : {}),
+      };
+    }
+    if (/loading block index/i.test(line)) {
+      return {
+        phase: 'loading',
+        detail: line,
+        ...(fallbackBlockHeight !== undefined
+          ? { blockHeight: fallbackBlockHeight }
+          : {}),
+      };
+    }
+    if (/init message:/i.test(line)) {
+      return {
+        phase: 'starting',
+        detail: line,
+        ...(fallbackBlockHeight !== undefined
+          ? { blockHeight: fallbackBlockHeight }
+          : {}),
+      };
+    }
+  }
+
+  return fallbackBlockHeight !== undefined
+    ? { blockHeight: fallbackBlockHeight }
+    : {};
+}
 
 export function extractShutdownProgress(content: string): {
   blockHeight?: number;
@@ -181,6 +302,10 @@ function readShutdownProgress(dataDir: string): {
   detail?: string;
 } {
   return extractShutdownProgress(readDebugLogTail(dataDir));
+}
+
+function readStartupProgress(dataDir: string): StartupStatus {
+  return extractStartupProgress(readDebugLogTail(dataDir));
 }
 
 function getRpcConnectionFromConf(conf: any): {
@@ -340,6 +465,40 @@ export default class DefiProcessManager {
   static spawnedPid: number | null = null;
   static startInFlight: Promise<any> | null = null;
   static stopInFlight: Promise<any> | null = null;
+  static startupProgressTimer: ReturnType<typeof setInterval> | null = null;
+
+  static stopStartupProgressMonitor() {
+    if (this.startupProgressTimer) {
+      clearInterval(this.startupProgressTimer);
+      this.startupProgressTimer = null;
+    }
+  }
+
+  static startStartupProgressMonitor(event?: Electron.IpcMainEvent) {
+    this.stopStartupProgressMonitor();
+    if (!event?.sender) return;
+
+    let lastPayload = '';
+    const poll = () => {
+      if (!event?.sender || event.sender.isDestroyed()) {
+        this.stopStartupProgressMonitor();
+        return;
+      }
+      const status = readStartupProgress(APP_DIR);
+      const serialized = JSON.stringify(status);
+      if (serialized !== lastPayload && Object.keys(status).length > 0) {
+        lastPayload = serialized;
+        event.sender.send(STARTUP_STATUS_UPDATE, status);
+      }
+      if (status.phase === 'ready') {
+        this.stopStartupProgressMonitor();
+      }
+    };
+
+    poll();
+    this.startupProgressTimer = setInterval(poll, STARTUP_PROGRESS_INTERVAL_MS);
+    this.startupProgressTimer.unref?.();
+  }
 
   static async isAppOwnedNodeRunning(): Promise<boolean> {
     if (this.spawnedPid === null) {
@@ -639,9 +798,11 @@ export default class DefiProcessManager {
         METHOD_NAME,
         false
       );
+      this.startStartupProgressMonitor(event);
 
       child.on('error', (err) => {
         if (spawnedChildPid === null || this.spawnedPid === spawnedChildPid) {
+          this.stopStartupProgressMonitor();
           this.spawnedPid = null;
           this.isStartedNode = false;
         }
@@ -733,6 +894,7 @@ export default class DefiProcessManager {
       //* When node closes
       child.on('close', (code) => {
         if (spawnedChildPid === null || this.spawnedPid === spawnedChildPid) {
+          this.stopStartupProgressMonitor();
           this.spawnedPid = null;
           this.isStartedNode = false;
         }
@@ -778,6 +940,7 @@ export default class DefiProcessManager {
    * @description - Sends RPC stop (retrying while the node reports -28 / loading/rewind) and waits for the node process to exit cleanly.
    */
   static stop(onStatus?: (status: ShutdownStatus) => void): Promise<any> {
+    this.stopStartupProgressMonitor();
     if (this.isExternalNode) {
       log.info('[Stop Node] Connected to external local node — leaving it running');
       return Promise.resolve(

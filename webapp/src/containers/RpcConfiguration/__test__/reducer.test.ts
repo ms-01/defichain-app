@@ -7,6 +7,7 @@ import reducer, {
   startNodeSuccess,
   startNodeFailure,
   setShutdownStatus,
+  setStartupStatus,
 } from '../reducer';
 
 describe('App slice', () => {
@@ -87,6 +88,38 @@ describe('App slice', () => {
       };
       const result = reducer(initialState, setShutdownStatus(status));
       expect(result.shutdownStatus).toEqual(status);
+    });
+  });
+
+  describe('setStartupStatus reducer', () => {
+    const rewindStatus = {
+      phase: 'rewinding' as const,
+      detail:
+        'Rewinding the chain: 35000 blocks undone, now at height 5532133, target height 5432100.',
+      blocksUndone: 35000,
+      blockHeight: 5532133,
+      targetHeight: 5432100,
+    };
+
+    it('stores startup/rewind progress status', () => {
+      const result = reducer(initialState, setStartupStatus(rewindStatus));
+      expect(result.startupStatus).toEqual(rewindStatus);
+    });
+
+    it('clears startupStatus on getRpcConfigsRequest, startNodeRequest, startNodeSuccess, and startNodeFailure', () => {
+      const withStatus = { ...initialState, startupStatus: rewindStatus };
+      expect(
+        reducer(withStatus, getRpcConfigsRequest()).startupStatus
+      ).toBeUndefined();
+      expect(
+        reducer(withStatus, startNodeRequest()).startupStatus
+      ).toBeUndefined();
+      expect(
+        reducer(withStatus, startNodeSuccess()).startupStatus
+      ).toBeUndefined();
+      expect(
+        reducer(withStatus, startNodeFailure('failed')).startupStatus
+      ).toBeUndefined();
     });
   });
 });

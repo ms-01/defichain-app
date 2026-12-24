@@ -8,9 +8,16 @@ import Sidebar from '../containers/Sidebar';
 import {
   getRpcConfigsRequest,
   setShutdownStatus,
+  setStartupStatus,
 } from '../containers/RpcConfiguration/reducer';
-import { ShutdownStatus } from '../containers/RpcConfiguration/types';
-import { SHUTDOWN_STATUS_UPDATE } from '@defi_types/ipcEvents';
+import {
+  ShutdownStatus,
+  StartupStatus,
+} from '../containers/RpcConfiguration/types';
+import {
+  SHUTDOWN_STATUS_UPDATE,
+  STARTUP_STATUS_UPDATE,
+} from '@defi_types/ipcEvents';
 import { ipcRendererFunc, isElectron } from '../utils/isElectron';
 import ErrorModal from '../containers/PopOver/ErrorModal';
 import routes from '../routes';
@@ -38,11 +45,13 @@ interface AppProps extends RouteComponentProps {
   isRunning: boolean;
   getRpcConfigsRequest: () => void;
   setShutdownStatus: (status: ShutdownStatus) => void;
+  setStartupStatus: (status: StartupStatus) => void;
   nodeError: string;
   isFetching: boolean;
   isRestart: boolean;
   isAppClosing: boolean;
   shutdownStatus?: ShutdownStatus;
+  startupStatus?: StartupStatus;
 }
 
 const getPathDepth = (location: any): number => {
@@ -66,12 +75,14 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
     location,
     getRpcConfigsRequest,
     setShutdownStatus,
+    setStartupStatus,
     isRunning,
     nodeError,
     isFetching,
     isRestart,
     isAppClosing,
     shutdownStatus,
+    startupStatus,
   } = props;
 
   const prevDepth = useRef(getPathDepth(location));
@@ -86,14 +97,19 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
   useEffect(() => {
     if (!isElectron()) return;
     const ipcRenderer = ipcRendererFunc();
-    const handler = (_event: any, status: ShutdownStatus) => {
+    const shutdownHandler = (_event: any, status: ShutdownStatus) => {
       setShutdownStatus(status);
     };
-    ipcRenderer.on(SHUTDOWN_STATUS_UPDATE, handler);
-    return () => {
-      ipcRenderer.removeListener(SHUTDOWN_STATUS_UPDATE, handler);
+    const startupHandler = (_event: any, status: StartupStatus) => {
+      setStartupStatus(status);
     };
-  }, [setShutdownStatus]);
+    ipcRenderer.on(SHUTDOWN_STATUS_UPDATE, shutdownHandler);
+    ipcRenderer.on(STARTUP_STATUS_UPDATE, startupHandler);
+    return () => {
+      ipcRenderer.removeListener(SHUTDOWN_STATUS_UPDATE, shutdownHandler);
+      ipcRenderer.removeListener(STARTUP_STATUS_UPDATE, startupHandler);
+    };
+  }, [setShutdownStatus, setStartupStatus]);
 
   useEffect(() => {
     prevDepth.current = getPathDepth(location);
@@ -133,6 +149,7 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
           isRestart={isRestart}
           isAppClosing={isAppClosing}
           shutdownStatus={shutdownStatus}
+          startupStatus={startupStatus}
           onRetry={getRpcConfigsRequest}
         />
       )}
@@ -161,8 +178,13 @@ const mapStateToProps = ({ app, popover }) => ({
   isRestart: popover.isReIndexRestart,
   isAppClosing: app.isAppClosing,
   shutdownStatus: app.shutdownStatus,
+  startupStatus: app.startupStatus,
 });
 
-const mapDispatchToProps = { getRpcConfigsRequest, setShutdownStatus };
+const mapDispatchToProps = {
+  getRpcConfigsRequest,
+  setShutdownStatus,
+  setStartupStatus,
+};
 
 export default connect(mapStateToProps, mapDispatchToProps)(withRouter(App));

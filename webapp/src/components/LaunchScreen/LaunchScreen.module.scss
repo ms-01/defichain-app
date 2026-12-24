@@ -91,4 +91,26 @@
       cursor: not-allowed;
     }
   }
+
+  .startupStatus {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .progressTrack {
+    width: 100%;
+    max-width: 360px;
+    height: 8px;
+    margin: 8px auto 0;
+    background: #e6e6e6;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progressFill {
+    height: 100%;
+    background: $primary;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
 }

@@ -1029,7 +1029,10 @@
     "defiApp": "DeFi Wallet",
     "updateFailed": "Bei der Überprüfung auf ein Software-Update ist ein Fehler aufgetreten. Bitte lade manuell die neueste Version von GitHub herunter. (Lade die App nur von offiziellen Quellen herunter)",
     "quitingApp": "Beenden der Defi Wallet App...",
-    "doNotCloseWindow": "Schalte den Computer nicht aus, während dieses Fenster noch geöffnet ist."
+    "doNotCloseWindow": "Schalte den Computer nicht aus, während dieses Fenster noch geöffnet ist.",
+    "startingOrRewindingHint": "Node wird gestartet oder zurückgesetzt — bei einem Upgrade kann dies auf Standardfestplatten 2 Stunden oder länger dauern (auf langsameren Datenträgern entsprechend länger). Bitte schließe die App nicht.",
+    "rewindProgress": "Blöcke werden zurückgesetzt: %{blocksUndone} rückgängig gemacht — Höhe %{blockHeight} / Ziel %{targetHeight}",
+    "blockHeight": "Blockhöhe: %{height}"
   },
   "update": {
     "updateRequired": "Ein Update ist erforderlich",

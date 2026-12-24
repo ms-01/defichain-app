@@ -54,3 +54,4 @@ export const ON_FULL_RESTART_APP = 'on_full_restart_app';
 export const ON_REINDEX_REQUEST = 'on_reindex_request';
 export const APP_LOG = 'app-log';
 export const SHUTDOWN_STATUS_UPDATE = 'shutdown-status-update';
+export const STARTUP_STATUS_UPDATE = 'startup-status-update';
