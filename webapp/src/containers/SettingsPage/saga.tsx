@@ -150,6 +150,7 @@ export function* updateSettings(action) {
 
       if (data.timeoutValue) {
         yield put(setDefaultLockTimeout(data.timeoutValue));
+        yield call(setLockTimeout, { payload: data.timeoutValue });
       }
 
       if (
@@ -262,7 +263,6 @@ function* mySaga() {
   yield takeLatest(getInitialSettingsRequest.type, getSettings);
   yield takeLatest(updateSettingsRequest.type, updateSettings);
   yield takeLatest(changePassphraseRequest.type, updatePassphrase);
-  yield takeLatest(setDefaultLockTimeout.type, setLockTimeout);
 }
 
 export default mySaga;
