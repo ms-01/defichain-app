@@ -129,10 +129,11 @@ const GovernancePage: React.FC = () => {
             size='sm'
             onClick={handleRefresh}
             disabled={isLoadingProposals}
+            className='d-inline-flex align-items-center text-nowrap mr-3 mb-2'
             data-testid='gov-refresh-btn'
           >
-            <MdRefresh className='mr-1' />
-            {I18n.t('containers.governance.refresh')}
+            <MdRefresh className='mr-1 flex-shrink-0' />
+            <span>{I18n.t('containers.governance.refresh')}</span>
           </Button>
         </ButtonGroup>
       </Header>
