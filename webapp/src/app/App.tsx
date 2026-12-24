@@ -3,6 +3,15 @@ import { Helmet } from 'react-helmet-async';
 import { connect } from 'react-redux';
 import { withRouter, RouteComponentProps } from '../utils/routerCompat';
 import { TransitionGroup, CSSTransition } from 'react-transition-group';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500-italic.css';
+import '@fontsource/ibm-plex-sans/600-italic.css';
 import './App.scss'; // INFO: do not move down, placed on purpose
 import Sidebar from '../containers/Sidebar';
 import {
