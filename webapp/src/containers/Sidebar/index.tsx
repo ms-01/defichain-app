@@ -70,6 +70,7 @@ export interface SidebarProps extends RouteComponentProps {
   isWalletEncrypted: boolean;
   myMasternodes: MasterNodeObject[];
   openMasternodeWarningModal: (t: boolean) => void;
+  nodeVersion?: string;
 }
 
 const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
@@ -103,6 +104,7 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
     blockChainInfo,
     isWalletEncrypted,
     myMasternodes,
+    nodeVersion,
     openMasternodeWarningModal,
   } = props;
 
@@ -180,6 +182,14 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
           <div>{chainName}</div>
           <div className='ml-auto'>{PACKAGE_VERSION}</div>
         </div>
+        {nodeVersion && (
+          <div
+            className={styles.currentNodeVersion}
+            title={`Node ${nodeVersion}`}
+          >
+            {`Node ${nodeVersion}`}
+          </div>
+        )}
       </div>
       <div className={styles.navs}>
         {!isWalletCreatedFlag ? (
@@ -326,8 +336,9 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
 };
 
 const mapStateToProps = (state) => {
-  const { i18n, wallet, settings, popover, swap, masterNodes } = state;
+  const { app, i18n, wallet, settings, popover, swap, masterNodes } = state;
   return {
+    nodeVersion: app?.nodeVersion,
     locale: i18n.locale,
     unit: settings.appConfig.unit,
     walletBalance: wallet.walletBalance,
