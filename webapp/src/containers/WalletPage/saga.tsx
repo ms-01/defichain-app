@@ -122,10 +122,12 @@ import {
   setPaymentAddresses,
 } from '../../app/service';
 import {
+  closeErrorModal,
   encryptWalletSuccess,
   openEncryptWalletModal,
   openExitWalletModal,
   openRestoreWalletModal,
+  restartModal,
   startResetWalletDatRequest,
 } from '../PopOver/reducer';
 import { openPostEncryptBackupModal } from '../PopOver/reducer';
@@ -450,16 +452,27 @@ export function* restoreWallet(action) {
 }
 
 export function* restoreWalletStep() {
-  yield call(enableMenuResetWalletBtn, true);
-  yield call(shutDownNode);
-  yield put(fetchWalletReset());
-  yield call(restartNodeSync);
-  yield put(fetchAccountTokensRequest());
-  yield put(fetchInstantBalanceRequest());
-  yield put(fetchInstantPendingBalanceRequest());
-  yield put(fetchPaymentRequest());
-  yield put({ type: restoreWalletSuccess.type });
-  yield put(setIsWalletCreatedRequest(true));
+  let restartInitiated = false;
+  try {
+    yield put(restartModal());
+    yield delay(0);
+    yield call(enableMenuResetWalletBtn, true);
+    yield call(shutDownNode);
+    yield put(fetchWalletReset());
+    restartInitiated = true;
+    yield call(restartNodeSync);
+    yield put(fetchAccountTokensRequest());
+    yield put(fetchInstantBalanceRequest());
+    yield put(fetchInstantPendingBalanceRequest());
+    yield put(fetchPaymentRequest());
+    yield put({ type: restoreWalletSuccess.type });
+    yield put(setIsWalletCreatedRequest(true));
+  } catch (e) {
+    if (!restartInitiated) {
+      yield put(closeErrorModal());
+    }
+    throw e;
+  }
 }
 
 export function* restoreWalletViaBackup() {
@@ -512,13 +525,19 @@ export function* restoreWalletViaRecent(action: any) {
 }
 
 export function* handleCreateWalletStart(action: any) {
+  let restartModalShown = false;
+  let restartInitiated = false;
   try {
     log.info(`Starting create wallet...`, 'handleCreateWalletStart');
     const { passphrase } = action.payload;
     const networkType = getNetworkType();
     const resp = yield call(createNewWallet, passphrase, networkType);
     if (resp?.success) {
+      restartModalShown = true;
+      yield put(restartModal());
+      yield delay(0);
       yield call(shutDownNode);
+      restartInitiated = true;
       yield call(restartNodeSync);
       yield put(setIsWalletCreatedRequest(true));
       yield call(enableMenuResetWalletBtn, true);
@@ -534,6 +553,9 @@ export function* handleCreateWalletStart(action: any) {
       });
     }
   } catch (e: any) {
+    if (restartModalShown && !restartInitiated) {
+      yield put(closeErrorModal());
+    }
     yield put(createWalletFailure(e.message));
     log.error(e.message, 'handleCreateWalletStart');
   }

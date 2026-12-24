@@ -7,6 +7,7 @@ import {
 } from '@defi_types/ipcEvents';
 import isElectronFunction from 'is-electron';
 import store from '../app/rootStore';
+import { restartModal } from '../containers/PopOver/reducer';
 import { getRpcConfigsSuccess } from '../containers/RpcConfiguration/reducer';
 
 export const isElectron = () => isElectronFunction();
@@ -33,6 +34,7 @@ export const updateConfigOnRestart = (args?: any) => {
 export const restartNode = (args?: any) => {
   if (isElectron()) {
     updateConfigOnRestart(args);
+    store.dispatch(restartModal());
     const ipcRenderer = ipcRendererFunc();
     ipcRenderer.send(RESTART_APP, args);
   } else {
@@ -43,6 +45,7 @@ export const restartNode = (args?: any) => {
 export const restartNodeSync = (args?: any) => {
   if (isElectron()) {
     updateConfigOnRestart(args);
+    store.dispatch(restartModal());
     const ipcRenderer = ipcRendererFunc();
     ipcRenderer.sendSync(RESTART_APP, args);
   } else {
