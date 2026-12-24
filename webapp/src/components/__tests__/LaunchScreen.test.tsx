@@ -1,6 +1,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import LaunchScreen from '../LaunchScreen';
+import en from '../../translations/languages/en.json';
+import de from '../../translations/languages/de.json';
 
 describe('LaunchScreen', () => {
   it('shows startup/rewind guidance while loading without error', () => {
@@ -8,7 +10,77 @@ describe('LaunchScreen', () => {
     expect(
       screen.getByText(/Starting or rewinding node/i)
     ).toBeInTheDocument();
+    expect(screen.getByText(/2 hours or longer/i)).toBeInTheDocument();
+    expect(screen.queryByText(/90 minutes/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows live rewind progress bar and counts while rewinding', () => {
+    render(
+      <LaunchScreen
+        isLoading
+        startupStatus={{
+          phase: 'rewinding',
+          blocksUndone: 35000,
+          blockHeight: 5532133,
+          targetHeight: 5432100,
+        }}
+      />
+    );
+    expect(screen.getByText(/Rewinding blocks:/i)).toBeInTheDocument();
+    expect(screen.getByText(/35[,.]?000/)).toBeInTheDocument();
+    expect(screen.getByText(/5[,.]?532[,.]?133/)).toBeInTheDocument();
+    expect(screen.getByText(/5[,.]?432[,.]?100/)).toBeInTheDocument();
+    const progressBar = screen.getByRole('progressbar');
+    expect(progressBar).toHaveAttribute('aria-valuenow', '26');
+    expect(screen.getByText(/\(26%\)/)).toBeInTheDocument();
+  });
+
+  it('clamps rewind progress calculation when blockHeight is below targetHeight', () => {
+    render(
+      <LaunchScreen
+        isLoading
+        startupStatus={{
+          phase: 'rewinding',
+          blocksUndone: 1000,
+          blockHeight: 5432000,
+          targetHeight: 5432100,
+        }}
+      />
+    );
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '100'
+    );
+  });
+
+  it('shows phase detail and block height for non-rewind startup phases', () => {
+    render(
+      <LaunchScreen
+        isLoading
+        startupStatus={{
+          phase: 'loading',
+          detail: 'Loading block index...',
+          blockHeight: 5432100,
+        }}
+      />
+    );
+    expect(screen.getByText('Loading block index...')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Block height:\s*5[,.]?432[,.]?100/)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('provides matching EN and DE translation keys for startup/rewind guidance', () => {
+    expect(en.general.startingOrRewindingHint).toMatch(/2 hours or longer/i);
+    expect(en.general.startingOrRewindingHint).toMatch(/slower disks/i);
+    expect(de.general.startingOrRewindingHint).toMatch(/2 Stunden oder länger/i);
+    expect(de.general.startingOrRewindingHint).toMatch(/langsameren Datenträgern/i);
+    for (const key of ['startingOrRewindingHint', 'rewindProgress', 'blockHeight'] as const) {
+      expect(en.general[key]).toBeTruthy();
+      expect(de.general[key]).toBeTruthy();
+    }
   });
 
   it('renders error alert card with Retry button when nodeError is provided', () => {

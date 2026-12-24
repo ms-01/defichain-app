@@ -14,6 +14,7 @@ export const initialState: AppState = {
   isQueueReady: false,
   isAppClosing: false,
   shutdownStatus: undefined,
+  startupStatus: undefined,
   activeNetwork: 'main',
   nodeVersion: '',
   stats: {}
@@ -34,6 +35,7 @@ const configSlice = createSlice({
     getRpcConfigsRequest(state) {
       state.isFetching = true;
       state.nodeError = '';
+      state.startupStatus = undefined;
     },
     getRpcConfigsSuccess(state, action) {
       state.rpcRemotes = action.payload.remotes;
@@ -57,17 +59,20 @@ const configSlice = createSlice({
     startNodeRequest(state) {
       state.isFetching = true;
       state.nodeError = '';
+      state.startupStatus = undefined;
     },
     startNodeSuccess(state) {
       state.isRunning = true;
       state.isFetching = false;
       state.rpcConfigError = '';
       state.nodeError = '';
+      state.startupStatus = undefined;
     },
     startNodeFailure(state, action) {
       state.isFetching = false;
       state.isRunning = false;
       state.nodeError = action.payload;
+      state.startupStatus = undefined;
     },
     storeConfigurationData(state, action) {
       updateConfiguration(state, action.payload);
@@ -84,6 +89,9 @@ const configSlice = createSlice({
     },
     setShutdownStatus(state, action) {
       state.shutdownStatus = action.payload;
+    },
+    setStartupStatus(state, action) {
+      state.startupStatus = action.payload;
     },
     startSetNodeVersion(state) {},
     setMasternodesMiningInConf(state, action) {
@@ -134,6 +142,7 @@ export const {
   killQueue,
   isAppClosing,
   setShutdownStatus,
+  setStartupStatus,
   startSetNodeVersion,
   setMasternodesMiningInConf,
   updateActiveNetwork,

@@ -6,6 +6,22 @@ export interface ShutdownStatus {
   readonly blockHeight?: number;
 }
 
+export type StartupPhase =
+  | 'starting'
+  | 'loading'
+  | 'rewinding'
+  | 'verifying'
+  | 'rescanning'
+  | 'ready';
+
+export interface StartupStatus {
+  readonly phase?: StartupPhase;
+  readonly detail?: string;
+  readonly blockHeight?: number;
+  readonly targetHeight?: number;
+  readonly blocksUndone?: number;
+}
+
 export interface AppState {
   readonly isFetching: boolean;
   readonly rpcRemotes: RPCConfigItem[];
@@ -16,6 +32,7 @@ export interface AppState {
   readonly isQueueReady: boolean;
   readonly isAppClosing: boolean;
   readonly shutdownStatus?: ShutdownStatus;
+  readonly startupStatus?: StartupStatus;
   readonly activeNetwork: string;
   readonly nodeVersion: string;
   readonly stats?: any;

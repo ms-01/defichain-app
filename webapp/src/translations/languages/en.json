@@ -1031,7 +1031,10 @@
     "defiApp": "DeFi Wallet",
     "updateFailed": "An error occurred while checking for a software update. Please manually download the latest release from GitHub. (Only download the app from official sources)",
     "quitingApp": "Quitting DeFiChain app...",
-    "doNotCloseWindow": "Do not turn off the computer while this window is still open."
+    "doNotCloseWindow": "Do not turn off the computer while this window is still open.",
+    "startingOrRewindingHint": "Starting or rewinding node — during an upgrade this can take 2 hours or longer on standard disks (and longer on slower disks). Please do not close the app.",
+    "rewindProgress": "Rewinding blocks: %{blocksUndone} undone — height %{blockHeight} / target %{targetHeight}",
+    "blockHeight": "Block height: %{height}"
   },
   "update": {
     "updateRequired": "An update is required",

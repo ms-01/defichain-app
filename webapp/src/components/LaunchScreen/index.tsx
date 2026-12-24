@@ -4,7 +4,10 @@ import Loader from '../Loader';
 import LaunchLogo from '../Svg/Launch';
 import { PACKAGE_VERSION, APP_TITLE } from '../../constants';
 import { I18n } from '../../utils/i18n';
-import { ShutdownStatus } from '../../containers/RpcConfiguration/types';
+import {
+  ShutdownStatus,
+  StartupStatus,
+} from '../../containers/RpcConfiguration/types';
 
 interface LaunchScreenProps {
   message?: string;
@@ -12,6 +15,7 @@ interface LaunchScreenProps {
   isRestart?: boolean;
   isAppClosing?: boolean;
   shutdownStatus?: ShutdownStatus;
+  startupStatus?: StartupStatus;
   onRetry?: () => void;
 }
 
@@ -24,6 +28,7 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
     isRestart,
     isAppClosing,
     shutdownStatus,
+    startupStatus,
     onRetry,
   } = props;
   const retryClickedRef = useRef(false);
@@ -43,6 +48,25 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
   };
 
   const hasError = Boolean(message && !isLoading && !isRestart && !isAppClosing);
+  const hasRewindProgress =
+    startupStatus?.phase === 'rewinding' &&
+    startupStatus.blocksUndone !== undefined &&
+    startupStatus.blockHeight !== undefined &&
+    startupStatus.targetHeight !== undefined;
+  const rewindTotal = hasRewindProgress
+    ? startupStatus!.blocksUndone! +
+      Math.max(0, startupStatus!.blockHeight! - startupStatus!.targetHeight!)
+    : 0;
+  const rewindPercent =
+    hasRewindProgress && rewindTotal > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            Math.round((startupStatus!.blocksUndone! / rewindTotal) * 100)
+          )
+        )
+      : undefined;
   return (
     <div className={style.launchWrapper}>
       <div className={style.launchView}>
@@ -99,10 +123,55 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
               </div>
             ) : (
               isLoading && (
-                <label className='mt-3 text-muted small'>
-                  Starting or rewinding node — this can take up to 90 minutes
-                  during an upgrade. Please do not close the app.
-                </label>
+                <div className={style.startupStatus}>
+                  <label className='mt-3 text-muted small'>
+                    {I18n.t('general.startingOrRewindingHint')}
+                  </label>
+                  {hasRewindProgress ? (
+                    <div className='mt-2'>
+                      <div className='small'>
+                        {I18n.t('general.rewindProgress', {
+                          blocksUndone:
+                            startupStatus!.blocksUndone!.toLocaleString(),
+                          blockHeight:
+                            startupStatus!.blockHeight!.toLocaleString(),
+                          targetHeight:
+                            startupStatus!.targetHeight!.toLocaleString(),
+                        })}
+                        {rewindPercent !== undefined && ` (${rewindPercent}%)`}
+                      </div>
+                      {rewindPercent !== undefined && (
+                        <div
+                          className={style.progressTrack}
+                          role='progressbar'
+                          aria-valuenow={rewindPercent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                        >
+                          <div
+                            className={style.progressFill}
+                            style={{ width: `${rewindPercent}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {startupStatus?.detail && (
+                        <div className='mt-2 text-muted small'>
+                          {startupStatus.detail}
+                        </div>
+                      )}
+                      {startupStatus?.blockHeight !== undefined && (
+                        <div className='mt-1 small'>
+                          {I18n.t('general.blockHeight', {
+                            height: startupStatus.blockHeight.toLocaleString(),
+                          })}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
               )
             )}
           </>
