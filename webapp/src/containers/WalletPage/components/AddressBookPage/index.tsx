@@ -220,14 +220,17 @@ const AddressBookPage: React.FunctionComponent = () => {
           </span>
         </Button>
         <h1>{I18n.t('containers.wallet.addressBookPage.title')}</h1>
-        <Button
-          color='primary'
-          onClick={openAddModal}
-          data-testid='address-book-add-btn'
-        >
-          <MdAdd className='mr-1' />
-          {I18n.t('containers.wallet.addressBookPage.addAddress')}
-        </Button>
+        <div className='btn-group'>
+          <Button
+            color='primary'
+            onClick={openAddModal}
+            className='d-inline-flex align-items-center text-nowrap mr-3 mb-2'
+            data-testid='address-book-add-btn'
+          >
+            <MdAdd className='mr-1 flex-shrink-0' />
+            <span>{I18n.t('containers.wallet.addressBookPage.addAddress')}</span>
+          </Button>
+        </div>
       </Header>
 
       <div className='content'>
@@ -264,17 +267,11 @@ const AddressBookPage: React.FunctionComponent = () => {
                   className='text-center text-muted p-5'
                   data-testid='address-book-empty-state'
                 >
-                  <p className='mb-3'>
+                  <p className='mb-0'>
                     {entries.length === 0
                       ? I18n.t('containers.wallet.addressBookPage.emptyList')
                       : I18n.t('containers.wallet.addressBookPage.noMatches')}
                   </p>
-                  {entries.length === 0 && (
-                    <Button color='primary' outline onClick={openAddModal}>
-                      <MdAdd className='mr-1' />
-                      {I18n.t('containers.wallet.addressBookPage.addAddress')}
-                    </Button>
-                  )}
                 </div>
               ) : (
                 <Table responsive hover className='mb-0'>

@@ -198,7 +198,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
                   </div>
                 </Col>
               </Row>
-              {walletMap?.paths && (
+              {walletMap?.paths?.length > 0 && (
                 <>
                   <h3>
                     {I18n.t(

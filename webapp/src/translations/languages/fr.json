@@ -794,7 +794,7 @@
         "category": "Catégorie",
         "amount": "Montant",
         "txidNotApplicable": "ID de la transaction non applicable",
-        "walletPaginationRange": "De %{from} à %{to} sur un total de %{total} portefeuilles",
+        "walletPaginationRange": "%{from} – %{to} sur %{total} tokens",
         "txPaginationRange": "De %{from} à %{to} sur un total de %{total} transactions",
         "commission": "Commission",
         "csvExport": "Export CSV",

@@ -2,11 +2,11 @@
 @import '../../scss/bootstrap/common';
 
 .sidebar {
-  width: 224px;
+  width: 240px;
   background-color: $white;
   display: flex;
   flex-direction: column;
-  flex: 0 0 224px;
+  flex: 0 0 240px;
   z-index: 2;
 }
 
@@ -120,6 +120,7 @@ div[disabled] {
     display: flex;
     align-items: center;
     padding: 0.75rem 1rem;
+    white-space: nowrap;
 
     text-transform: none;
     font-weight: $font-weight-normal;
@@ -137,6 +138,7 @@ div[disabled] {
       width: 24px;
       height: 24px;
       margin-right: 12px;
+      flex-shrink: 0;
     }
   }
 

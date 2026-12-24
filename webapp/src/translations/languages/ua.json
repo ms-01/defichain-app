@@ -794,7 +794,7 @@
         "category": "Категорія",
         "amount": "Сума",
         "txidNotApplicable": "Ідентифікатор трансакції не застосовується",
-        "walletPaginationRange": "%{from} – %{to} з %{total} гаманців",
+        "walletPaginationRange": "%{from} – %{to} з %{total} токенів",
         "txPaginationRange": "%{from} - %{to} із %{total} транзакцій",
         "commission": "Commission",
         "csvExport": "Експорт CSV",

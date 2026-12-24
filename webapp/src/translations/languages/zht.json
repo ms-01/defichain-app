@@ -787,7 +787,7 @@
         "category": "類別",
         "amount": "數量",
         "txidNotApplicable": "交易ID不適用",
-        "walletPaginationRange": "%{from} – %{total}錢包的 %{to}",
+        "walletPaginationRange": "%{total} 代幣之 %{from} – %{to}",
         "txPaginationRange": "%{from} - %{total}交易的 %{to}",
         "commission": "傭金",
         "csvExport": "匯出CSV檔案",
