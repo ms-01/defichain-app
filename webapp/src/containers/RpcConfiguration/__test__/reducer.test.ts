@@ -6,6 +6,7 @@ import reducer, {
   startNodeRequest,
   startNodeSuccess,
   startNodeFailure,
+  setShutdownStatus,
 } from '../reducer';
 
 describe('App slice', () => {
@@ -68,6 +69,18 @@ describe('App slice', () => {
       expect(rootState.app.isRunning).toBeFalsy();
       expect(rootState.app.isFetching).toBeFalsy();
       expect(rootState.app.nodeError).toEqual('error occurred');
+    });
+  });
+
+  describe('setShutdownStatus reducer', () => {
+    it('stores waiting_for_rpc status with detail and block height', () => {
+      const status = {
+        phase: 'waiting_for_rpc' as const,
+        detail: 'Rewinding blocks...',
+        blockHeight: 123456,
+      };
+      const result = reducer(initialState, setShutdownStatus(status));
+      expect(result.shutdownStatus).toEqual(status);
     });
   });
 });

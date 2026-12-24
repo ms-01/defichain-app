@@ -27,4 +27,40 @@ describe('LaunchScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it('shows waiting explanation, detail, and block height while closing during rewind', () => {
+    render(
+      <LaunchScreen
+        isAppClosing
+        shutdownStatus={{
+          phase: 'waiting_for_rpc',
+          detail: 'Rewinding blocks...',
+          blockHeight: 5432100,
+        }}
+      />
+    );
+    expect(
+      screen.getByText(/Waiting for the node to finish loading or rewinding/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Rewinding blocks...')).toBeInTheDocument();
+    expect(screen.getByText(/Block height:\s*5[,.]?432[,.]?100/)).toBeInTheDocument();
+  });
+
+  it('shows stopping message once RPC stop is accepted', () => {
+    render(
+      <LaunchScreen
+        isAppClosing
+        shutdownStatus={{
+          phase: 'stopping',
+          detail: 'Shutting down node cleanly...',
+        }}
+      />
+    );
+    expect(
+      screen.getByText(/Stop command accepted/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Shutting down node cleanly...')
+    ).toBeInTheDocument();
+  });
 });

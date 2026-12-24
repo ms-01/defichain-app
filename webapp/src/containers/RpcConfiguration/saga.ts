@@ -85,6 +85,14 @@ export function* getConfig() {
         const chan = yield call(startNode, res.data);
         while (true) {
           const blockchainStatus = yield take(chan);
+          const { isAppClosing } = yield select((state) => state.app);
+          if (isAppClosing) {
+            log.info(
+              'Ignoring blockchain status update because app is closing',
+              'getConfig'
+            );
+            break;
+          }
           log.info(blockchainStatus, 'Blockchain Status');
           if (blockchainStatus.status) {
             yield call(handleSetAppNodeVersion);
