@@ -6,6 +6,7 @@ import { Button, ButtonGroup, Row, Col, Badge } from 'reactstrap';
 import {
   MdArrowUpward,
   MdArrowDownward,
+  MdCompareArrows,
   MdRefresh,
   MdArrowBack,
 } from 'react-icons/md';
@@ -26,7 +27,11 @@ import {
   WALLET_TOKENS_PATH,
 } from '../../constants';
 import { startUpdateApp, openBackupWallet } from '../PopOver/reducer';
-import { WALLET_SEND_PATH, WALLET_RECEIVE_PATH } from '../../constants';
+import {
+  WALLET_SEND_PATH,
+  WALLET_RECEIVE_PATH,
+  WALLET_CONVERT_PATH,
+} from '../../constants';
 import {
   getPageTitle,
   getSymbolKey,
@@ -185,6 +190,20 @@ const WalletPage: React.FunctionComponent<WalletPageProps> = (
               {I18n.t('containers.wallet.walletPage.receive')}
             </span>
           </Button>
+          {(!tokenHash || tokenHash === DFI_SYMBOL) && (
+            <Button
+              to={WALLET_CONVERT_PATH}
+              tag={RRNavLink}
+              color='link'
+              size='sm'
+              data-testid='wallet-convert-dfi-btn'
+            >
+              <MdCompareArrows />
+              <span className='d-md-inline'>
+                {I18n.t('containers.wallet.walletPage.convert')}
+              </span>
+            </Button>
+          )}
         </ButtonGroup>
       </Header>
       <div className='content'>

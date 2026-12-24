@@ -904,3 +904,99 @@ export const getWalletPathAddress = (
     WalletPathEnum.isDAT
   }=${isDAT}`;
 };
+
+export type ConvertDirection = 'utxosToAccount' | 'accountToUtxos';
+
+export const DEFAULT_CONVERT_FEE = new BigNumber('0.0001');
+
+export const fetchConvertBalances = async (): Promise<{
+  utxoDfi: BigNumber;
+  accountDfi: BigNumber;
+}> => {
+  const [utxoDfi, accountDfi] = await Promise.all([
+    handleFetchRegularDFI(),
+    handleFetchAccountDFI(),
+  ]);
+  return {
+    utxoDfi: new BigNumber(utxoDfi || 0),
+    accountDfi: new BigNumber(accountDfi || 0),
+  };
+};
+
+export const estimateConvertFee = async (
+  utxoDfi?: BigNumber
+): Promise<BigNumber> => {
+  try {
+    const balance =
+      utxoDfi !== undefined ? utxoDfi : await handleFetchRegularDFI();
+    if (balance.isZero() || balance.lte(DEFAULT_CONVERT_FEE)) {
+      return DEFAULT_CONVERT_FEE;
+    }
+    const probeAddress = await getNewAddress('convert-fee-probe', false);
+    if (!probeAddress) {
+      return DEFAULT_CONVERT_FEE;
+    }
+    const probeAmount = BigNumber.min(
+      balance.minus(DEFAULT_CONVERT_FEE),
+      new BigNumber(1)
+    );
+    const fee = await estimateSendFee(probeAddress, probeAmount, true);
+    return fee && fee.gt(0) ? fee : DEFAULT_CONVERT_FEE;
+  } catch (err) {
+    log.error(`Got error in estimateConvertFee: ${getErrorMessage(err)}`);
+    return DEFAULT_CONVERT_FEE;
+  }
+};
+
+export const convertUtxosToAccount = async (
+  amount: BigNumber
+): Promise<string> => {
+  const rpcClient = new RpcClient();
+  const toAddress = await getNewAddress('convert', false);
+  if (!toAddress) {
+    throw new Error('Unable to generate receiving address for conversion');
+  }
+  const txId = await rpcClient.utxosToAccount(
+    toAddress,
+    `${amount.toFixed(8)}@DFI`
+  );
+  log.info(`utxosToAccount tx id=${txId}`);
+  return txId;
+};
+
+export const convertAccountToUtxos = async (
+  amount: BigNumber,
+  onConsolidating?: () => void
+): Promise<string> => {
+  const rpcClient = new RpcClient();
+  const accountBalance = await handleFetchAccountDFI();
+  if (amount.gt(accountBalance)) {
+    throw new Error('Insufficient DFI in account');
+  }
+  const addressesList = await getAddressAndAmountListForAccount();
+  const { address: fromAddress, amount: maxAmount } =
+    await getHighestAmountAddressForSymbol(DFI_SYMBOL, addressesList);
+  if (!fromAddress) {
+    throw new Error('No account address found with DFI balance');
+  }
+
+  if (amount.gt(maxAmount)) {
+    if (onConsolidating) {
+      onConsolidating();
+    }
+    const consolidateTxHash = await sendTokensToAddress(
+      fromAddress,
+      `${accountBalance.toFixed(8)}@DFI`
+    );
+    log.info(`convert consolidation tx id=${consolidateTxHash}`);
+    await getTransactionInfo(consolidateTxHash);
+  }
+
+  const txId = await rpcClient.accountToUtxos(
+    fromAddress,
+    fromAddress,
+    `${amount.toFixed(8)}@DFI`
+  );
+  log.info(`accountToUtxos tx id=${txId}`);
+  return txId;
+};
