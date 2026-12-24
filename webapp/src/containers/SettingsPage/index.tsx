@@ -14,7 +14,6 @@ import SettingsTabsHeader, {
 import SettingsTabsFooter from './components/SettingsTabFooter';
 import { TabContent } from 'reactstrap';
 import SettingsTabGeneral from './components/SettingsTabGeneral';
-import SettingsTabDisplay from './components/SettingsTabDisplay';
 import usePrevious from '../../components/UsePrevious';
 import { getPageTitle } from '../../utils/utility';
 import SettingsTabSecurity from './components/SettingsTabSecurity';
@@ -89,7 +88,8 @@ const SettingsPage: React.FunctionComponent<SettingsPageProps> = (
   const tab = urlParams.get('tab');
 
   const [state, setState] = useState<SettingsPageState>({
-    activeTab: tab ?? SettingsTabs.general,
+    activeTab:
+      tab === SettingsTabs.security ? SettingsTabs.security : SettingsTabs.general,
     ...props.appConfig,
     isUnsavedChanges: false,
   });
@@ -350,6 +350,7 @@ const SettingsPage: React.FunctionComponent<SettingsPageProps> = (
             handleFractionalInputs={handleFractionalNumInputs}
             handleToggles={handleToggles}
             network={network!}
+            language={language!}
             handleDropDowns={handleDropDowns}
             handeReindexToggle={handeReindexToggle}
             handeRefreshUtxosToggle={handeRefreshUtxosToggle}
@@ -362,12 +363,6 @@ const SettingsPage: React.FunctionComponent<SettingsPageProps> = (
               timeoutValue={timeoutValue}
             />
           )}
-          <SettingsTabDisplay
-            language={language!}
-            unit={unit!}
-            displayMode={displayMode!}
-            handleDropDowns={handleDropDowns}
-          />
         </TabContent>
       </div>
       <SettingsTabsFooter

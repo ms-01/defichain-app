@@ -22,20 +22,20 @@ const SettingsTabsHeader = (props: SettingsTabsHeaderProps) => {
   return (
     <Header>
       <h1>{I18n.t('containers.settings.settings')}</h1>
-      <Nav pills className={styles.absoluteCenter}>
-        <NavItem>
-          <NavLink
-            className={classnames({
-              active: activeTab === SettingsTabs.general,
-            })}
-            onClick={() => {
-              setActiveTab(SettingsTabs.general);
-            }}
-          >
-            {I18n.t('containers.settings.general')}
-          </NavLink>
-        </NavItem>
-        {displaySecurityTab && (
+      {displaySecurityTab && (
+        <Nav pills className={styles.absoluteCenter}>
+          <NavItem>
+            <NavLink
+              className={classnames({
+                active: activeTab === SettingsTabs.general,
+              })}
+              onClick={() => {
+                setActiveTab(SettingsTabs.general);
+              }}
+            >
+              {I18n.t('containers.settings.general')}
+            </NavLink>
+          </NavItem>
           <NavItem>
             <NavLink
               className={classnames({
@@ -48,20 +48,8 @@ const SettingsTabsHeader = (props: SettingsTabsHeaderProps) => {
               {I18n.t('containers.settings.security')}
             </NavLink>
           </NavItem>
-        )}
-        <NavItem>
-          <NavLink
-            className={classnames({
-              active: activeTab === SettingsTabs.display,
-            })}
-            onClick={() => {
-              setActiveTab(SettingsTabs.display);
-            }}
-          >
-            {I18n.t('containers.settings.display')}
-          </NavLink>
-        </NavItem>
-      </Nav>
+        </Nav>
+      )}
       <div></div>
     </Header>
   );
