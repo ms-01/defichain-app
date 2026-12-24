@@ -47,6 +47,9 @@ import {
   overwriteConfigFile,
 } from '../controllers/wallets';
 import { CONFIG_ENABLED, RPCConfigItem } from '../../../typings/rpcConfig';
+import { isCompatibleNodeVersion } from '../utils/nodeVersion';
+
+export { isCompatibleNodeVersion };
 
 const DEBUG_LOG_TAIL_BYTES = 32 * 1024;
 
@@ -242,16 +245,6 @@ const checkIfSPVSyncNeeded = (config: RPCConfigItem, walletMap: WalletMap) => {
     log.error(error);
   }
 };
-export function isCompatibleNodeVersion(
-  subversionOrVersion: string,
-  targetVersion: string
-): boolean {
-  const foundMatch = (subversionOrVersion || '').match(/(\d+)\.(\d+)/);
-  const targetMatch = (targetVersion || '').match(/(\d+)\.(\d+)/);
-  if (!foundMatch || !targetMatch) return false;
-  return foundMatch[1] === targetMatch[1] && foundMatch[2] === targetMatch[2];
-}
-
 export function isMatchingNetwork(chain: string, conf: any): boolean {
   const normalized = (chain || '').toLowerCase();
   if (conf?.regtest === CONFIG_ENABLED || conf?.regtest === '1' || conf?.regtest === 1) {
@@ -421,10 +414,14 @@ export default class DefiProcessManager {
           probe.reason === 'network_mismatch' ||
           probe.reason === 'version_mismatch'
         ) {
-          const msg =
-            probe.reason === 'loading'
-              ? `A local DeFiChain node is already running and still initializing (${probe.detail || 'loading'}). DeFi Wallet will not start a second node. Please wait and click Retry.`
-              : `A local DeFiChain node is already running, but is incompatible (${probe.reason}: version=${probe.version}, chain=${probe.chain}). DeFi Wallet will not start a second node.`;
+          let msg: string;
+          if (probe.reason === 'loading') {
+            msg = `A local DeFiChain node is already running and still initializing (${probe.detail || 'loading'}). DeFi Wallet will not start a second node. Please wait and click Retry.`;
+          } else if (probe.reason === 'version_mismatch') {
+            msg = `A local DeFiChain node is already running with version ${probe.version || 'unknown'} (chain=${probe.chain || 'unknown'}), but this wallet requires at least ${targetVersion}. DeFi Wallet will not attach to it or start a second node. Please stop the running node and click Retry, or update it to ${targetVersion} or newer.`;
+          } else {
+            msg = `A local DeFiChain node is already running on a different network (chain=${probe.chain || 'unknown'}, version=${probe.version || 'unknown'}). DeFi Wallet will not start a second node.`;
+          }
           this.logger(msg, METHOD_NAME, true);
           if (event) {
             event.sender.send(
