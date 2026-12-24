@@ -7,6 +7,8 @@ import {
 import HttpStatus from 'http-status-codes';
 import testData from './testData.json';
 import * as RpcService from '../../containers/RpcConfiguration/service';
+import store from '../rootStore';
+import lruCache from '../../utils/lruCache';
 
 describe('App Service', () => {
   let ipc;
@@ -114,5 +116,68 @@ describe('App Service', () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(on).toHaveBeenCalledTimes(1);
     expect(spyon).toHaveBeenCalledTimes(1);
+  });
+
+  describe('onSetAppNodeVersionRequest', () => {
+    let getStateSpy;
+    beforeEach(() => {
+      lruCache.clear();
+      getStateSpy = vi.spyOn(store, 'getState').mockReturnValue({
+        app: {
+          activeNetwork: 'main',
+          rpcConfig: {
+            rpcuser: 'user',
+            rpcpassword: 'password',
+            rpcconnect: '127.0.0.1',
+            main: { rpcport: 8554 },
+          },
+        },
+      } as any);
+    });
+    afterEach(() => {
+      getStateSpy.mockRestore();
+    });
+
+    it('preserves prerelease suffix from subversion string', async () => {
+      isElectron.mockReturnValue(true);
+      const post = vi.fn().mockResolvedValue({
+        data: { result: { subversion: '/DeFiChain:4.2.7-beta9/' } },
+      });
+      mockAxios(post);
+      const version = await service.onSetAppNodeVersionRequest();
+      expect(version).toBe('4.2.7-beta9');
+    });
+
+    it('returns standard release version cleanly', async () => {
+      isElectron.mockReturnValue(true);
+      const post = vi.fn().mockResolvedValue({
+        data: { result: { subversion: '/DeFiChain:4.2.7/' } },
+      });
+      mockAxios(post);
+      const version = await service.onSetAppNodeVersionRequest();
+      expect(version).toBe('4.2.7');
+    });
+
+    it('strips a leading v prefix before a digit without dropping prerelease suffix', async () => {
+      isElectron.mockReturnValue(true);
+      const post = vi.fn().mockResolvedValue({
+        data: { result: { subversion: '/DeFiChain:v4.2.7-beta9/' } },
+      });
+      mockAxios(post);
+      const version = await service.onSetAppNodeVersionRequest();
+      expect(version).toBe('4.2.7-beta9');
+    });
+
+    it('returns empty string when subversion is missing or not in electron', async () => {
+      isElectron.mockReturnValue(true);
+      const post = vi.fn().mockResolvedValue({
+        data: { result: {} },
+      });
+      mockAxios(post);
+      expect(await service.onSetAppNodeVersionRequest()).toBe('');
+
+      isElectron.mockReturnValue(false);
+      expect(await service.onSetAppNodeVersionRequest()).toBe('');
+    });
   });
 });
