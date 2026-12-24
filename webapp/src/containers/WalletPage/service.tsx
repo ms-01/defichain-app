@@ -337,6 +337,30 @@ export const getTransactionInfo = async (txId): Promise<any> => {
   }
 };
 
+export const estimateSendFee = async (
+  toAddress: string,
+  amount: BigNumber,
+  subtractFeeFromAmount: boolean = false
+): Promise<BigNumber | null> => {
+  try {
+    const regularDFI = await handleFetchRegularDFI();
+    if (regularDFI.isZero() || amount.gt(regularDFI)) {
+      return null;
+    }
+    const rpcClient = new RpcClient();
+    const res = await rpcClient.walletCreateFundedPsbt(
+      [],
+      [{ [toAddress]: amount.toFixed(8) }],
+      undefined,
+      subtractFeeFromAmount ? [0] : []
+    );
+    return new BigNumber(res.fee);
+  } catch (err) {
+    log.error(`Got error in estimateSendFee: ${getErrorMessage(err)}`);
+    return null;
+  }
+};
+
 export const sendToAddress = async (
   toAddress: string,
   amount: BigNumber,

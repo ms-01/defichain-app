@@ -18,6 +18,7 @@ import { I18n } from '../../../../utils/i18n';
 import BigNumber from 'bignumber.js';
 import { fetchSendDataRequest } from '../../reducer';
 import {
+  estimateSendFee,
   getWalletPathAddress,
   handleFallbackSendToken,
   handleFetchRegularDFI,
@@ -84,11 +85,15 @@ interface SendPageState {
   regularDFI: BigNumber;
   txHash: string;
   isSendLPConfirmed: boolean;
+  estimatedFee: BigNumber | null;
+  isEstimatingFee: boolean;
+  subtractFeeFromAmount: boolean;
 }
 
 //* TODO Convert to React Hooks
 class SendPage extends Component<SendPageProps, SendPageState> {
   waitToSendInterval;
+  feeEstimateRequestId = 0;
   urlParams = new URLSearchParams(this.props.location.search);
   tokenSymbol = this.urlParams.get(WalletPathEnum.symbol);
   tokenHash = this.urlParams.get(WalletPathEnum.hash);
@@ -116,6 +121,9 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     regularDFI: new BigNumber(0),
     txHash: '',
     isSendLPConfirmed: false,
+    estimatedFee: null,
+    isEstimatingFee: false,
+    subtractFeeFromAmount: false,
   };
 
   componentDidMount() {
@@ -129,6 +137,11 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     if (!getCountdownValue()) {
       this.state.waitToSend = 0;
     }
+  }
+
+  componentWillUnmount() {
+    this.feeEstimateRequestId += 1;
+    clearInterval(this.waitToSendInterval);
   }
 
   updateAmountToSend = (e) => {
@@ -246,21 +259,52 @@ class SendPage extends Component<SendPageProps, SendPageState> {
   };
 
   sendStepDefault = () => {
+    this.feeEstimateRequestId += 1;
     this.setState({
       sendStep: 'default',
       showBackdrop: '',
       waitToSend: 5,
+      estimatedFee: null,
+      isEstimatingFee: false,
+      subtractFeeFromAmount: false,
     });
     clearInterval(this.waitToSendInterval);
   };
 
   sendStepConfirm = () => {
     this.countDownWaitToSend();
+    const isDFISend =
+      !this.isSPV && (!this.tokenSymbol || this.tokenSymbol === DFI);
+    const amount = new BigNumber(this.state.amountToSendDisplayed);
+    const subtractFeeFromAmount =
+      isDFISend && amount.gte(this.props.sendData.walletBalance);
+    const requestId = ++this.feeEstimateRequestId;
+
     this.setState({
       sendStep: 'confirm',
       showBackdrop: 'show-backdrop',
       errMessage: '',
+      estimatedFee: null,
+      isEstimatingFee: isDFISend,
+      subtractFeeFromAmount,
     });
+
+    if (isDFISend) {
+      estimateSendFee(this.state.toAddress, amount, subtractFeeFromAmount).then(
+        (estimatedFee) => {
+          if (
+            this.feeEstimateRequestId !== requestId ||
+            this.state.sendStep !== 'confirm'
+          ) {
+            return;
+          }
+          this.setState({
+            estimatedFee,
+            isEstimatingFee: false,
+          });
+        }
+      );
+    }
   };
 
   handleSendLPConfirm = (e) => {
@@ -660,6 +704,52 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                   {I18n.t('containers.wallet.sendPage.to')}
                 </dt>
                 <dd className='col-sm-9'>{this.state.toAddress}</dd>
+                {!this.isSPV && (!tokenSymbol || tokenSymbol === DFI) && (
+                  <>
+                    <dt className='col-sm-3 text-right'>
+                      {I18n.t('containers.wallet.sendPage.estimatedFee')}
+                    </dt>
+                    <dd className='col-sm-9'>
+                      {this.state.isEstimatingFee ? (
+                        I18n.t('containers.wallet.sendPage.estimatingFee')
+                      ) : this.state.estimatedFee !== null ? (
+                        <>
+                          {this.state.estimatedFee.toFixed(8)}&nbsp;{DFI}
+                        </>
+                      ) : (
+                        I18n.t('containers.wallet.sendPage.feeUnavailable')
+                      )}
+                    </dd>
+                    {this.state.subtractFeeFromAmount && (
+                      <>
+                        {this.state.estimatedFee !== null && (
+                          <>
+                            <dt className='col-sm-3 text-right'>
+                              {I18n.t(
+                                'containers.wallet.sendPage.recipientReceives'
+                              )}
+                            </dt>
+                            <dd className='col-sm-9'>
+                              {BigNumber.max(
+                                new BigNumber(
+                                  this.state.amountToSendDisplayed
+                                ).minus(this.state.estimatedFee),
+                                0
+                              ).toFixed(8)}
+                              &nbsp;{DFI}
+                            </dd>
+                          </>
+                        )}
+                        <dt className='col-sm-3 text-right' />
+                        <dd className='col-sm-9 text-warning mb-0'>
+                          {I18n.t(
+                            'containers.wallet.sendPage.feeDeductedNotice'
+                          )}
+                        </dd>
+                      </>
+                    )}
+                  </>
+                )}
               </dl>
             </div>
             <Row className='justify-content-between align-items-center'>
