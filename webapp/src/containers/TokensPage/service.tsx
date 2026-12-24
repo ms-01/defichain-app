@@ -16,6 +16,7 @@ import {
   handleAccountToAccountConversion,
 } from '../../utils/utility';
 import BigNumber from 'bignumber.js';
+import { parseTokenBalance } from '../../utils/detailMetrics';
 
 export const getAddressInfo = (address) => {
   const rpcClient = new RpcClient();
@@ -28,17 +29,34 @@ export const handleFetchToken = async (id: string) => {
   if (isEmpty(tokens)) {
     return {};
   }
+  let tokenBalances: string[] = [];
+  try {
+    const rawBalances = await rpcClient.getTokenBalances();
+    if (Array.isArray(rawBalances)) {
+      tokenBalances = rawBalances;
+    }
+  } catch {
+    tokenBalances = [];
+  }
+
   const transformedData = Object.keys(tokens).map(async (item) => {
-    const { collateralAddress } = tokens[item];
+    const token = tokens[item];
+    const { collateralAddress, symbolKey, symbol } = token;
     let addressInfo;
     if (collateralAddress && collateralAddress !== UNDEFINED_STRING) {
       addressInfo = await getAddressInfo(collateralAddress);
     }
+    const userBalance = parseTokenBalance(
+      tokenBalances,
+      symbolKey || symbol,
+      item
+    ).toFixed(8);
 
     return {
       ismine: addressInfo && addressInfo.ismine,
       hash: item,
-      ...tokens[item],
+      userBalance,
+      ...token,
     };
   });
 

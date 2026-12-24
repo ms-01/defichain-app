@@ -27,6 +27,7 @@ import {
   getPoolPairStatsFromOcean,
 } from '../../utils/utility';
 import BigNumber from 'bignumber.js';
+import { splitPoolSymbol } from '../../utils/detailMetrics';
 import store from '../../app/rootStore';
 import {
   addPoolPreparingUTXOSuccess,
@@ -38,11 +39,29 @@ import {
 
 export const handleFetchPoolshares = async () => {
   const rpcClient = new RpcClient();
-  const govResult = await rpcClient.getGov();
-  const lpDailyDfiReward = govResult[LP_DAILY_DFI_REWARD];
-  const poolStats = await getPoolStatsFromAPI(lpDailyDfiReward);
-  const oceanStats = await getPoolPairsOcean();
-  const coinPriceObj = await parsedCoinPriceData(poolStats);
+  let lpDailyDfiReward = 0;
+  try {
+    const govResult = await rpcClient.getGov();
+    lpDailyDfiReward = govResult?.[LP_DAILY_DFI_REWARD] ?? 0;
+  } catch (e) {
+    log.error(e);
+  }
+
+  let oceanStats: any[] = [];
+  let coinPriceObj: Record<string, any> = {};
+  try {
+    const poolStats = await getPoolStatsFromAPI(lpDailyDfiReward);
+    coinPriceObj = (await parsedCoinPriceData(poolStats)) || {};
+  } catch (e) {
+    coinPriceObj = {};
+  }
+  try {
+    const rawOcean = await getPoolPairsOcean();
+    oceanStats = Array.isArray(rawOcean) ? rawOcean : [];
+  } catch (e) {
+    oceanStats = [];
+  }
+
   const poolShares = await fetchPoolShareDataWithPagination(
     0,
     SHARE_POOL_PAGE_SIZE,
@@ -54,29 +73,38 @@ export const handleFetchPoolshares = async () => {
   }
 
   const minePoolShares = poolShares.map(async (poolShare) => {
-    const pairStats = oceanStats.find((p) => p.id === poolShare.poolID)
+    const pairStats = oceanStats.find((p) => p.id === poolShare.poolID);
     const poolPair = await rpcClient.getPoolPair(poolShare.poolID);
-    const poolPairData = Object.keys(poolPair).map((item) => ({
+    const poolPairData = Object.keys(poolPair || {}).map((item) => ({
       hash: item,
       ...poolPair[item],
     }));
-    const poolSharePercentage =
-      (poolShare.amount / poolShare.totalLiquidity) * 100;
+    const pairInfo = poolPairData[0] || {};
+    const fallbackSymbols = splitPoolSymbol(pairInfo.symbol);
+    const totalLiquidityBN = new BigNumber(
+      poolShare.totalLiquidity ?? pairInfo.totalLiquidity ?? 0
+    );
+    const poolSharePercentageBN = totalLiquidityBN.gt(0)
+      ? new BigNumber(poolShare.amount || 0).div(totalLiquidityBN).times(100)
+      : new BigNumber(0);
 
-    const yearlyPoolReward = new BigNumber(lpDailyDfiReward)
-      .times(poolPairData[0].rewardPct)
+    const yearlyPoolReward = new BigNumber(lpDailyDfiReward || 0)
+      .times(pairInfo.rewardPct || 0)
       .times(365)
-      .times(coinPriceObj[DFI_SYMBOL]);
-    const totalLiquidity = new BigNumber(pairStats?.totalLiquidity?.usd ?? 0)
-    const apr = new BigNumber(pairStats?.apr?.total).times(100).toFixed(2);
+      .times(coinPriceObj[DFI_SYMBOL] || 0);
+    const totalLiquidityUsd = new BigNumber(pairStats?.totalLiquidity?.usd ?? 0);
+    const apr =
+      pairStats?.apr?.total !== undefined
+        ? new BigNumber(pairStats.apr.total).times(100).toFixed(2)
+        : '';
     return {
-      tokenA: pairStats?.tokenA?.symbol,
-      tokenB: pairStats?.tokenB?.symbol,
-      poolSharePercentage: poolSharePercentage.toFixed(8),
+      tokenA: pairStats?.tokenA?.symbol || fallbackSymbols.tokenA,
+      tokenB: pairStats?.tokenB?.symbol || fallbackSymbols.tokenB,
+      poolSharePercentage: poolSharePercentageBN.toFixed(8),
       yearlyPoolReward: yearlyPoolReward.toNumber().toFixed(8),
-      totalLiquidityInUSDT: totalLiquidity.toNumber().toFixed(8),
+      totalLiquidityInUSDT: totalLiquidityUsd.toNumber().toFixed(8),
       apr,
-      ...poolPairData[0],
+      ...pairInfo,
       ...poolShare,
     };
   });
@@ -87,10 +115,14 @@ export const handleFetchPoolshares = async () => {
 
   const groupedMinePoolShares = resolvedMinePoolShares.reduce((arr, obj) => {
     if (ind.hasOwnProperty(obj.poolID)) {
-      arr[ind[obj.poolID]].poolSharePercentage = new BigNumber(
-        arr[ind[obj.poolID]].poolSharePercentage || 0
+      const existing = arr[ind[obj.poolID]];
+      existing.poolSharePercentage = new BigNumber(
+        existing.poolSharePercentage || 0
       )
-        .plus(obj.poolSharePercentage)
+        .plus(obj.poolSharePercentage || 0)
+        .toFixed(8);
+      existing.amount = new BigNumber(existing.amount || 0)
+        .plus(obj.amount || 0)
         .toNumber();
     } else {
       arr.push(obj);
@@ -103,22 +135,45 @@ export const handleFetchPoolshares = async () => {
 };
 
 export const getPoolPairsOcean = async () => {
-  return await getPoolPairStatsFromOcean()
-}
+  return await getPoolPairStatsFromOcean();
+};
 
 export const handleFetchPoolpair = async (id: string) => {
   const rpcClient = new RpcClient();
   const poolPair = await rpcClient.getPoolPair(id);
-  const poolPairData = Object.keys(poolPair).map((item) => ({
+  const poolPairData = Object.keys(poolPair || {}).map((item) => ({
     hash: item,
     ...poolPair[item],
   }));
-  const tokenAData = await handleFetchToken(poolPairData[0].idTokenA);
-  const tokenBData = await handleFetchToken(poolPairData[0].idTokenB);
+  if (poolPairData.length === 0) {
+    return {};
+  }
+  const pair = poolPairData[0];
+  const fallbackSymbols = splitPoolSymbol(pair.symbol);
+  let tokenASymbol = fallbackSymbols.tokenA;
+  let tokenBSymbol = fallbackSymbols.tokenB;
+
+  try {
+    if (pair.idTokenA !== undefined && pair.idTokenA !== null) {
+      const tokenAData = await handleFetchToken(String(pair.idTokenA));
+      tokenASymbol = tokenAData?.symbol || tokenASymbol;
+    }
+  } catch {
+    // Fall back to symbol.split('-')
+  }
+  try {
+    if (pair.idTokenB !== undefined && pair.idTokenB !== null) {
+      const tokenBData = await handleFetchToken(String(pair.idTokenB));
+      tokenBSymbol = tokenBData?.symbol || tokenBSymbol;
+    }
+  } catch {
+    // Fall back to symbol.split('-')
+  }
+
   return {
-    tokenA: tokenAData.symbol,
-    tokenB: tokenBData.symbol,
-    ...poolPairData[0],
+    tokenA: tokenASymbol,
+    tokenB: tokenBSymbol,
+    ...pair,
   };
 };
 

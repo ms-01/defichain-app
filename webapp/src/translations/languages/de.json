@@ -317,7 +317,18 @@
         "deleteToken": "Token löschen",
         "editToken": "Token bearbeiten",
         "mint": "Minten",
-        "notMintedAlert": "Du hast den Token nicht gemintet"
+        "notMintedAlert": "Du hast den Token nicht gemintet",
+        "loading": "Token-Details werden geladen...",
+        "notFound": "Token nicht gefunden.",
+        "status": "Status",
+        "dat": "DAT",
+        "lps": "LPS",
+        "dct": "DCT",
+        "minted": "Ausgegebene Menge",
+        "userBalance": "Dein Guthaben",
+        "yes": "Ja",
+        "no": "Nein",
+        "unlimited": "Unbegrenzt"
       },
       "mintToken": {
         "title": "Minten",
@@ -389,7 +400,17 @@
         "totalReward": "Gesamte Belohnung",
         "pooledDFI": "DFI im Pool",
         "dfiPoolShare": "DFI-Pool-Anteil",
-        "poolShare": "Anteil des Pools in Prozent"
+        "poolShare": "Anteil des Pools in Prozent",
+        "loading": "Pool-Details werden geladen...",
+        "notFound": "Liquiditätspool nicht gefunden.",
+        "poolMetrics": "Pool-Kennzahlen",
+        "yourPosition": "Deine Position",
+        "reserve": "Reserve",
+        "priceRatio": "Preisverhältnis",
+        "commission": "Gebührensatz",
+        "totalLiquidity": "Gesamtliquidität",
+        "yourLpBalance": "Dein LP-Guthaben",
+        "estimatedPooled": "Geschätzter Anteil im Pool"
       }
     },
     "swap": {
