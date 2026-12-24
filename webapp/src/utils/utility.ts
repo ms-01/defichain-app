@@ -19,7 +19,7 @@ import {
   ITokenBalanceInfo,
 } from './interfaces';
 import {
-  DATE_FORMAT,
+  getDateFormat,
   DEFAULT_UNIT,
   UNPARSED_ADDRESS,
   DUST_VALUE_DFI,
@@ -196,7 +196,7 @@ export const getTransactionURI = (
 };
 
 export const dateTimeFormat = (date: string | Date) => {
-  return moment(date).format(DATE_FORMAT);
+  return moment(date).format(getDateFormat());
 };
 
 export const getBlockDetails = (block) => {
@@ -304,7 +304,7 @@ export const convertEpochToJSDate = (epoch): Date => {
 };
 
 export const convertEpochToDate = (epoch): string => {
-  return moment.unix(epoch).format(DATE_FORMAT);
+  return moment.unix(epoch).format(getDateFormat());
 };
 
 export const getTimeDifferenceMS = (time: number): number => {

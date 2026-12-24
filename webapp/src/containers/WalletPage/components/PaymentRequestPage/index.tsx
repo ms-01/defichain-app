@@ -10,7 +10,7 @@ import { RouteComponentProps } from '../../../../utils/routerCompat';
 import KeyValueLi from '../../../../components/KeyValueLi';
 import {
   WALLET_PAGE_PATH,
-  PAYMENT_REQUEST_DETAIL_DATE_FORMAT,
+  getDateFormat,
 } from '../../../../constants';
 import { removeReceiveTxnsRequest } from '../../reducer';
 import { getPageTitle, getTransactionURI } from '../../../../utils/utility';
@@ -95,7 +95,7 @@ const PaymentRequestPage: React.FunctionComponent<PaymentRequestPageProps> = (
           />
           <KeyValueLi
             label={I18n.t('containers.wallet.paymentRequestPage.time')}
-            value={moment(time).format(PAYMENT_REQUEST_DETAIL_DATE_FORMAT)}
+            value={moment(time).format(getDateFormat())}
           />
           <KeyValueLi
             label={I18n.t('containers.wallet.paymentRequestPage.message')}

@@ -8,6 +8,7 @@ import {
   EXPLORER_ADDRESS_URL,
   EXPLORER_DEX_URL,
 } from '@defi_types/settings';
+import moment from 'moment';
 import PersistentStore from '../utils/persistentStore';
 import {
   CHINESE_SIMPLIFIED,
@@ -35,8 +36,17 @@ export const DIFF = 5000;
 export const RETRY_ATTEMPT = 100;
 export const SYNC_INFO_RETRY_ATTEMPT = 50;
 export const DATE_FORMAT = 'MMM D YYYY, hh:mm a';
+export const DATE_FORMAT_DE = 'D. MMM YYYY, HH:mm';
 export const DATE_FORMAT_CSV = 'DD/MM/YYYY / hh:mm a';
 export const PAYMENT_REQUEST_DETAIL_DATE_FORMAT = 'MMM D YYYY, hh:mm a';
+
+export const getDateFormat = (locale?: string): string => {
+  const activeLocale = (locale ?? moment.locale() ?? '').toLowerCase();
+  if (activeLocale === 'de' || activeLocale.startsWith('de-')) {
+    return DATE_FORMAT_DE;
+  }
+  return DATE_FORMAT;
+};
 export const UNPARSED_ADDRESS = 'Unparsed Address';
 export const BLOCK_PAGE_SIZE = 10;
 export const BLOCK_TXN_PAGE_SIZE = 10;

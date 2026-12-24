@@ -17,7 +17,7 @@ import { MdMoreHoriz, MdDelete, MdAccessTime } from 'react-icons/md';
 import styles from './PaymentRequests.module.scss';
 import { fetchPaymentRequest, removeReceiveTxnsRequest } from '../../reducer';
 import {
-  DATE_FORMAT,
+  getDateFormat,
   WALLET_PAYMENT_REQ_BASE_PATH,
   PAYMENT_REQ_PAGE_SIZE,
 } from '../../../../constants';
@@ -80,7 +80,7 @@ const PaymentRequests: React.FunctionComponent<PaymentRequestsProps> = (
                         <Link
                           to={`${WALLET_PAYMENT_REQ_BASE_PATH}/${request.id}`}
                         >
-                          {moment(request.time).format(DATE_FORMAT)}
+                          {moment(request.time).format(getDateFormat())}
                         </Link>
                       </div>
                     </td>
