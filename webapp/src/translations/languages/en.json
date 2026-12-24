@@ -791,6 +791,8 @@
         "updateAvailableLabel": "Update available",
         "includeRewards": "Include reward transactions",
         "loading": "Loading...",
+        "loadingHistory": "Loading transaction history...",
+        "loadingHistoryHint": "Scanning your wallet addresses. Node sync status remains synchronized.",
         "category": "Category",
         "amount": "Amount",
         "txidNotApplicable": "Transaction ID not applicable",

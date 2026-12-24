@@ -1029,18 +1029,23 @@ export default class RpcClient {
   };
 
   getListAccountHistory = async (params: {
+    owner: string;
     blockHeight?: number;
     limit?: number;
     no_rewards?: boolean;
     token: string;
   }) => {
-    const { blockHeight, limit, no_rewards, token } = params;
+    const { owner, blockHeight, limit, no_rewards, token } = params;
+    const targetOwner = owner?.trim();
+    if (!targetOwner || targetOwner === 'mine' || targetOwner === 'all') {
+      throw new Error('Explicit wallet address owner is required for listaccounthistory');
+    }
     const blockhash = await this.getBestBlockHash();
-    const cacheKey = `rpc.getListAccountHistory.${blockhash}.${blockHeight}.${limit}.${no_rewards}.${token}`;
+    const cacheKey = `rpc.getListAccountHistory.${blockhash}.${targetOwner}.${blockHeight}.${limit}.${no_rewards}.${token}`;
     const result = lruCache.get(cacheKey);
     if (result === undefined) {
       const { data } = await this.call('/', methodNames.LIST_ACCOUNT_HISTORY, [
-        'mine',
+        targetOwner,
         {
           maxBlockHeight: blockHeight,
           limit,
@@ -1056,14 +1061,19 @@ export default class RpcClient {
 
   accountHistoryCount = async (
     no_rewards: boolean,
-    token: string
+    token: string,
+    owner: string
   ): Promise<string> => {
+    const targetOwner = owner?.trim();
+    if (!targetOwner || targetOwner === 'mine' || targetOwner === 'all') {
+      throw new Error('Explicit wallet address owner is required for accounthistorycount');
+    }
     const bestBlockHash = await this.getBestBlockHash();
-    const cacheKey = `rpc.accountHistoryCount.${bestBlockHash}`;
+    const cacheKey = `rpc.accountHistoryCount.${bestBlockHash}.${targetOwner}.${no_rewards}.${token}`;
     const result = lruCache.get(cacheKey);
     if (result === undefined) {
       const { data } = await this.call('/', methodNames.ACCOUNT_HISTORY_COUNT, [
-        'mine',
+        targetOwner,
         {
           no_rewards,
           token,
