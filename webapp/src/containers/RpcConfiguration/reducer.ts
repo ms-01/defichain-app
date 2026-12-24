@@ -33,6 +33,7 @@ const configSlice = createSlice({
   reducers: {
     getRpcConfigsRequest(state) {
       state.isFetching = true;
+      state.nodeError = '';
     },
     getRpcConfigsSuccess(state, action) {
       state.rpcRemotes = action.payload.remotes;
@@ -55,11 +56,13 @@ const configSlice = createSlice({
     },
     startNodeRequest(state) {
       state.isFetching = true;
+      state.nodeError = '';
     },
     startNodeSuccess(state) {
       state.isRunning = true;
       state.isFetching = false;
       state.rpcConfigError = '';
+      state.nodeError = '';
     },
     startNodeFailure(state, action) {
       state.isFetching = false;

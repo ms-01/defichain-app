@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import style from './LaunchScreen.module.scss';
 import Loader from '../Loader';
 import LaunchLogo from '../Svg/Launch';
@@ -26,7 +26,23 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
     shutdownStatus,
     onRetry,
   } = props;
-  const hasError = Boolean(message && !isRestart && !isAppClosing);
+  const retryClickedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      retryClickedRef.current = false;
+    }
+  }, [isLoading, message]);
+
+  const handleRetry = () => {
+    if (isLoading || retryClickedRef.current) {
+      return;
+    }
+    retryClickedRef.current = true;
+    onRetry?.();
+  };
+
+  const hasError = Boolean(message && !isLoading && !isRestart && !isAppClosing);
   return (
     <div className={style.launchWrapper}>
       <div className={style.launchView}>
@@ -74,7 +90,8 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
                   <button
                     type='button'
                     className={style.retryButton}
-                    onClick={onRetry}
+                    disabled={Boolean(isLoading)}
+                    onClick={handleRetry}
                   >
                     Retry
                   </button>

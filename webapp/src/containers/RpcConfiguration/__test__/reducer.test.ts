@@ -19,9 +19,11 @@ describe('App slice', () => {
 
   describe('getRpcConfigsRequest reducers and actions', () => {
     it('should have empty result when getRpcConfigsRequest is made', () => {
-      const nextState = reducer(initialState, getRpcConfigsRequest());
+      const stateWithError = { ...initialState, nodeError: 'previous error' };
+      const nextState = reducer(stateWithError, getRpcConfigsRequest());
       const rootState = { app: nextState };
       expect(rootState.app.isFetching).toBeTruthy();
+      expect(rootState.app.nodeError).toBe('');
     });
 
     it('should propely set result when getRpcConfigsSuccess is made', () => {
@@ -47,17 +49,21 @@ describe('App slice', () => {
 
   describe('startNodeRequest reducers and actions', () => {
     it('should have empty result when startNodeRequest is made', () => {
-      const nextState = reducer(initialState, startNodeRequest());
+      const stateWithError = { ...initialState, nodeError: 'previous error' };
+      const nextState = reducer(stateWithError, startNodeRequest());
       const rootState = { app: nextState };
       expect(rootState.app.isFetching).toBeTruthy();
+      expect(rootState.app.nodeError).toBe('');
     });
 
     it('should propely set result when startNodeSuccess is made', () => {
-      const nextState = reducer(initialState, startNodeSuccess());
+      const stateWithError = { ...initialState, nodeError: 'previous error' };
+      const nextState = reducer(stateWithError, startNodeSuccess());
       const rootState = { app: nextState };
       expect(rootState.app.isRunning).toBeTruthy();
       expect(rootState.app.isFetching).toBeFalsy();
       expect(rootState.app.rpcConfigError).toEqual('');
+      expect(rootState.app.nodeError).toBe('');
     });
 
     it('should have empty result when startNodeFailure is made', () => {
