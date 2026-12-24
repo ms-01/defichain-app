@@ -10,6 +10,7 @@ import BigNumber from 'bignumber.js';
 import {
   MdArrowDownward,
   MdArrowUpward,
+  MdCompareArrows,
   MdInfoOutline,
   MdSwapHoriz,
 } from 'react-icons/md';
@@ -19,6 +20,7 @@ import {
   DST,
   LP,
   SWAP_PATH,
+  WALLET_CONVERT_PATH,
   WALLET_PAGE_PATH,
   WALLET_RECEIVE_PATH,
   WALLET_SEND_PATH,
@@ -148,6 +150,18 @@ const BalancesTokenCard: React.FunctionComponent<BalancesTokenCardProps> = (
               </Col>
               <Col md='5' className='p-0'>
                 <div className={`d-flex justify-content-end`}>
+                  {token.hash === DFI_SYMBOL && (
+                    <Button
+                      title={I18n.t('containers.wallet.walletPage.convert')}
+                      tag={NavLink}
+                      to={WALLET_CONVERT_PATH}
+                      className={`${styles.icons} clickable`}
+                      color='link'
+                      data-testid='convert-dfi-btn'
+                    >
+                      <MdCompareArrows className='clickable'></MdCompareArrows>
+                    </Button>
+                  )}
                   <Button
                     title={I18n.t('containers.swap.swapPage.swap')}
                     className={`${styles.icons} ${

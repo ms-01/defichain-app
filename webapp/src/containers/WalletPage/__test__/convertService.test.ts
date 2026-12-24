@@ -1,0 +1,194 @@
+import axios from 'axios';
+import BigNumber from 'bignumber.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import store from '../../../app/rootStore';
+import lruCache from '../../../utils/lruCache';
+import * as service from '../service';
+
+const makeRpcState = (baseState: any) => ({
+  ...baseState,
+  app: {
+    ...baseState.app,
+    activeNetwork: 'test',
+    rpcConfig: {
+      rpcuser: 'testuser',
+      rpcpassword: 'testpassword',
+      rpcconnect: '127.0.0.1',
+      test: { rpcport: 19554, rpcconnect: '127.0.0.1' },
+    },
+  },
+});
+
+describe('Convert service helpers', () => {
+  let postMock: ReturnType<typeof vi.fn>;
+  let accountsResponse: any[];
+  let blockCounter = 0;
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(lruCache, 'get').mockReturnValue(undefined);
+    blockCounter += 1;
+    const blockHash = blockCounter.toString(16).padStart(64, '0');
+    const baseState = store.getState();
+    const mockState = makeRpcState(baseState);
+    vi.spyOn(store, 'getState').mockImplementation(() => mockState);
+    accountsResponse = [
+      {
+        key: 'bcrt1qaddr1@0',
+        owner: { addresses: ['bcrt1qaddr1'] },
+        amount: { '0': 5 },
+      },
+    ];
+    postMock = vi.fn((_url: string, body: any) => {
+      const ok = (result: any) =>
+        Promise.resolve({ data: { result, error: null, id: body.id || '1' } });
+      switch (body.method) {
+        case 'getbestblockhash':
+          return ok(blockHash);
+        case 'getbalance':
+          return ok(10);
+        case 'getnewaddress':
+          return ok('bcrt1qconvert000000000000000000000000000000');
+        case 'listaccounts': {
+          const opts = body.params?.[0] || {};
+          if (opts.including_start === false) {
+            return ok([]);
+          }
+          return ok(accountsResponse);
+        }
+        case 'gettoken':
+          return ok({
+            '0': {
+              symbol: 'DFI',
+              symbolKey: 'DFI',
+              name: 'Default Defi token',
+              isDAT: true,
+              isLPS: false,
+            },
+          });
+        case 'listtokens': {
+          const opts = body.params?.[0] || {};
+          if (opts.including_start === false) {
+            return ok({});
+          }
+          return ok({
+            '0': {
+              symbol: 'DFI',
+              symbolKey: 'DFI',
+              name: 'Default Defi token',
+              isDAT: true,
+              isLPS: false,
+            },
+          });
+        }
+        case 'utxostoaccount':
+          return ok('a'.repeat(64));
+        case 'accounttoutxos':
+          return ok('b'.repeat(64));
+        case 'sendtokenstoaddress':
+          return ok('c'.repeat(64));
+        case 'gettransaction':
+          return ok({
+            blockhash: '0'.repeat(64),
+            confirmations: 1,
+          });
+        default:
+          return ok(null);
+      }
+    });
+    vi.spyOn(axios, 'create').mockReturnValue({
+      post: postMock,
+      interceptors: {
+        request: { use: vi.fn() },
+        response: { use: vi.fn() },
+      },
+    } as any);
+  });
+
+  const callsFor = (method: string) =>
+    postMock.mock.calls.filter((call) => call[1]?.method === method);
+
+  it('convertUtxosToAccount generates address and calls utxostoaccount', async () => {
+    const txid = await service.convertUtxosToAccount(new BigNumber('3.25'));
+    expect(txid).toBe('a'.repeat(64));
+    expect(callsFor('getnewaddress')).toHaveLength(1);
+    expect(callsFor('utxostoaccount')).toHaveLength(1);
+    expect(callsFor('utxostoaccount')[0][1].params).toEqual([
+      {
+        bcrt1qconvert000000000000000000000000000000: '3.25000000@DFI',
+      },
+    ]);
+  });
+
+  it('convertAccountToUtxos converts directly when a single address covers amount', async () => {
+    const txid = await service.convertAccountToUtxos(new BigNumber('2.5'));
+    expect(txid).toBe('b'.repeat(64));
+    expect(callsFor('sendtokens')).toHaveLength(0);
+    expect(callsFor('accounttoutxos')).toHaveLength(1);
+    expect(callsFor('accounttoutxos')[0][1].params).toEqual([
+      'bcrt1qaddr1',
+      { bcrt1qaddr1: '2.50000000@DFI' },
+      [],
+    ]);
+  });
+
+  it('convertAccountToUtxos consolidates when DFI is split across addresses', async () => {
+    accountsResponse = [
+      {
+        key: 'bcrt1qaddr1@0',
+        owner: { addresses: ['bcrt1qaddr1'] },
+        amount: { '0': 3 },
+      },
+      {
+        key: 'bcrt1qaddr2@0',
+        owner: { addresses: ['bcrt1qaddr2'] },
+        amount: { '0': 2 },
+      },
+    ];
+    const onConsolidating = vi.fn();
+    const txid = await service.convertAccountToUtxos(
+      new BigNumber('4'),
+      onConsolidating
+    );
+    expect(onConsolidating).toHaveBeenCalledTimes(1);
+    expect(callsFor('sendtokenstoaddress')).toHaveLength(1);
+    expect(callsFor('accounttoutxos')).toHaveLength(1);
+    expect(txid).toBe('b'.repeat(64));
+  });
+
+  it('convertAccountToUtxos propagates consolidation errors instead of swallowing them', async () => {
+    accountsResponse = [
+      {
+        key: 'bcrt1qaddr1@0',
+        owner: { addresses: ['bcrt1qaddr1'] },
+        amount: { '0': 3 },
+      },
+      {
+        key: 'bcrt1qaddr2@0',
+        owner: { addresses: ['bcrt1qaddr2'] },
+        amount: { '0': 2 },
+      },
+    ];
+    const origImpl = postMock.getMockImplementation()!;
+    postMock.mockImplementation((url: string, body: any) => {
+      if (body.method === 'sendtokenstoaddress') {
+        return Promise.reject(
+          new Error('Consolidation failed: insufficient fee')
+        );
+      }
+      return origImpl(url, body);
+    });
+
+    await expect(
+      service.convertAccountToUtxos(new BigNumber('4'))
+    ).rejects.toThrow('Consolidation failed: insufficient fee');
+    expect(callsFor('accounttoutxos')).toHaveLength(0);
+  });
+
+  it('convertAccountToUtxos throws when amount exceeds account balance', async () => {
+    await expect(
+      service.convertAccountToUtxos(new BigNumber('10'))
+    ).rejects.toThrow('Insufficient DFI in account');
+    expect(callsFor('accounttoutxos')).toHaveLength(0);
+  });
+});

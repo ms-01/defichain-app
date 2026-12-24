@@ -6,6 +6,7 @@ import BalancesPage from '../containers/WalletPage/components/Balances';
 import WalletAddToken from '../containers/WalletPage/components/Tokens/AddToken';
 import SendPage from '../containers/WalletPage/components/SendPage';
 import ReceivePage from '../containers/WalletPage/components/ReceivePage';
+import ConvertPage from '../containers/WalletPage/components/ConvertPage';
 import CreateNewAddressPage from '../containers/WalletPage/components/ReceivePage/CreateNewAddressPage';
 import PaymentRequestPage from '../containers/WalletPage/components/PaymentRequestPage';
 import BlockchainPage from '../containers/BlockchainPage';
@@ -32,6 +33,7 @@ import {
   WALLET_PAGE_PATH,
   WALLET_SEND_PATH,
   WALLET_RECEIVE_PATH,
+  WALLET_CONVERT_PATH,
   BLOCKCHAIN_BLOCK_PARAM_PATH,
   BLOCKCHAIN_MINER_PARAM_PATH,
   WALLET_PAYMENT_REQ_PARAMS_PATH,
@@ -88,6 +90,7 @@ const routes = (location) => (
     <Route path={WALLET_PAGE_PATH} element={r(WalletPage)} />
     <Route path={WALLET_SEND_PATH} element={r(SendPage)} />
     <Route path={WALLET_RECEIVE_PATH} element={r(ReceivePage)} />
+    <Route path={WALLET_CONVERT_PATH} element={r(ConvertPage)} />
     <Route path={WALLET_CREATE_PATH} element={r(CreateWallet)} />
     <Route path={WALLET_BASE_PATH} element={r(CreateOrRestoreWalletPage)} />
     <Route path={WALLET_RESTORE_PAGE_PATH} element={r(RestoreWallet)} />
