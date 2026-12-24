@@ -13,6 +13,7 @@ export const initialState: AppState = {
   nodeError: '',
   isQueueReady: false,
   isAppClosing: false,
+  shutdownStatus: undefined,
   activeNetwork: 'main',
   nodeVersion: '',
   stats: {}
@@ -78,6 +79,9 @@ const configSlice = createSlice({
       state.isAppClosing = action.payload.isAppClosing;
       state.isFetching = action.payload.isAppClosing;
     },
+    setShutdownStatus(state, action) {
+      state.shutdownStatus = action.payload;
+    },
     startSetNodeVersion(state) {},
     setMasternodesMiningInConf(state, action) {
       const activeNetwork = state.rpcConfig[state.activeNetwork];
@@ -126,6 +130,7 @@ export const {
   setQueueReady,
   killQueue,
   isAppClosing,
+  setShutdownStatus,
   startSetNodeVersion,
   setMasternodesMiningInConf,
   updateActiveNetwork,

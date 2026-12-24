@@ -5,7 +5,13 @@ import { withRouter, RouteComponentProps } from '../utils/routerCompat';
 import { TransitionGroup, CSSTransition } from 'react-transition-group';
 import './App.scss'; // INFO: do not move down, placed on purpose
 import Sidebar from '../containers/Sidebar';
-import { getRpcConfigsRequest } from '../containers/RpcConfiguration/reducer';
+import {
+  getRpcConfigsRequest,
+  setShutdownStatus,
+} from '../containers/RpcConfiguration/reducer';
+import { ShutdownStatus } from '../containers/RpcConfiguration/types';
+import { SHUTDOWN_STATUS_UPDATE } from '@defi_types/ipcEvents';
+import { ipcRendererFunc, isElectron } from '../utils/isElectron';
 import ErrorModal from '../containers/PopOver/ErrorModal';
 import routes from '../routes';
 import LaunchScreen from '../components/LaunchScreen';
@@ -31,10 +37,12 @@ import BalanceInfoModal from '../containers/PopOver/BalanceInfoModal';
 interface AppProps extends RouteComponentProps {
   isRunning: boolean;
   getRpcConfigsRequest: () => void;
+  setShutdownStatus: (status: ShutdownStatus) => void;
   nodeError: string;
   isFetching: boolean;
   isRestart: boolean;
   isAppClosing: boolean;
+  shutdownStatus?: ShutdownStatus;
 }
 
 const getPathDepth = (location: any): number => {
@@ -57,11 +65,13 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
   const {
     location,
     getRpcConfigsRequest,
+    setShutdownStatus,
     isRunning,
     nodeError,
     isFetching,
     isRestart,
     isAppClosing,
+    shutdownStatus,
   } = props;
 
   const prevDepth = useRef(getPathDepth(location));
@@ -72,6 +82,18 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
     );
     getRpcConfigsRequest();
   }, []);
+
+  useEffect(() => {
+    if (!isElectron()) return;
+    const ipcRenderer = ipcRendererFunc();
+    const handler = (_event: any, status: ShutdownStatus) => {
+      setShutdownStatus(status);
+    };
+    ipcRenderer.on(SHUTDOWN_STATUS_UPDATE, handler);
+    return () => {
+      ipcRenderer.removeListener(SHUTDOWN_STATUS_UPDATE, handler);
+    };
+  }, [setShutdownStatus]);
 
   useEffect(() => {
     prevDepth.current = getPathDepth(location);
@@ -110,6 +132,7 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
           isLoading={isFetching}
           isRestart={isRestart}
           isAppClosing={isAppClosing}
+          shutdownStatus={shutdownStatus}
           onRetry={getRpcConfigsRequest}
         />
       )}
@@ -137,8 +160,9 @@ const mapStateToProps = ({ app, popover }) => ({
   isFetching: app.isFetching,
   isRestart: popover.isReIndexRestart,
   isAppClosing: app.isAppClosing,
+  shutdownStatus: app.shutdownStatus,
 });
 
-const mapDispatchToProps = { getRpcConfigsRequest };
+const mapDispatchToProps = { getRpcConfigsRequest, setShutdownStatus };
 
 export default connect(mapStateToProps, mapDispatchToProps)(withRouter(App));

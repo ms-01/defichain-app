@@ -1,4 +1,5 @@
 import * as log from '../../utils/electronLogger';
+import store from '../../app/rootStore';
 import {
   DIFF,
   RETRY_ATTEMPT,
@@ -12,8 +13,16 @@ export const isBlockchainStarted = async (emitter, response) => {
   let retryAttempt = RETRY_ATTEMPT;
   const rpcClient = new RpcClient();
   const intervalRef = setInterval(async () => {
+    if (store.getState().app?.isAppClosing) {
+      clearInterval(intervalRef);
+      return;
+    }
     try {
       const res = await rpcClient.getBlockChainInfo();
+      if (store.getState().app?.isAppClosing) {
+        clearInterval(intervalRef);
+        return;
+      }
       if (!!res) {
         emitter({
           status: res,
@@ -23,6 +32,10 @@ export const isBlockchainStarted = async (emitter, response) => {
         clearInterval(intervalRef);
       }
     } catch (err: any) {
+      if (store.getState().app?.isAppClosing) {
+        clearInterval(intervalRef);
+        return;
+      }
       // Do not decrease retryAttempt in case of loading index
       if (err?.response?.data?.error?.code !== LOADING_BLOCK_INDEX_CODE) {
         retryAttempt -= 1;

@@ -43,6 +43,8 @@ const isRunning = () => {
   return isRunning;
 };
 
+let shutdownPromise: Promise<any> | null = null;
+
 /**
  * @description - method that is triggered when the app is closed
  * @param shouldCallMainProcess - boolean to check if it needs to trigger main process closing
@@ -50,17 +52,25 @@ const isRunning = () => {
 export const triggerNodeShutdown = async (
   shouldCallMainProcess = true
 ): Promise<any> => {
-  const ipcRenderer = ipcRendererFunc();
-  log.info('Removing all node and Queue listeners..', LOGGING_SHUT_DOWN);
-  store.dispatch(isAppClosing({ isAppClosing: true }));
-  store.dispatch(closeAllPopovers());
-  ipcRenderer.removeAllListeners(STOP_NODE_AND_QUEUE);
-  if (isRunning()) {
-    await shutDownNode();
+  if (shutdownPromise) {
+    return shutdownPromise;
   }
-  if (shouldCallMainProcess) {
-    return ipcRenderer.send(ON_CLOSE_RPC_CLIENT);
-  }
+  shutdownPromise = (async () => {
+    const ipcRenderer = ipcRendererFunc();
+    log.info('Removing all node and Queue listeners..', LOGGING_SHUT_DOWN);
+    store.dispatch(isAppClosing({ isAppClosing: true }));
+    store.dispatch(closeAllPopovers());
+    ipcRenderer.removeAllListeners(STOP_NODE_AND_QUEUE);
+    if (isRunning()) {
+      await shutDownNode();
+    }
+    if (shouldCallMainProcess) {
+      return ipcRenderer.send(ON_CLOSE_RPC_CLIENT);
+    }
+  })().finally(() => {
+    shutdownPromise = null;
+  });
+  return shutdownPromise;
 };
 
 if (isElectron()) {

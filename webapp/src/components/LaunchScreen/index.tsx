@@ -4,19 +4,28 @@ import Loader from '../Loader';
 import LaunchLogo from '../Svg/Launch';
 import { PACKAGE_VERSION, APP_TITLE } from '../../constants';
 import { I18n } from '../../utils/i18n';
+import { ShutdownStatus } from '../../containers/RpcConfiguration/types';
 
 interface LaunchScreenProps {
   message?: string;
   isLoading?: boolean;
   isRestart?: boolean;
   isAppClosing?: boolean;
+  shutdownStatus?: ShutdownStatus;
   onRetry?: () => void;
 }
 
 const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
   props: LaunchScreenProps
 ) => {
-  const { message, isLoading, isRestart, isAppClosing, onRetry } = props;
+  const {
+    message,
+    isLoading,
+    isRestart,
+    isAppClosing,
+    shutdownStatus,
+    onRetry,
+  } = props;
   const hasError = Boolean(message && !isRestart && !isAppClosing);
   return (
     <div className={style.launchWrapper}>
@@ -28,6 +37,23 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
               <div>{I18n.t('general.quitingApp')}</div>
               <div>{I18n.t('general.doNotCloseWindow')}</div>
             </label>
+            <div className='mt-3 text-muted small'>
+              {shutdownStatus?.phase === 'waiting_for_rpc'
+                ? 'Waiting for the node to finish loading or rewinding so it can be stopped cleanly without corrupting chainstate.'
+                : shutdownStatus?.phase === 'stopping'
+                ? 'Stop command accepted. Waiting for the node to finish flushing data and exit cleanly.'
+                : 'Waiting for the node to stop cleanly to protect chainstate.'}
+            </div>
+            {shutdownStatus?.detail && (
+              <div className='mt-2 text-muted small'>
+                {shutdownStatus.detail}
+              </div>
+            )}
+            {shutdownStatus?.blockHeight !== undefined && (
+              <div className='mt-1 small'>
+                {`Block height: ${shutdownStatus.blockHeight.toLocaleString()}`}
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -64,7 +90,7 @@ const LaunchScreen: React.FunctionComponent<LaunchScreenProps> = (
             )}
           </>
         )}
-        {(isLoading || isRestart) && !hasError && (
+        {(isLoading || isRestart || isAppClosing) && !hasError && (
           <Loader size={28} className='mt-5' />
         )}
       </div>

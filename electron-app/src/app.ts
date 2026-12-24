@@ -27,6 +27,7 @@ import { createMnemonicAction } from './ipc-events/createMnemonic';
 import {
   CLOSE_APP,
   ON_CLOSE_RPC_CLIENT,
+  SHUTDOWN_STATUS_UPDATE,
   STOP_NODE_AND_QUEUE,
   APP_INIT,
   APP_LOG,
@@ -51,6 +52,8 @@ export default class App {
   mainWindow: Electron.BrowserWindow;
   allowQuit: boolean;
   isAppInitialized: boolean;
+  isShuttingDown: boolean;
+  shutdownWarnTimer: NodeJS.Timeout | null;
   parseOptions: Options;
   isDevMode: boolean;
 
@@ -61,6 +64,8 @@ export default class App {
     if (process.mas) app.setName(process.env.npm_package_name);
     this.allowQuit = false;
     this.isAppInitialized = false;
+    this.isShuttingDown = false;
+    this.shutdownWarnTimer = null;
     autoUpdater.autoDownload = false;
     autoUpdater.logger = ElectronLogger;
     autoUpdater.allowPrerelease = false;
@@ -208,8 +213,14 @@ export default class App {
   }
 
   closeWindowAndQuitApp = () => {
+    if (this.shutdownWarnTimer) {
+      clearInterval(this.shutdownWarnTimer);
+      this.shutdownWarnTimer = null;
+    }
     ElectronLogger.info(`[${LOGGING_SHUT_DOWN}] Closing app...`);
-    this.mainWindow.hide();
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+      this.mainWindow.hide();
+    }
     this.allowQuit = true;
     return app.quit();
   };
@@ -220,7 +231,11 @@ export default class App {
         ElectronLogger.info(
           `[${LOGGING_SHUT_DOWN}] Terminating Node Connection`
         );
-        await DefiProcessManager.stop();
+        await DefiProcessManager.stop((status) => {
+          if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+            this.mainWindow.webContents.send(SHUTDOWN_STATUS_UPDATE, status);
+          }
+        });
         ElectronLogger.info(
           `[${LOGGING_SHUT_DOWN}] Node connection has been closed`
         );
@@ -260,24 +275,29 @@ export default class App {
       app.quit();
       return (this.mainWindow = null);
     }
+    if (this.isShuttingDown) {
+      event.preventDefault();
+      return;
+    }
+    this.isShuttingDown = true;
     ElectronLogger.info(`[${LOGGING_SHUT_DOWN}] Starting shut down process`);
     // Do not force-kill a running node during startup/rewind — aborting a rewind corrupts chainstate and forces -reindex.
-    const warnTimer = setInterval(() => {
+    this.shutdownWarnTimer = setInterval(() => {
       if (DefiProcessManager.isStartedNode) {
         ElectronLogger.warn(
           `[${LOGGING_SHUT_DOWN}] Node is still shutting down or rewinding; waiting for graceful exit (avoiding force-kill to protect chainstate)`
         );
       } else {
-        clearInterval(warnTimer);
-        ElectronLogger.info(
-          `[${LOGGING_SHUT_DOWN}] Node is not running, closing app`
-        );
         this.closeWindowAndQuitApp();
       }
     }, APP_SHUTDOWN_TIMEOUT);
-    warnTimer.unref?.();
+    this.shutdownWarnTimer.unref?.();
     // Stop all process before quit
-    this.mainWindow.webContents.send(STOP_NODE_AND_QUEUE);
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+      this.mainWindow.webContents.send(STOP_NODE_AND_QUEUE);
+    } else {
+      this.closeWindowAndQuitApp();
+    }
     event.preventDefault();
   };
 }

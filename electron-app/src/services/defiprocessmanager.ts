@@ -29,7 +29,9 @@ import {
   deleteBlocksAndRevFiles,
   deleteBanlist,
 } from '../utils';
-import { START_DEFI_CHAIN_REPLY } from '@defi_types/ipcEvents';
+import {
+  START_DEFI_CHAIN_REPLY,
+} from '@defi_types/ipcEvents';
 import {
   DEFAULT_FALLBACK_FEE,
   DEFAULT_RPC_ALLOW_IP,
@@ -94,7 +96,59 @@ export function formatNodeStartupError(
   }. Check Logs → Open debug.log for details.`;
 }
 
-function readLastDebugLogError(dataDir: string): string {
+export interface ShutdownStatus {
+  phase: 'waiting_for_rpc' | 'stopping' | 'exiting';
+  detail?: string;
+  blockHeight?: number;
+}
+
+const SHUTDOWN_LOG_THROTTLE_MS = 30000;
+
+export function extractShutdownProgress(content: string): {
+  blockHeight?: number;
+  detail?: string;
+} {
+  if (!content) return {};
+  const lines = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(-120);
+
+  let blockHeight: number | undefined;
+  let detail: string | undefined;
+
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].replace(/^\d{4}-\d{2}-\d{2}T\S+\s+/, '');
+    if (blockHeight === undefined) {
+      const heightMatch =
+        line.match(/\bheight[=\s:]+(\d+)/i) ||
+        line.match(/\brewind(?:ing)?\b.*?\bblock\s+(\d+)/i) ||
+        line.match(/\bdisconnect(?:ing)?\s+block\s+(\d+)/i);
+      if (heightMatch) {
+        const parsed = parseInt(heightMatch[1], 10);
+        if (Number.isFinite(parsed)) {
+          blockHeight = parsed;
+        }
+      }
+    }
+    if (
+      !detail &&
+      /rewinding|loading block index|verifying blocks|rescanning|init message:|done loading|stopping/i.test(
+        line
+      )
+    ) {
+      detail = line;
+    }
+    if (blockHeight !== undefined && detail) {
+      break;
+    }
+  }
+
+  return { blockHeight, detail };
+}
+
+function readDebugLogTail(dataDir: string): string {
   try {
     const logPath = path.join(dataDir, NODE_LOG_FILE_NAME);
     if (!fs.existsSync(logPath)) return '';
@@ -106,13 +160,46 @@ function readLastDebugLogError(dataDir: string): string {
     try {
       const buf = Buffer.alloc(length);
       fs.readSync(fd, buf, 0, length, start);
-      return extractDebugLogError(buf.toString('utf8'));
+      return buf.toString('utf8');
     } finally {
       fs.closeSync(fd);
     }
   } catch {
     return '';
   }
+}
+
+function readLastDebugLogError(dataDir: string): string {
+  return extractDebugLogError(readDebugLogTail(dataDir));
+}
+
+function readShutdownProgress(dataDir: string): {
+  blockHeight?: number;
+  detail?: string;
+} {
+  return extractShutdownProgress(readDebugLogTail(dataDir));
+}
+
+function getRpcConnectionFromConf(conf: any): {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+} | null {
+  const user = conf?.rpcuser;
+  const password = conf?.rpcpassword;
+  const isTestnet = conf?.testnet === CONFIG_ENABLED || conf?.testnet === '1';
+  const isRegtest = conf?.regtest === CONFIG_ENABLED || conf?.regtest === '1';
+  const section = isTestnet ? conf?.test : conf?.main;
+  const port = Number(
+    section?.rpcport ?? conf?.rpcport ?? (isRegtest ? 19554 : 8554)
+  );
+  const host = section?.rpcconnect ?? conf?.rpcconnect ?? '127.0.0.1';
+
+  if (!user || !password || !port || Number.isNaN(port)) {
+    return null;
+  }
+  return { host, port, user, password };
 }
 
 const checkIfNodeVersionChanged = (
@@ -257,22 +344,17 @@ export default class DefiProcessManager {
   static isReindexReq: boolean;
   static isStartedNode: boolean = false;
   static isExternalNode: boolean = false;
+  static stopInFlight: Promise<any> | null = null;
 
   static async probeExistingNode(
     conf: any,
     expectedVersion: string
   ): Promise<{ compatible: boolean; reason?: string; version?: string; chain?: string; detail?: string }> {
-    const user = conf?.rpcuser;
-    const password = conf?.rpcpassword;
-    const isTestnet = conf?.testnet === CONFIG_ENABLED || conf?.testnet === '1';
-    const isRegtest = conf?.regtest === CONFIG_ENABLED || conf?.regtest === '1';
-    const section = isTestnet ? conf?.test : conf?.main;
-    const port = Number(section?.rpcport ?? conf?.rpcport ?? (isRegtest ? 19554 : 8554));
-    const host = section?.rpcconnect ?? conf?.rpcconnect ?? '127.0.0.1';
-
-    if (!user || !password || !port) {
+    const rpc = getRpcConnectionFromConf(conf);
+    if (!rpc) {
       return { compatible: false, reason: 'missing_credentials' };
     }
+    const { host, port, user, password } = rpc;
     try {
       const [netInfo, chainInfo] = await Promise.all([
         callLocalRpc(host, port, user, password, 'getnetworkinfo'),
@@ -579,36 +661,158 @@ export default class DefiProcessManager {
 
   /**
    *
-   * @description - App triggers the closing of RPC. This method just waits for all processes to close before sending a response.
+   * @description - Sends RPC stop (retrying while the node reports -28 / loading/rewind) and waits for the node process to exit cleanly.
    */
-  static async stop() {
+  static stop(onStatus?: (status: ShutdownStatus) => void): Promise<any> {
     if (this.isExternalNode) {
       log.info('[Stop Node] Connected to external local node — leaving it running');
-      return responseMessage(true, {
-        message: 'External node left running',
-      });
+      return Promise.resolve(
+        responseMessage(true, {
+          message: 'External node left running',
+        })
+      );
     }
-    try {
-      log.info('[Stop Node] Start DeFiProcessManager shutdown...');
-      const pid = getFileData(PID_FILE_NAME);
-      while (true) {
-        log.info('Attempting Defi Process Manager Stop...');
-        const processLists: any = await getProcesses({
-          pid: parseInt(pid, 10),
-        });
-        if (Array.isArray(processLists) && processLists.length === 0) {
+    if (this.stopInFlight) {
+      log.info('[Stop Node] Shutdown already in progress — waiting for existing stop loop');
+      return this.stopInFlight;
+    }
+
+    const emit = (status: ShutdownStatus) => {
+      try {
+        onStatus?.(status);
+      } catch (err) {
+        log.error(err);
+      }
+    };
+
+    const run = (async () => {
+      try {
+        log.info('[Stop Node] Start DeFiProcessManager shutdown...');
+        let pidRaw = '';
+        try {
+          if (checkPathExists(PID_FILE_NAME)) {
+            pidRaw = String(getFileData(PID_FILE_NAME) ?? '').trim();
+          }
+        } catch {
+          pidRaw = '';
+        }
+        const parsedPid = parseInt(pidRaw, 10);
+        if (!pidRaw || Number.isNaN(parsedPid)) {
+          log.info(
+            '[Stop Node] No valid PID file found — treating node as already stopped'
+          );
           this.isStartedNode = false;
+          emit({ phase: 'exiting' });
           return responseMessage(true, {
-            message: 'Node is successfully terminated',
+            message: 'Node is already stopped',
           });
-        } else {
+        }
+
+        const rpc = getRpcConnectionFromConf(this.getConfiguration());
+        if (!rpc) {
+          log.info(
+            '[Stop Node] Warning: Missing RPC credentials in defi.conf — waiting for node exit without sending RPC stop'
+          );
+        }
+
+        let stopSent = false;
+        let lastWaitLogAt = 0;
+        let lastWaitDetail = '';
+        let lastMissingCredsWarned = !rpc;
+
+        while (true) {
+          const processLists: any = await getProcesses({ pid: parsedPid });
+          if (Array.isArray(processLists) && processLists.length === 0) {
+            this.isStartedNode = false;
+            emit({ phase: 'exiting' });
+            return responseMessage(true, {
+              message: 'Node is successfully terminated',
+            });
+          }
+
+          if (!stopSent && rpc) {
+            try {
+              await callLocalRpc(
+                rpc.host,
+                rpc.port,
+                rpc.user,
+                rpc.password,
+                'stop'
+              );
+              stopSent = true;
+              log.info('[Stop Node] RPC stop accepted by node');
+              emit({
+                phase: 'stopping',
+                detail: 'Shutting down node cleanly...',
+              });
+            } catch (err: any) {
+              const now = Date.now();
+              const progress = readShutdownProgress(APP_DIR);
+              if (err?.code === -28) {
+                const detail = err.message || progress.detail || 'Loading block index...';
+                if (
+                  detail !== lastWaitDetail ||
+                  now - lastWaitLogAt >= SHUTDOWN_LOG_THROTTLE_MS
+                ) {
+                  lastWaitDetail = detail;
+                  lastWaitLogAt = now;
+                  const heightInfo =
+                    progress.blockHeight !== undefined
+                      ? ` (height=${progress.blockHeight})`
+                      : '';
+                  log.info(
+                    `[Stop Node] Node is still initializing (-28): ${detail}${heightInfo}. Will send stop automatically once ready.`
+                  );
+                }
+                emit({
+                  phase: 'waiting_for_rpc',
+                  detail,
+                  blockHeight: progress.blockHeight,
+                });
+              } else {
+                const errMsg = err?.message || String(err);
+                if (
+                  errMsg !== lastWaitDetail ||
+                  now - lastWaitLogAt >= SHUTDOWN_LOG_THROTTLE_MS
+                ) {
+                  lastWaitDetail = errMsg;
+                  lastWaitLogAt = now;
+                  log.info(
+                    `[Stop Node] Warning: RPC stop not accepted yet (${errMsg}); continuing to wait without force-killing.`
+                  );
+                }
+                emit({
+                  phase: 'waiting_for_rpc',
+                  detail:
+                    progress.detail ||
+                    'Waiting for node RPC to become ready...',
+                  blockHeight: progress.blockHeight,
+                });
+              }
+            }
+          } else if (!stopSent && !lastMissingCredsWarned) {
+            lastMissingCredsWarned = true;
+            log.info(
+              '[Stop Node] Warning: Cannot send RPC stop without credentials; waiting for node exit.'
+            );
+          }
+
           await sleep(STOP_NODE_INTERVAL);
         }
+      } catch (err) {
+        log.error(err);
+        return responseMessage(false, err);
       }
-    } catch (err) {
-      log.error(err);
-      return responseMessage(false, err);
-    }
+    })();
+
+    this.stopInFlight = run;
+    run.finally(() => {
+      if (this.stopInFlight === run) {
+        this.stopInFlight = null;
+      }
+    });
+
+    return run;
   }
 
   static async restart(args: any, event: Electron.IpcMainEvent) {
