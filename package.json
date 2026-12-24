@@ -147,7 +147,11 @@
       "syncDesktopName": true
     },
     "win": {
-      "target": "NSIS"
+      "target": "NSIS",
+      "signtoolOptions": {
+        "signingHashAlgorithms": ["sha256"],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com"
+      }
     },
     "mac": {
       "category": "public.app-category.finance",
