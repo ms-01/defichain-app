@@ -337,7 +337,27 @@ export default class DefiProcessManager {
   static isReindexReq: boolean;
   static isStartedNode: boolean = false;
   static isExternalNode: boolean = false;
+  static spawnedPid: number | null = null;
+  static startInFlight: Promise<any> | null = null;
   static stopInFlight: Promise<any> | null = null;
+
+  static async isAppOwnedNodeRunning(): Promise<boolean> {
+    if (this.spawnedPid === null) {
+      return false;
+    }
+    try {
+      const processLists: any = await getProcesses({ pid: this.spawnedPid });
+      if (Array.isArray(processLists) && processLists.length > 0) {
+        return true;
+      }
+      this.spawnedPid = null;
+      this.isStartedNode = false;
+      return false;
+    } catch (error) {
+      log.error(error);
+      return true;
+    }
+  }
 
   static async probeExistingNode(
     conf: any,
@@ -370,11 +390,34 @@ export default class DefiProcessManager {
     }
   }
 
-  static async start(params: any, event: Electron.IpcMainEvent) {
+  static start(params: any, event: Electron.IpcMainEvent): Promise<any> {
+    const METHOD_NAME = 'start';
+    if (this.startInFlight) {
+      this.logger(
+        'Node start already in progress — ignoring duplicate start invocation',
+        METHOD_NAME,
+        false
+      );
+      return this.startInFlight;
+    }
+
+    const run = this._startInternal(params, event);
+    this.startInFlight = run;
+    run.finally(() => {
+      if (this.startInFlight === run) {
+        this.startInFlight = null;
+      }
+    });
+    return run;
+  }
+
+  private static async _startInternal(
+    params: any,
+    event: Electron.IpcMainEvent
+  ) {
     const METHOD_NAME = 'start';
     //* Enable/disable node checking for specific releases
     const enableNodeChecking = true;
-    this.isExternalNode = false;
     this.logger('Starting node connection...', METHOD_NAME, false);
     try {
       //* App wallet configurations
@@ -382,31 +425,73 @@ export default class DefiProcessManager {
       const existingConf = this.getConfiguration();
       const targetVersion = packageInfo.config.ainVersion;
 
+      // Never reclassify or duplicate a defid process spawned by this wallet instance
+      if (await this.isAppOwnedNodeRunning()) {
+        this.isExternalNode = false;
+        this.isStartedNode = true;
+        const NODE_RUNNING = 'Node already running';
+        this.logger(
+          `App-owned node already running (pid=${this.spawnedPid}) — keeping ownership`,
+          METHOD_NAME,
+          false
+        );
+        if (event) {
+          event.sender.send(
+            START_DEFI_CHAIN_REPLY,
+            createResponseMessage(true, {
+              message: NODE_RUNNING,
+              conf: existingConf,
+              walletMap,
+              externalNode: false,
+            })
+          );
+        }
+        return responseMessage(true, {
+          message: NODE_RUNNING,
+          externalNode: false,
+        });
+      }
+
+      this.isExternalNode = false;
+
       // Reuse an already-running compatible local node instead of spawning a second defid
       if (!params?.isReindexReq && !this.isReindexReq && existingConf) {
         const probe = await this.probeExistingNode(existingConf, targetVersion);
         if (probe.compatible) {
-          this.isExternalNode = true;
-          this.isStartedNode = false;
-          this.logger(
-            `Reusing compatible external local node (${probe.version}, chain=${probe.chain})`,
-            METHOD_NAME,
-            false
-          );
+          if (this.spawnedPid !== null || this.isStartedNode) {
+            this.isExternalNode = false;
+            this.logger(
+              `Keeping app-owned local node (${probe.version}, chain=${probe.chain})`,
+              METHOD_NAME,
+              false
+            );
+          } else {
+            this.isExternalNode = true;
+            this.isStartedNode = false;
+            this.logger(
+              `Reusing compatible external local node (${probe.version}, chain=${probe.chain})`,
+              METHOD_NAME,
+              false
+            );
+          }
           if (event) {
             event.sender.send(
               START_DEFI_CHAIN_REPLY,
               createResponseMessage(true, {
-                message: 'Connected to existing local node',
+                message: this.isExternalNode
+                  ? 'Connected to existing local node'
+                  : 'Node already running',
                 conf: existingConf,
                 walletMap,
-                externalNode: true,
+                externalNode: this.isExternalNode,
               })
             );
           }
           return responseMessage(true, {
-            message: 'Connected to existing local node',
-            externalNode: true,
+            message: this.isExternalNode
+              ? 'Connected to existing local node'
+              : 'Node already running',
+            externalNode: this.isExternalNode,
           });
         }
         if (
@@ -545,13 +630,42 @@ export default class DefiProcessManager {
       let nodeStarted = false;
       let lastStderrMessage = '';
       const child = spawn(execPath, configArray);
-      this.logger('Node start initiated', METHOD_NAME, false);
+      const spawnedChildPid = child.pid ?? null;
+      this.spawnedPid = spawnedChildPid;
+      this.isStartedNode = true;
+      this.isExternalNode = false;
+      this.logger(
+        `Node start initiated (pid=${spawnedChildPid ?? 'unknown'})`,
+        METHOD_NAME,
+        false
+      );
+
+      child.on('error', (err) => {
+        if (spawnedChildPid === null || this.spawnedPid === spawnedChildPid) {
+          this.spawnedPid = null;
+          this.isStartedNode = false;
+        }
+        const message = formatNodeStartupError(
+          err?.message || String(err),
+          null
+        );
+        this.logger(message, METHOD_NAME, true);
+        if (event) {
+          event.sender.send(
+            START_DEFI_CHAIN_REPLY,
+            createResponseMessage(false, {
+              message,
+              isReindexReq: this.isReindexReq,
+              walletMap,
+            })
+          );
+        }
+      });
 
       //* When node receives data
       child.stdout.on('data', (data) => {
         if (!nodeStarted) {
           nodeStarted = true;
-          this.isStartedNode = true;
           this.logger('Node started', METHOD_NAME, false);
           if (event) {
             this.logger('Sending node started to client', METHOD_NAME, false);
@@ -618,7 +732,10 @@ export default class DefiProcessManager {
 
       //* When node closes
       child.on('close', (code) => {
-        this.isStartedNode = false;
+        if (spawnedChildPid === null || this.spawnedPid === spawnedChildPid) {
+          this.spawnedPid = null;
+          this.isStartedNode = false;
+        }
         this.logger(`Node is closed with code ${code}`, METHOD_NAME, false);
         const debugLogErr = readLastDebugLogError(APP_DIR);
         const shouldReport = code !== 0 || Boolean(debugLogErr && !nodeStarted);
@@ -693,12 +810,19 @@ export default class DefiProcessManager {
         } catch {
           pidRaw = '';
         }
-        const parsedPid = parseInt(pidRaw, 10);
-        if (!pidRaw || Number.isNaN(parsedPid)) {
+        let parsedPid = parseInt(pidRaw, 10);
+        if ((!pidRaw || Number.isNaN(parsedPid)) && this.spawnedPid !== null) {
+          parsedPid = this.spawnedPid;
+          log.info(
+            `[Stop Node] PID file missing or invalid — falling back to spawnedPid=${parsedPid}`
+          );
+        }
+        if (Number.isNaN(parsedPid)) {
           log.info(
             '[Stop Node] No valid PID file found — treating node as already stopped'
           );
           this.isStartedNode = false;
+          this.spawnedPid = null;
           emit({ phase: 'exiting' });
           return responseMessage(true, {
             message: 'Node is already stopped',
@@ -721,6 +845,7 @@ export default class DefiProcessManager {
           const processLists: any = await getProcesses({ pid: parsedPid });
           if (Array.isArray(processLists) && processLists.length === 0) {
             this.isStartedNode = false;
+            this.spawnedPid = null;
             emit({ phase: 'exiting' });
             return responseMessage(true, {
               message: 'Node is successfully terminated',
@@ -855,6 +980,7 @@ export default class DefiProcessManager {
       if (Array.isArray(processLists)) {
         await Promise.all(processLists.map((item) => stopProcesses(item.pid)));
         this.isStartedNode = false;
+        this.spawnedPid = null;
         return responseMessage(true, {
           message: 'Node is successfully terminated',
         });

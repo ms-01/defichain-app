@@ -85,5 +85,10 @@
     &:hover {
       opacity: 0.92;
     }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }

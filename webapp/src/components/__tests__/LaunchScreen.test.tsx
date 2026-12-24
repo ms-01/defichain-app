@@ -28,6 +28,36 @@ describe('LaunchScreen', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
+  it('replaces error card with loading hint when isLoading is true', () => {
+    const onRetry = vi.fn();
+    render(
+      <LaunchScreen
+        message='Previous startup error'
+        isLoading
+        onRetry={onRetry}
+      />
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Starting or rewinding node/i)
+    ).toBeInTheDocument();
+  });
+
+  it('ignores rapid double-click on Retry and resets latch after a new error', () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(
+      <LaunchScreen message='First error' onRetry={onRetry} />
+    );
+    const button = screen.getByRole('button', { name: 'Retry' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    rerender(<LaunchScreen message='Second error' onRetry={onRetry} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
   it('shows waiting explanation, detail, and block height while closing during rewind', () => {
     render(
       <LaunchScreen
