@@ -1027,6 +1027,8 @@
         "walletDefiClient": "Wallet",
         "wallet": "Wallet",
         "balances": "Guthaben",
+        "noAddressTitle": "Erste Wallet-Adresse anlegen",
+        "noAddressMessage": "Deine Wallet besitzt noch keine eigene Adresse. Lege im Adressbuch eine Adresse an, um DFI oder Tokens zu empfangen und Convert, DEX, Liquidity sowie Vaults zu nutzen.",
         "wallets": "Wallets",
         "delete": "Löschen",
         "send": "Senden",
@@ -1213,6 +1215,7 @@
         "pickerTitle": "Empfängeradresse auswählen",
         "manageAddressBook": "Adressbuch verwalten",
         "onlyInAddressBookNotice": "Neue Wallet-Adressen können ausschließlich im Adressbuch erstellt werden.",
+        "noWalletAddressShort": "Noch keine eigene Wallet-Adresse vorhanden. Bitte lege zuerst im Adressbuch eine Adresse an.",
         "errors": {
           "labelRequired": "Bitte geben Sie eine Bezeichnung ein.",
           "labelTooLong": "Die Bezeichnung darf höchstens 40 Zeichen lang sein.",

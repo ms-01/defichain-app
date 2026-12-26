@@ -1027,6 +1027,8 @@
         "walletDefiClient": "Wallet",
         "wallet": "wallet",
         "balances": "Balances",
+        "noAddressTitle": "Create your first wallet address",
+        "noAddressMessage": "Your wallet does not have an address yet. Create an address in the Address Book to receive DFI or tokens and use Convert, DEX, Liquidity, and Vaults.",
         "wallets": "Wallets",
         "delete": "Delete",
         "send": "Send",
@@ -1215,6 +1217,7 @@
         "pickerTitle": "Select Recipient Address",
         "manageAddressBook": "Manage Address Book",
         "onlyInAddressBookNotice": "New wallet addresses can only be created in the Address Book.",
+        "noWalletAddressShort": "No wallet address available yet. Please create one in the Address Book first.",
         "errors": {
           "labelRequired": "Please enter a label.",
           "labelTooLong": "Label must be 40 characters or fewer.",

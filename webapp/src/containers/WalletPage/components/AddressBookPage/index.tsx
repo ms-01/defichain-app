@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Helmet } from 'react-helmet-async';
 import {
   Alert,
@@ -32,6 +33,7 @@ import QrCode from '../../../../components/QrCode';
 import { I18n } from '../../../../utils/i18n';
 import { getPageTitle } from '../../../../utils/utility';
 import { WALLET_TOKENS_PATH } from '../../../../constants';
+import { fetchPaymentRequest } from '../../reducer';
 import {
   ADDRESS_BOOK_LABEL_MAX_LENGTH,
   ADDRESS_BOOK_NOTE_MAX_LENGTH,
@@ -95,6 +97,7 @@ const renderFormatBadge = (address: string) => {
 };
 
 const AddressBookPage: React.FunctionComponent = () => {
+  const dispatch = useDispatch();
   const networkScope = resolveNetworkScope();
   const [activeTab, setActiveTab] = useState<AddressBookTab>('mine');
 
@@ -213,6 +216,7 @@ const AddressBookPage: React.FunctionComponent = () => {
       const created = await createOwnWalletAddress(newWalletLabel);
       setCreatedAddressBanner(created);
       setIsNewWalletOpen(false);
+      dispatch(fetchPaymentRequest());
       await fetchOwnAddresses();
     } catch (eObj: any) {
       setNewWalletFormError(
@@ -259,6 +263,7 @@ const AddressBookPage: React.FunctionComponent = () => {
         editWalletLabel
       );
       setEditingWalletAddr(null);
+      dispatch(fetchPaymentRequest());
       await fetchOwnAddresses();
     } catch (eObj: any) {
       setEditWalletFormError(
