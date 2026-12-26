@@ -1105,6 +1105,27 @@ export default class RpcClient {
     return data?.result;
   };
 
+  listWallets = async (): Promise<string[]> => {
+    const { data } = await this.call('/', methodNames.LIST_WALLETS, []);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  listWalletDir = async (): Promise<Array<{ name: string }>> => {
+    const { data } = await this.call('/', methodNames.LIST_WALLET_DIR, []);
+    return Array.isArray(data?.result?.wallets) ? data.result.wallets : [];
+  };
+
+  loadWallet = async (
+    filename: string
+  ): Promise<{ name: string; warning?: string }> => {
+    const { data } = await this.call('/', methodNames.LOAD_WALLET, [filename]);
+    return data?.result;
+  };
+
+  unloadWallet = async (walletName: string): Promise<void> => {
+    await this.call('/', methodNames.UNLOAD_WALLET, [walletName]);
+  };
+
   getSPVBalance = async (): Promise<number> => {
     const blockhash = await this.getBestBlockHash();
     const cacheKey = `rpc.getSPVBalance.${blockhash}`;
@@ -1274,5 +1295,206 @@ export default class RpcClient {
       decision,
     ]);
     return data?.result;
+  };
+
+  listVaults = async (
+    options?: {
+      ownerAddress?: string;
+      loanSchemeId?: string;
+      state?: string;
+      verbose?: boolean;
+    },
+    pagination?: {
+      start?: string;
+      including_start?: boolean;
+      limit?: number;
+    }
+  ): Promise<any[]> => {
+    const params: any[] = [];
+    if (options || pagination) {
+      params.push(options ?? {});
+    }
+    if (pagination) {
+      params.push(pagination);
+    }
+    const { data } = await this.call('/', methodNames.LIST_VAULTS, params);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  getVault = async (vaultId: string, verbose: boolean = true): Promise<any> => {
+    const { data } = await this.call('/', methodNames.GET_VAULT, [
+      vaultId,
+      verbose,
+    ]);
+    return data?.result;
+  };
+
+  createVault = async (
+    ownerAddress: string,
+    loanSchemeId?: string
+  ): Promise<string> => {
+    const params: any[] = [ownerAddress];
+    if (loanSchemeId) {
+      params.push(loanSchemeId);
+    }
+    const { data } = await this.call('/', methodNames.CREATE_VAULT, params);
+    return data?.result;
+  };
+
+  updateVault = async (
+    vaultId: string,
+    parameters: { ownerAddress?: string; loanSchemeId?: string }
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.UPDATE_VAULT, [
+      vaultId,
+      parameters,
+    ]);
+    return data?.result;
+  };
+
+  closeVault = async (
+    vaultId: string,
+    returnAddress: string
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.CLOSE_VAULT, [
+      vaultId,
+      returnAddress,
+    ]);
+    return data?.result;
+  };
+
+  depositToVault = async (
+    vaultId: string,
+    from: string,
+    amount: string
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.DEPOSIT_TO_VAULT, [
+      vaultId,
+      from,
+      amount,
+    ]);
+    return data?.result;
+  };
+
+  withdrawFromVault = async (
+    vaultId: string,
+    to: string,
+    amount: string
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.WITHDRAW_FROM_VAULT, [
+      vaultId,
+      to,
+      amount,
+    ]);
+    return data?.result;
+  };
+
+  takeLoan = async (metadata: {
+    vaultId: string;
+    amounts: string;
+    to?: string;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.TAKE_LOAN, [metadata]);
+    return data?.result;
+  };
+
+  paybackLoan = async (metadata: {
+    vaultId: string;
+    from: string;
+    amounts: string;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.PAYBACK_LOAN, [metadata]);
+    return data?.result;
+  };
+
+  listLoanSchemes = async (): Promise<any[]> => {
+    const { data } = await this.call('/', methodNames.LIST_LOAN_SCHEMES, []);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  listCollateralTokens = async (): Promise<any[]> => {
+    const { data } = await this.call(
+      '/',
+      methodNames.LIST_COLLATERAL_TOKENS,
+      []
+    );
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  listLoanTokens = async (): Promise<any[]> => {
+    const { data } = await this.call('/', methodNames.LIST_LOAN_TOKENS, []);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  getLoanInfo = async (): Promise<any> => {
+    const { data } = await this.call('/', methodNames.GET_LOAN_INFO, []);
+    return data?.result;
+  };
+
+  listAuctions = async (pagination?: {
+    start?: { vaultId?: string; height?: number };
+    including_start?: boolean;
+    limit?: number;
+  }): Promise<any[]> => {
+    const params: any[] = pagination ? [pagination] : [];
+    const { data } = await this.call('/', methodNames.LIST_AUCTIONS, params);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  placeAuctionBid = async (
+    vaultId: string,
+    index: number,
+    from: string,
+    amount: string
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.PLACE_AUCTION_BID, [
+      vaultId,
+      index,
+      from,
+      amount,
+    ]);
+    return data?.result;
+  };
+
+  listAuctionHistory = async (
+    owner: string = 'mine',
+    pagination?: {
+      maxBlockHeight?: number;
+      vaultId?: string;
+      index?: number;
+      limit?: number;
+    }
+  ): Promise<any[]> => {
+    const params: any[] = [owner];
+    if (pagination) {
+      params.push(pagination);
+    }
+    const { data } = await this.call(
+      '/',
+      methodNames.LIST_AUCTION_HISTORY,
+      params
+    );
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  getTokenBalancesBySymbol = async (): Promise<string[]> => {
+    const { data } = await this.call('/', methodNames.GET_TOKEN_BALANCES, [
+      {},
+      false,
+      true,
+    ]);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  listMineAccountsBySymbol = async (
+    limit: number = 1000
+  ): Promise<Array<{ owner: string; amount: string }>> => {
+    const { data } = await this.call('/', methodNames.LIST_ACCOUNTS, [
+      { limit },
+      false,
+      false,
+      true,
+    ]);
+    return Array.isArray(data?.result) ? data.result : [];
   };
 }

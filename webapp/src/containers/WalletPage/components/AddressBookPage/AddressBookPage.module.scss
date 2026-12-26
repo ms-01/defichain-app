@@ -1,0 +1,173 @@
+.summaryRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.summaryCard {
+  margin-bottom: 0;
+}
+
+.summaryCardClickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.summaryCardClickable:hover {
+  border-color: rgba(255, 0, 175, 0.45);
+}
+
+.summaryCardActive {
+  border-color: #ff00af !important;
+}
+
+.summaryLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 0.25rem;
+}
+
+.summaryValue {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.primaryBtn {
+  background-color: #ff00af !important;
+  border-color: #ff00af !important;
+  color: #ffffff !important;
+  font-weight: 500;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background-color: #d90095 !important;
+  border-color: #d90095 !important;
+}
+
+.mono {
+  font-family: monospace;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.unlabeled {
+  color: #6c757d;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.tokenList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tokenChip {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #212529;
+  background-color: #f6f7f9;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #e6e9ed;
+  white-space: nowrap;
+}
+
+.utxoChip {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: #495057;
+  background-color: #eef2f7;
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid #dce3ec;
+  white-space: nowrap;
+}
+
+.actionsCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  white-space: nowrap;
+}
+
+.qrPopoverCanvas {
+  display: block;
+}
+
+.pickerTabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pickerTabBtn {
+  flex: 1 1 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.formatBadge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.formatBech32 {
+  color: #0f5132;
+  background-color: #d1e7dd;
+  border: 1px solid #badbcc;
+}
+
+.formatP2sh {
+  color: #084298;
+  background-color: #cfe2ff;
+  border: 1px solid #b6d4fe;
+}
+
+.formatLegacy {
+  color: #664d03;
+  background-color: #fff3cd;
+  border: 1px solid #ffecb5;
+}
+
+.formatEvm {
+  color: #495057;
+  background-color: #e9ecef;
+  border: 1px solid #dee2e6;
+}
+
+.hiddenBadge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6c757d;
+  background-color: #f1f3f5;
+  border: 1px solid #dee2e6;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+.hiddenToggleBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.summarySub {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #6c757d;
+  margin-left: 0.35rem;
+}

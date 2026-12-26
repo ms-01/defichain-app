@@ -1,6 +1,7 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RESIGNED_STATE } from '../../constants';
 import { MasternodesState } from './types';
+import { CreateMasterNodePayload } from './service';
 
 export const initialState: MasternodesState = {
   masternodes: [],
@@ -39,7 +40,10 @@ const configSlice = createSlice({
       state.isMasternodesLoaded = true;
       state.myMasternodes = [];
     },
-    createMasterNode(state) {
+    createMasterNode(
+      state,
+      _action: PayloadAction<CreateMasterNodePayload | undefined>
+    ) {
       state.isMasterNodeCreating = true;
       state.createdMasterNodeData = {};
       state.isErrorCreatingMasterNode = '';

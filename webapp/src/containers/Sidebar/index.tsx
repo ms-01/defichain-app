@@ -6,8 +6,10 @@ import { withRouter, RouteComponentProps } from '../../utils/routerCompat';
 import { I18n } from '../../utils/i18n';
 import { connect } from 'react-redux';
 import {
+  MdAccountBalance,
   MdAccountBalanceWallet,
   MdDns,
+  MdGavel,
   MdHowToVote,
   MdViewWeek,
   MdToll,
@@ -34,6 +36,8 @@ import {
   WALLET_BASE_PATH,
   MASTER_NODES_PATH,
   GOVERNANCE_PATH,
+  VAULTS_PATH,
+  AUCTIONS_PATH,
   TOKENS_PATH,
   SWAP_PATH,
   WALLET_TOKENS_PATH,
@@ -262,6 +266,26 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               >
                 <MdSwapHoriz />
                 {I18n.t('containers.sideBar.dex')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={VAULTS_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(VAULTS_PATH)}
+              >
+                <MdAccountBalance />
+                {I18n.t('containers.sideBar.vaults')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={AUCTIONS_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(AUCTIONS_PATH)}
+              >
+                <MdGavel />
+                {I18n.t('containers.sideBar.auctions')}
               </NavLink>
             </NavItem>
             <NavItem className={styles.navItem}>

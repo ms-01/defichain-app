@@ -5,6 +5,8 @@ import { ConsolePageState } from '../containers/ConsolePage/types';
 import { LiquidityPageState } from '../containers/LiquidityPage/types';
 import { MasternodesState } from '../containers/MasternodesPage/types';
 import { GovernanceState } from '../containers/GovernancePage/types';
+import { VaultsState } from '../containers/VaultsPage/types';
+import { AuctionsState } from '../containers/AuctionsPage/types';
 import { PopoverState } from '../containers/PopOver/types';
 import { AppState } from '../containers/RpcConfiguration/types';
 import { SettingsState } from '../containers/SettingsPage/types';
@@ -21,6 +23,8 @@ export interface RootState {
   blockchain: BlockchainState;
   masterNodes: MasternodesState;
   governance: GovernanceState;
+  vaults: VaultsState;
+  auctions: AuctionsState;
   tokens: TokensState;
   syncstatus: SyncStatusState;
   i18n: Reducer<I18nState, any>;

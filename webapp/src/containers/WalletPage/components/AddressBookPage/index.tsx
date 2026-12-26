@@ -1,23 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import {
   Alert,
   Button,
   Card,
   CardBody,
-  Col,
   Form,
   FormGroup,
   Input,
-  InputGroup,
-  InputGroupText,
   Label,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  Row,
-  Table,
+  Spinner,
 } from 'reactstrap';
 import {
   MdAdd,
@@ -25,10 +21,14 @@ import {
   MdContentCopy,
   MdDelete,
   MdEdit,
-  MdSearch,
+  MdRefresh,
+  MdVisibility,
+  MdVisibilityOff,
 } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
 import Header from '../../../HeaderComponent';
+import DataTable, { DataTableColumn } from '../../../../components/DataTable';
+import QrCode from '../../../../components/QrCode';
 import { I18n } from '../../../../utils/i18n';
 import { getPageTitle } from '../../../../utils/utility';
 import { WALLET_TOKENS_PATH } from '../../../../constants';
@@ -37,29 +37,99 @@ import {
   ADDRESS_BOOK_NOTE_MAX_LENGTH,
   AddressBookEntry,
   AddressBookValidationError,
+  AddressFormatType,
+  WalletAddressEntry,
   addAddressBookEntry,
+  createOwnWalletAddress,
   deleteAddressBookEntry,
-  filterAddressBookEntries,
+  detectAddressFormat,
+  getAddressFormatLabel,
+  hideWalletAddress,
   loadAddressBook,
+  loadOwnWalletAddresses,
   resolveNetworkScope,
+  unhideWalletAddress,
   updateAddressBookEntry,
+  updateOwnWalletAddressLabel,
   validateAddressBookAddress,
   validateAddressBookLabel,
   validateAddressBookNote,
+  validateOptionalAddressLabel,
 } from '../../addressBookService';
+import styles from './AddressBookPage.module.scss';
+
+type AddressBookTab = 'mine' | 'contacts';
 
 const getValidationMessage = (error: AddressBookValidationError): string =>
   I18n.t(`containers.wallet.addressBookPage.errors.${error}`);
 
+const getFormatBadgeClass = (format: AddressFormatType): string => {
+  switch (format) {
+    case 'bech32':
+      return `${styles.formatBadge} ${styles.formatBech32}`;
+    case 'p2sh':
+      return `${styles.formatBadge} ${styles.formatP2sh}`;
+    case 'legacy':
+      return `${styles.formatBadge} ${styles.formatLegacy}`;
+    case 'evm':
+      return `${styles.formatBadge} ${styles.formatEvm}`;
+    default:
+      return styles.formatBadge;
+  }
+};
+
+const renderFormatBadge = (address: string) => {
+  const format = detectAddressFormat(address);
+  const label = getAddressFormatLabel(format);
+  if (!label) {
+    return null;
+  }
+  return (
+    <span
+      className={getFormatBadgeClass(format)}
+      data-testid={`address-format-badge-${format}`}
+    >
+      {label}
+    </span>
+  );
+};
+
 const AddressBookPage: React.FunctionComponent = () => {
   const networkScope = resolveNetworkScope();
+  const [activeTab, setActiveTab] = useState<AddressBookTab>('mine');
+
+  // Saved contacts (localStorage)
   const [entries, setEntries] = useState<AddressBookEntry[]>(() =>
     loadAddressBook(networkScope)
   );
-  const [searchQuery, setSearchQuery] = useState('');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  // Add / Edit modal state
+  // Own wallet addresses (node RPC)
+  const [walletAddresses, setWalletAddresses] = useState<WalletAddressEntry[]>(
+    []
+  );
+  const [isLoadingWallet, setIsLoadingWallet] = useState<boolean>(true);
+  const [walletError, setWalletError] = useState<string>('');
+  const [createdAddressBanner, setCreatedAddressBanner] = useState<string>('');
+  const [showHidden, setShowHidden] = useState<boolean>(false);
+  const [hideTarget, setHideTarget] = useState<WalletAddressEntry | null>(null);
+
+  // New wallet address modal
+  const [isNewWalletOpen, setIsNewWalletOpen] = useState(false);
+  const [newWalletLabel, setNewWalletLabel] = useState('');
+  const [newWalletLabelError, setNewWalletLabelError] = useState('');
+  const [newWalletFormError, setNewWalletFormError] = useState('');
+  const [isCreatingWalletAddr, setIsCreatingWalletAddr] = useState(false);
+
+  // Edit wallet address label modal
+  const [editingWalletAddr, setEditingWalletAddr] =
+    useState<WalletAddressEntry | null>(null);
+  const [editWalletLabel, setEditWalletLabel] = useState('');
+  const [editWalletLabelError, setEditWalletLabelError] = useState('');
+  const [editWalletFormError, setEditWalletFormError] = useState('');
+  const [isSavingWalletLabel, setIsSavingWalletLabel] = useState(false);
+
+  // Add / Edit contact modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<AddressBookEntry | null>(
     null
@@ -73,21 +143,135 @@ const AddressBookPage: React.FunctionComponent = () => {
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Delete confirmation modal state
+  // Delete contact confirmation modal state
   const [deleteTarget, setDeleteTarget] = useState<AddressBookEntry | null>(
     null
   );
+
+  const fetchOwnAddresses = useCallback(async () => {
+    setIsLoadingWallet(true);
+    try {
+      const result = await loadOwnWalletAddresses(undefined, {
+        includeHidden: true,
+        network: networkScope,
+      });
+      setWalletAddresses(result.addresses);
+      setWalletError(result.error);
+    } finally {
+      setIsLoadingWallet(false);
+    }
+  }, [networkScope]);
 
   useEffect(() => {
     setEntries(loadAddressBook(networkScope));
   }, [networkScope]);
 
-  const filteredEntries = useMemo(
-    () => filterAddressBookEntries(entries, searchQuery),
-    [entries, searchQuery]
-  );
+  useEffect(() => {
+    fetchOwnAddresses();
+  }, [fetchOwnAddresses]);
 
-  const openAddModal = () => {
+  const handleCopy = useCallback((key: string, address: string) => {
+    try {
+      navigator.clipboard?.writeText(address);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts
+    }
+    setCopiedKey(key);
+    setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 1500);
+  }, []);
+
+  // --- Own wallet address modals ---
+  const openNewWalletModal = () => {
+    setNewWalletLabel('');
+    setNewWalletLabelError('');
+    setNewWalletFormError('');
+    setIsNewWalletOpen(true);
+  };
+
+  const closeNewWalletModal = () => {
+    if (isCreatingWalletAddr) {
+      return;
+    }
+    setIsNewWalletOpen(false);
+  };
+
+  const handleCreateWalletAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewWalletLabelError('');
+    setNewWalletFormError('');
+
+    const err = validateOptionalAddressLabel(newWalletLabel);
+    if (err) {
+      setNewWalletLabelError(getValidationMessage(err));
+      return;
+    }
+
+    setIsCreatingWalletAddr(true);
+    try {
+      const created = await createOwnWalletAddress(newWalletLabel);
+      setCreatedAddressBanner(created);
+      setIsNewWalletOpen(false);
+      await fetchOwnAddresses();
+    } catch (eObj: any) {
+      setNewWalletFormError(
+        eObj?.message ||
+          I18n.t('containers.wallet.addressBookPage.errors.createWalletFailed')
+      );
+    } finally {
+      setIsCreatingWalletAddr(false);
+    }
+  };
+
+  const openEditWalletLabelModal = useCallback((entry: WalletAddressEntry) => {
+    setEditingWalletAddr(entry);
+    setEditWalletLabel(entry.label || '');
+    setEditWalletLabelError('');
+    setEditWalletFormError('');
+  }, []);
+
+  const closeEditWalletLabelModal = () => {
+    if (isSavingWalletLabel) {
+      return;
+    }
+    setEditingWalletAddr(null);
+  };
+
+  const handleSaveWalletLabel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingWalletAddr) {
+      return;
+    }
+    setEditWalletLabelError('');
+    setEditWalletFormError('');
+
+    const err = validateOptionalAddressLabel(editWalletLabel);
+    if (err) {
+      setEditWalletLabelError(getValidationMessage(err));
+      return;
+    }
+
+    setIsSavingWalletLabel(true);
+    try {
+      await updateOwnWalletAddressLabel(
+        editingWalletAddr.address,
+        editWalletLabel
+      );
+      setEditingWalletAddr(null);
+      await fetchOwnAddresses();
+    } catch (eObj: any) {
+      setEditWalletFormError(
+        eObj?.message ||
+          I18n.t('containers.wallet.addressBookPage.errors.updateLabelFailed')
+      );
+    } finally {
+      setIsSavingWalletLabel(false);
+    }
+  };
+
+  // --- Contact modals ---
+  const openAddModal = useCallback(() => {
     setEditingEntry(null);
     setLabelInput('');
     setAddressInput('');
@@ -97,9 +281,9 @@ const AddressBookPage: React.FunctionComponent = () => {
     setNoteError('');
     setFormError('');
     setIsFormOpen(true);
-  };
+  }, []);
 
-  const openEditModal = (entry: AddressBookEntry) => {
+  const openEditModal = useCallback((entry: AddressBookEntry) => {
     setEditingEntry(entry);
     setLabelInput(entry.label);
     setAddressInput(entry.address);
@@ -109,7 +293,7 @@ const AddressBookPage: React.FunctionComponent = () => {
     setNoteError('');
     setFormError('');
     setIsFormOpen(true);
-  };
+  }, []);
 
   const closeFormModal = () => {
     if (isSaving) {
@@ -119,7 +303,7 @@ const AddressBookPage: React.FunctionComponent = () => {
     setEditingEntry(null);
   };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
     setLabelError('');
     setAddressError('');
@@ -188,17 +372,314 @@ const AddressBookPage: React.FunctionComponent = () => {
     setDeleteTarget(null);
   };
 
-  const handleCopy = (entry: AddressBookEntry) => {
-    try {
-      navigator.clipboard?.writeText(entry.address);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts
+  const confirmHideWalletAddress = useCallback(() => {
+    if (!hideTarget) {
+      return;
     }
-    setCopiedId(entry.id);
-    setTimeout(() => {
-      setCopiedId((prev) => (prev === entry.id ? null : prev));
-    }, 1500);
-  };
+    hideWalletAddress(hideTarget.address, networkScope);
+    setWalletAddresses((prev) =>
+      prev.map((item) =>
+        item.address === hideTarget.address ? { ...item, isHidden: true } : item
+      )
+    );
+    setHideTarget(null);
+  }, [hideTarget, networkScope]);
+
+  const handleRestoreWalletAddress = useCallback(
+    (address: string) => {
+      unhideWalletAddress(address, networkScope);
+      setWalletAddresses((prev) =>
+        prev.map((item) =>
+          item.address === address ? { ...item, isHidden: false } : item
+        )
+      );
+    },
+    [networkScope]
+  );
+
+  const visibleWalletAddresses = useMemo(
+    () => walletAddresses.filter((a) => !a.isHidden),
+    [walletAddresses]
+  );
+
+  const hiddenWalletCount = walletAddresses.length - visibleWalletAddresses.length;
+
+  const displayedWalletAddresses = useMemo(
+    () => (showHidden ? walletAddresses : visibleWalletAddresses),
+    [showHidden, walletAddresses, visibleWalletAddresses]
+  );
+
+  const walletColumns = useMemo<DataTableColumn<WalletAddressEntry>[]>(
+    () => [
+      {
+        key: 'label',
+        header: I18n.t('containers.wallet.addressBookPage.label'),
+        sortable: true,
+        sortValue: (row) => row.label || '\uffff',
+        filterType: 'text',
+        filterValue: (row) => row.label,
+        render: (row) => (
+          <>
+            {row.label ? (
+              <span className='font-weight-bold'>{row.label}</span>
+            ) : (
+              <span className={styles.unlabeled}>
+                {I18n.t('containers.wallet.addressBookPage.unlabeled')}
+              </span>
+            )}
+            {row.isHidden && (
+              <span
+                className={styles.hiddenBadge}
+                data-testid={`wallet-addr-hidden-badge-${row.address}`}
+              >
+                {I18n.t('containers.wallet.addressBookPage.hiddenBadge')}
+              </span>
+            )}
+          </>
+        ),
+      },
+      {
+        key: 'address',
+        header: I18n.t('containers.wallet.addressBookPage.address'),
+        sortable: true,
+        sortValue: (row) => row.address,
+        filterType: 'text',
+        filterValue: (row) => row.address,
+        render: (row) => <span className={styles.mono}>{row.address}</span>,
+      },
+      {
+        key: 'format',
+        header: I18n.t('containers.wallet.addressBookPage.format'),
+        sortable: true,
+        sortValue: (row) =>
+          getAddressFormatLabel(detectAddressFormat(row.address)),
+        filterType: 'select',
+        filterOptions: [
+          { value: 'Bech32', label: 'Bech32' },
+          { value: 'P2SH', label: 'P2SH' },
+          { value: 'Legacy', label: 'Legacy' },
+        ],
+        filterValue: (row) =>
+          getAddressFormatLabel(detectAddressFormat(row.address)),
+        render: (row) =>
+          renderFormatBadge(row.address) || <span className='text-muted'>—</span>,
+      },
+      {
+        key: 'balances',
+        header: I18n.t('containers.wallet.addressBookPage.balances'),
+        sortable: true,
+        sortValue: (row) =>
+          row.tokenBalances.length > 0
+            ? row.tokenBalances.length * 1e9 + row.receivedAmount
+            : row.receivedAmount,
+        filterType: 'text',
+        filterValue: (row) =>
+          [
+            ...row.tokenBalances,
+            row.receivedAmount > 0 ? `${row.receivedAmount} DFI` : '',
+          ].join(' '),
+        render: (row) => {
+          if (row.tokenBalances.length === 0 && row.receivedAmount <= 0) {
+            return <span className='text-muted'>—</span>;
+          }
+          return (
+            <div className={styles.tokenList}>
+              {row.tokenBalances.map((chip) => (
+                <span key={chip} className={styles.tokenChip}>
+                  {chip}
+                </span>
+              ))}
+              {row.receivedAmount > 0 && (
+                <span className={styles.utxoChip}>
+                  {`${I18n.t(
+                    'containers.wallet.addressBookPage.receivedPrefix'
+                  )}: ${row.receivedAmount.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 8,
+                  })} DFI`}
+                </span>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        key: 'actions',
+        header: I18n.t('containers.wallet.addressBookPage.actions'),
+        align: 'right',
+        render: (row) => {
+          const copyKey = `wallet-${row.address}`;
+          const qrUid = `wallet-qr-${row.address.replace(/[^a-zA-Z0-9]/g, '')}`;
+          return (
+            <div className={styles.actionsCell}>
+              <Button
+                size='sm'
+                color='link'
+                title={
+                  copiedKey === copyKey
+                    ? I18n.t('containers.wallet.addressBookPage.copied')
+                    : I18n.t('containers.wallet.addressBookPage.copy')
+                }
+                onClick={() => handleCopy(copyKey, row.address)}
+                data-testid={`wallet-addr-copy-${row.address}`}
+              >
+                <MdContentCopy />
+              </Button>
+              <QrCode
+                value={row.address}
+                uid={qrUid}
+                qrClass={styles.qrPopoverCanvas}
+              />
+              <Button
+                size='sm'
+                color='link'
+                title={I18n.t('containers.wallet.addressBookPage.editLabel')}
+                onClick={() => openEditWalletLabelModal(row)}
+                data-testid={`wallet-addr-edit-${row.address}`}
+              >
+                <MdEdit />
+              </Button>
+              {row.isHidden ? (
+                <Button
+                  size='sm'
+                  color='link'
+                  title={I18n.t(
+                    'containers.wallet.addressBookPage.restoreAddress'
+                  )}
+                  onClick={() => handleRestoreWalletAddress(row.address)}
+                  data-testid={`wallet-addr-restore-${row.address}`}
+                >
+                  <MdVisibility />
+                </Button>
+              ) : (
+                <Button
+                  size='sm'
+                  color='link'
+                  className={
+                    row.tokenBalances.length > 0 ? 'text-muted' : 'text-danger'
+                  }
+                  disabled={row.tokenBalances.length > 0}
+                  title={
+                    row.tokenBalances.length > 0
+                      ? I18n.t(
+                          'containers.wallet.addressBookPage.cannotHideWithBalance'
+                        )
+                      : I18n.t('containers.wallet.addressBookPage.hideAddress')
+                  }
+                  onClick={() => setHideTarget(row)}
+                  data-testid={`wallet-addr-hide-${row.address}`}
+                >
+                  <MdVisibilityOff />
+                </Button>
+              )}
+            </div>
+          );
+        },
+      },
+    ],
+    [
+      copiedKey,
+      handleCopy,
+      openEditWalletLabelModal,
+      handleRestoreWalletAddress,
+    ]
+  );
+
+  const contactColumns = useMemo<DataTableColumn<AddressBookEntry>[]>(
+    () => [
+      {
+        key: 'label',
+        header: I18n.t('containers.wallet.addressBookPage.label'),
+        sortable: true,
+        sortValue: (row) => row.label,
+        filterType: 'text',
+        filterValue: (row) => row.label,
+        render: (row) => <span className='font-weight-bold'>{row.label}</span>,
+      },
+      {
+        key: 'address',
+        header: I18n.t('containers.wallet.addressBookPage.address'),
+        sortable: true,
+        sortValue: (row) => row.address,
+        filterType: 'text',
+        filterValue: (row) => row.address,
+        render: (row) => <span className={styles.mono}>{row.address}</span>,
+      },
+      {
+        key: 'format',
+        header: I18n.t('containers.wallet.addressBookPage.format'),
+        sortable: true,
+        sortValue: (row) =>
+          getAddressFormatLabel(detectAddressFormat(row.address)),
+        filterType: 'select',
+        filterOptions: [
+          { value: 'Bech32', label: 'Bech32' },
+          { value: 'P2SH', label: 'P2SH' },
+          { value: 'Legacy', label: 'Legacy' },
+        ],
+        filterValue: (row) =>
+          getAddressFormatLabel(detectAddressFormat(row.address)),
+        render: (row) =>
+          renderFormatBadge(row.address) || <span className='text-muted'>—</span>,
+      },
+      {
+        key: 'note',
+        header: I18n.t('containers.wallet.addressBookPage.note'),
+        sortable: true,
+        sortValue: (row) => row.note || '',
+        filterType: 'text',
+        filterValue: (row) => row.note || '',
+        render: (row) => (
+          <span className='text-muted small'>{row.note || '—'}</span>
+        ),
+      },
+      {
+        key: 'actions',
+        header: I18n.t('containers.wallet.addressBookPage.actions'),
+        align: 'right',
+        render: (row) => {
+          const copyKey = `contact-${row.id}`;
+          return (
+            <div className={styles.actionsCell}>
+              <Button
+                size='sm'
+                color='link'
+                title={
+                  copiedKey === copyKey
+                    ? I18n.t('containers.wallet.addressBookPage.copied')
+                    : I18n.t('containers.wallet.addressBookPage.copy')
+                }
+                onClick={() => handleCopy(copyKey, row.address)}
+                data-testid={`address-book-copy-${row.id}`}
+              >
+                <MdContentCopy />
+              </Button>
+              <Button
+                size='sm'
+                color='link'
+                title={I18n.t('containers.wallet.addressBookPage.edit')}
+                onClick={() => openEditModal(row)}
+                data-testid={`address-book-edit-${row.id}`}
+              >
+                <MdEdit />
+              </Button>
+              <Button
+                size='sm'
+                color='link'
+                className='text-danger'
+                title={I18n.t('containers.wallet.addressBookPage.delete')}
+                onClick={() => setDeleteTarget(row)}
+                data-testid={`address-book-delete-${row.id}`}
+              >
+                <MdDelete />
+              </Button>
+            </div>
+          );
+        },
+      },
+    ],
+    [copiedKey, handleCopy, openEditModal]
+  );
 
   return (
     <div className='main-wrapper'>
@@ -220,144 +701,400 @@ const AddressBookPage: React.FunctionComponent = () => {
           </span>
         </Button>
         <h1>{I18n.t('containers.wallet.addressBookPage.title')}</h1>
-        <div className='btn-group'>
-          <Button
-            color='primary'
-            onClick={openAddModal}
-            className='d-inline-flex align-items-center text-nowrap mr-3 mb-2'
-            data-testid='address-book-add-btn'
-          >
-            <MdAdd className='mr-1 flex-shrink-0' />
-            <span>{I18n.t('containers.wallet.addressBookPage.addAddress')}</span>
-          </Button>
+        <div className='d-flex align-items-center gap-2'>
+          {activeTab === 'mine' ? (
+            <>
+              <Button
+                color='primary'
+                onClick={openNewWalletModal}
+                className={`d-inline-flex align-items-center text-nowrap ${styles.primaryBtn}`}
+                data-testid='address-book-new-wallet-addr-btn'
+              >
+                <MdAdd className='mr-1 flex-shrink-0' />
+                <span>
+                  {I18n.t('containers.wallet.addressBookPage.newWalletAddress')}
+                </span>
+              </Button>
+              <Button
+                color='link'
+                onClick={fetchOwnAddresses}
+                disabled={isLoadingWallet}
+                className='d-inline-flex align-items-center text-nowrap'
+                data-testid='address-book-refresh-btn'
+              >
+                <MdRefresh className='mr-1 flex-shrink-0' />
+                <span>
+                  {I18n.t('containers.wallet.addressBookPage.refresh')}
+                </span>
+              </Button>
+            </>
+          ) : (
+            <Button
+              color='primary'
+              onClick={openAddModal}
+              className={`d-inline-flex align-items-center text-nowrap ${styles.primaryBtn}`}
+              data-testid='address-book-add-btn'
+            >
+              <MdAdd className='mr-1 flex-shrink-0' />
+              <span>
+                {I18n.t('containers.wallet.addressBookPage.addAddress')}
+              </span>
+            </Button>
+          )}
         </div>
       </Header>
 
       <div className='content'>
         <section>
-          <Row className='mb-3 align-items-center'>
-            <Col md={6}>
-              <InputGroup>
-                <InputGroupText>
-                  <MdSearch />
-                </InputGroupText>
-                <Input
-                  type='text'
-                  placeholder={I18n.t(
-                    'containers.wallet.addressBookPage.searchPlaceholder'
-                  )}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  data-testid='address-book-search-input'
-                />
-              </InputGroup>
-            </Col>
-            <Col md={6} className='text-md-right text-muted small mt-2 mt-md-0'>
-              {I18n.t('containers.wallet.addressBookPage.networkScope')}:{' '}
-              <strong data-testid='address-book-network-scope'>
-                {networkScope}
-              </strong>
-            </Col>
-          </Row>
-
-          <Card>
-            <CardBody className='p-0'>
-              {filteredEntries.length === 0 ? (
-                <div
-                  className='text-center text-muted p-5'
-                  data-testid='address-book-empty-state'
-                >
-                  <p className='mb-0'>
-                    {entries.length === 0
-                      ? I18n.t('containers.wallet.addressBookPage.emptyList')
-                      : I18n.t('containers.wallet.addressBookPage.noMatches')}
-                  </p>
+          {/* Summary / Tab Cards */}
+          <div className={styles.summaryRow}>
+            <Card
+              className={`${styles.summaryCard} ${styles.summaryCardClickable} ${
+                activeTab === 'mine' ? styles.summaryCardActive : ''
+              }`}
+              onClick={() => setActiveTab('mine')}
+              role='button'
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveTab('mine');
+                }
+              }}
+              data-testid='address-book-tab-mine'
+            >
+              <CardBody>
+                <div className={styles.summaryLabel}>
+                  {I18n.t('containers.wallet.addressBookPage.myAddresses')}
                 </div>
-              ) : (
-                <Table responsive hover className='mb-0'>
-                  <thead>
-                    <tr>
-                      <th>{I18n.t('containers.wallet.addressBookPage.label')}</th>
-                      <th>
-                        {I18n.t('containers.wallet.addressBookPage.address')}
-                      </th>
-                      <th>{I18n.t('containers.wallet.addressBookPage.note')}</th>
-                      <th className='text-right'>
-                        {I18n.t('containers.wallet.addressBookPage.actions')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredEntries.map((entry) => (
-                      <tr
-                        key={entry.id}
-                        data-testid={`address-book-row-${entry.id}`}
-                        data-address={entry.address}
-                      >
-                        <td className='align-middle font-weight-bold'>
-                          {entry.label}
-                        </td>
-                        <td className='align-middle text-monospace small'>
-                          {entry.address}
-                        </td>
-                        <td className='align-middle text-muted small'>
-                          {entry.note || '—'}
-                        </td>
-                        <td className='align-middle text-right text-nowrap'>
-                          <Button
-                            size='sm'
-                            color='link'
-                            title={
-                              copiedId === entry.id
-                                ? I18n.t(
-                                    'containers.wallet.addressBookPage.copied'
-                                  )
-                                : I18n.t(
-                                    'containers.wallet.addressBookPage.copy'
-                                  )
-                            }
-                            onClick={() => handleCopy(entry)}
-                            data-testid={`address-book-copy-${entry.id}`}
-                          >
-                            <MdContentCopy />
-                          </Button>
-                          <Button
-                            size='sm'
-                            color='link'
-                            title={I18n.t(
-                              'containers.wallet.addressBookPage.edit'
-                            )}
-                            onClick={() => openEditModal(entry)}
-                            data-testid={`address-book-edit-${entry.id}`}
-                          >
-                            <MdEdit />
-                          </Button>
-                          <Button
-                            size='sm'
-                            color='link'
-                            className='text-danger'
-                            title={I18n.t(
-                              'containers.wallet.addressBookPage.delete'
-                            )}
-                            onClick={() => setDeleteTarget(entry)}
-                            data-testid={`address-book-delete-${entry.id}`}
-                          >
-                            <MdDelete />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
+                <div className={styles.summaryValue}>
+                  {visibleWalletAddresses.length}
+                  {hiddenWalletCount > 0 && (
+                    <span className={styles.summarySub}>
+                      {`(+${hiddenWalletCount} ${I18n.t(
+                        'containers.wallet.addressBookPage.hiddenCountSuffix'
+                      )})`}
+                    </span>
+                  )}
+                </div>
+              </CardBody>
+            </Card>
+
+            <Card
+              className={`${styles.summaryCard} ${styles.summaryCardClickable} ${
+                activeTab === 'contacts' ? styles.summaryCardActive : ''
+              }`}
+              onClick={() => setActiveTab('contacts')}
+              role='button'
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveTab('contacts');
+                }
+              }}
+              data-testid='address-book-tab-contacts'
+            >
+              <CardBody>
+                <div className={styles.summaryLabel}>
+                  {I18n.t('containers.wallet.addressBookPage.contacts')}
+                </div>
+                <div className={styles.summaryValue}>{entries.length}</div>
+              </CardBody>
+            </Card>
+
+            <Card className={styles.summaryCard}>
+              <CardBody>
+                <div className={styles.summaryLabel}>
+                  {I18n.t('containers.wallet.addressBookPage.networkScope')}
+                </div>
+                <div
+                  className={styles.summaryValue}
+                  data-testid='address-book-network-scope'
+                >
+                  {networkScope}
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          {activeTab === 'mine' && createdAddressBanner && (
+            <Alert
+              color='success'
+              toggle={() => setCreatedAddressBanner('')}
+              data-testid='address-book-created-banner'
+            >
+              <div className='font-weight-bold mb-1'>
+                {I18n.t('containers.wallet.addressBookPage.walletAddressCreated')}
+              </div>
+              <div className='d-flex align-items-center flex-wrap gap-2'>
+                <span className={styles.mono}>{createdAddressBanner}</span>
+                <Button
+                  size='sm'
+                  color='link'
+                  className='p-0'
+                  onClick={() =>
+                    handleCopy('created-banner', createdAddressBanner)
+                  }
+                >
+                  <MdContentCopy className='mr-1' />
+                  {copiedKey === 'created-banner'
+                    ? I18n.t('containers.wallet.addressBookPage.copied')
+                    : I18n.t('containers.wallet.addressBookPage.copy')}
+                </Button>
+              </div>
+            </Alert>
+          )}
+
+          {activeTab === 'mine' && walletError && (
+            <Alert color='warning' data-testid='address-book-wallet-error'>
+              {I18n.t('containers.wallet.addressBookPage.walletLoadError')}:{' '}
+              {walletError}
+            </Alert>
+          )}
+
+          {activeTab === 'mine' ? (
+            <>
+              {hiddenWalletCount > 0 && (
+                <div className={styles.hiddenToggleBar}>
+                  <Button
+                    size='sm'
+                    color='link'
+                    onClick={() => setShowHidden((prev) => !prev)}
+                    data-testid='address-book-toggle-hidden-btn'
+                  >
+                    {showHidden ? (
+                      <>
+                        <MdVisibilityOff className='mr-1' />
+                        {I18n.t('containers.wallet.addressBookPage.hideHidden')}
+                      </>
+                    ) : (
+                      <>
+                        <MdVisibility className='mr-1' />
+                        {`${I18n.t(
+                          'containers.wallet.addressBookPage.showHidden'
+                        )} (${hiddenWalletCount})`}
+                      </>
+                    )}
+                  </Button>
+                </div>
               )}
-            </CardBody>
-          </Card>
+              <DataTable<WalletAddressEntry>
+                data={displayedWalletAddresses}
+                columns={walletColumns}
+                rowKey={(row) => row.address}
+                isLoading={isLoadingWallet}
+                emptyMessage={I18n.t(
+                  'containers.wallet.addressBookPage.emptyWalletAddresses'
+                )}
+                emptyAction={
+                  <Button
+                    color='primary'
+                    size='sm'
+                    className={styles.primaryBtn}
+                    onClick={openNewWalletModal}
+                    data-testid='address-book-empty-new-wallet-btn'
+                  >
+                    <MdAdd className='mr-1' />
+                    {I18n.t('containers.wallet.addressBookPage.newWalletAddress')}
+                  </Button>
+                }
+                searchableText={(row) =>
+                  [
+                    row.label,
+                    row.address,
+                    getAddressFormatLabel(detectAddressFormat(row.address)),
+                    ...row.tokenBalances,
+                  ].join(' ')
+                }
+                searchPlaceholder={I18n.t(
+                  'containers.wallet.addressBookPage.searchWalletPlaceholder'
+                )}
+                testIdPrefix='wallet-addresses'
+              />
+            </>
+          ) : (
+            <DataTable<AddressBookEntry>
+              data={entries}
+              columns={contactColumns}
+              rowKey={(row) => row.id}
+              emptyMessage={I18n.t(
+                'containers.wallet.addressBookPage.emptyList'
+              )}
+              emptyAction={
+                <Button
+                  color='primary'
+                  size='sm'
+                  className={styles.primaryBtn}
+                  onClick={openAddModal}
+                  data-testid='address-book-empty-add-btn'
+                >
+                  <MdAdd className='mr-1' />
+                  {I18n.t('containers.wallet.addressBookPage.addAddress')}
+                </Button>
+              }
+              searchableText={(row) =>
+                [
+                  row.label,
+                  row.address,
+                  getAddressFormatLabel(detectAddressFormat(row.address)),
+                  row.note || '',
+                ].join(' ')
+              }
+              searchPlaceholder={I18n.t(
+                'containers.wallet.addressBookPage.searchPlaceholder'
+              )}
+              testIdPrefix='address-book'
+            />
+          )}
         </section>
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* New Wallet Address Modal */}
+      <Modal isOpen={isNewWalletOpen} toggle={closeNewWalletModal} centered>
+        <Form onSubmit={handleCreateWalletAddress}>
+          <ModalHeader toggle={closeNewWalletModal}>
+            {I18n.t('containers.wallet.addressBookPage.newWalletAddressTitle')}
+          </ModalHeader>
+          <ModalBody>
+            {newWalletFormError && (
+              <Alert color='danger'>{newWalletFormError}</Alert>
+            )}
+            <p className='text-muted small'>
+              {I18n.t('containers.wallet.addressBookPage.newWalletAddressHint')}
+            </p>
+            <FormGroup className='mb-0'>
+              <Label for='walletNewAddressLabel'>
+                {I18n.t('containers.wallet.addressBookPage.labelOptional')}
+              </Label>
+              <Input
+                id='walletNewAddressLabel'
+                type='text'
+                value={newWalletLabel}
+                maxLength={ADDRESS_BOOK_LABEL_MAX_LENGTH + 10}
+                placeholder={I18n.t(
+                  'containers.wallet.addressBookPage.labelPlaceholder'
+                )}
+                onChange={(e) => {
+                  setNewWalletLabel(e.target.value);
+                  setNewWalletLabelError('');
+                }}
+                invalid={Boolean(newWalletLabelError)}
+                data-testid='wallet-addr-new-label-input'
+              />
+              {newWalletLabelError && (
+                <div
+                  className='text-danger small mt-1'
+                  role='alert'
+                  data-testid='wallet-addr-new-label-error'
+                >
+                  {newWalletLabelError}
+                </div>
+              )}
+            </FormGroup>
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              color='link'
+              type='button'
+              onClick={closeNewWalletModal}
+              disabled={isCreatingWalletAddr}
+            >
+              {I18n.t('containers.wallet.addressBookPage.cancel')}
+            </Button>
+            <Button
+              color='primary'
+              type='submit'
+              disabled={isCreatingWalletAddr}
+              data-testid='wallet-addr-create-submit'
+            >
+              {isCreatingWalletAddr ? (
+                <Spinner size='sm' />
+              ) : (
+                I18n.t('containers.wallet.addressBookPage.createAddress')
+              )}
+            </Button>
+          </ModalFooter>
+        </Form>
+      </Modal>
+
+      {/* Edit Wallet Address Label Modal */}
+      <Modal
+        isOpen={Boolean(editingWalletAddr)}
+        toggle={closeEditWalletLabelModal}
+        centered
+      >
+        <Form onSubmit={handleSaveWalletLabel}>
+          <ModalHeader toggle={closeEditWalletLabelModal}>
+            {I18n.t('containers.wallet.addressBookPage.editLabelTitle')}
+          </ModalHeader>
+          <ModalBody>
+            {editWalletFormError && (
+              <Alert color='danger'>{editWalletFormError}</Alert>
+            )}
+            {editingWalletAddr && (
+              <div className='border rounded p-2 bg-light mb-3'>
+                <div className={styles.mono}>{editingWalletAddr.address}</div>
+              </div>
+            )}
+            <FormGroup className='mb-0'>
+              <Label for='walletEditAddressLabel'>
+                {I18n.t('containers.wallet.addressBookPage.labelOptional')}
+              </Label>
+              <Input
+                id='walletEditAddressLabel'
+                type='text'
+                value={editWalletLabel}
+                maxLength={ADDRESS_BOOK_LABEL_MAX_LENGTH + 10}
+                placeholder={I18n.t(
+                  'containers.wallet.addressBookPage.labelPlaceholder'
+                )}
+                onChange={(e) => {
+                  setEditWalletLabel(e.target.value);
+                  setEditWalletLabelError('');
+                }}
+                invalid={Boolean(editWalletLabelError)}
+                data-testid='wallet-addr-edit-label-input'
+              />
+              {editWalletLabelError && (
+                <div
+                  className='text-danger small mt-1'
+                  role='alert'
+                  data-testid='wallet-addr-edit-label-error'
+                >
+                  {editWalletLabelError}
+                </div>
+              )}
+            </FormGroup>
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              color='link'
+              type='button'
+              onClick={closeEditWalletLabelModal}
+              disabled={isSavingWalletLabel}
+            >
+              {I18n.t('containers.wallet.addressBookPage.cancel')}
+            </Button>
+            <Button
+              color='primary'
+              type='submit'
+              disabled={isSavingWalletLabel}
+              data-testid='wallet-addr-edit-submit'
+            >
+              {isSavingWalletLabel ? (
+                <Spinner size='sm' />
+              ) : (
+                I18n.t('containers.wallet.addressBookPage.save')
+              )}
+            </Button>
+          </ModalFooter>
+        </Form>
+      </Modal>
+
+      {/* Add / Edit Contact Modal */}
       <Modal isOpen={isFormOpen} toggle={closeFormModal} centered>
-        <Form onSubmit={handleSave}>
+        <Form onSubmit={handleSaveContact}>
           <ModalHeader toggle={closeFormModal}>
             {editingEntry
               ? I18n.t('containers.wallet.addressBookPage.editAddress')
@@ -472,7 +1209,44 @@ const AddressBookPage: React.FunctionComponent = () => {
         </Form>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
+      {/* Hide Own Wallet Address Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(hideTarget)}
+        toggle={() => setHideTarget(null)}
+        centered
+      >
+        <ModalHeader toggle={() => setHideTarget(null)}>
+          {I18n.t('containers.wallet.addressBookPage.hideConfirmTitle')}
+        </ModalHeader>
+        <ModalBody>
+          <p>
+            {I18n.t('containers.wallet.addressBookPage.hideConfirmMessage')}
+          </p>
+          {hideTarget && (
+            <div className='border rounded p-2 bg-light'>
+              <div className='font-weight-bold'>
+                {hideTarget.label ||
+                  I18n.t('containers.wallet.addressBookPage.unlabeled')}
+              </div>
+              <div className={styles.mono}>{hideTarget.address}</div>
+            </div>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <Button color='link' onClick={() => setHideTarget(null)}>
+            {I18n.t('containers.wallet.addressBookPage.cancel')}
+          </Button>
+          <Button
+            color='danger'
+            onClick={confirmHideWalletAddress}
+            data-testid='wallet-addr-confirm-hide-btn'
+          >
+            {I18n.t('containers.wallet.addressBookPage.hideAddress')}
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Delete Contact Confirmation Modal */}
       <Modal
         isOpen={Boolean(deleteTarget)}
         toggle={() => setDeleteTarget(null)}

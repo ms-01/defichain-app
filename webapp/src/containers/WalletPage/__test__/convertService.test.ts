@@ -20,7 +20,7 @@ const makeRpcState = (baseState: any) => ({
 });
 
 describe('Convert service helpers', () => {
-  let postMock: ReturnType<typeof vi.fn>;
+  let postMock: ReturnType<typeof vi.fn<(url: string, body: any) => Promise<any>>>;
   let accountsResponse: any[];
   let blockCounter = 0;
 
@@ -47,6 +47,15 @@ describe('Convert service helpers', () => {
           return ok(blockHash);
         case 'getbalance':
           return ok(10);
+        case 'listreceivedbyaddress':
+          return ok([
+            {
+              address: 'bcrt1qaddr1',
+              label: 'Main',
+              amount: 10,
+              confirmations: 1,
+            },
+          ]);
         case 'getnewaddress':
           return ok('bcrt1qconvert000000000000000000000000000000');
         case 'listaccounts': {
@@ -108,16 +117,66 @@ describe('Convert service helpers', () => {
   const callsFor = (method: string) =>
     postMock.mock.calls.filter((call) => call[1]?.method === method);
 
-  it('convertUtxosToAccount generates address and calls utxostoaccount', async () => {
+  it('convertUtxosToAccount uses existing wallet address and never calls getnewaddress', async () => {
     const txid = await service.convertUtxosToAccount(new BigNumber('3.25'));
     expect(txid).toBe('a'.repeat(64));
-    expect(callsFor('getnewaddress')).toHaveLength(1);
+    expect(callsFor('getnewaddress')).toHaveLength(0);
     expect(callsFor('utxostoaccount')).toHaveLength(1);
     expect(callsFor('utxostoaccount')[0][1].params).toEqual([
       {
-        bcrt1qconvert000000000000000000000000000000: '3.25000000@DFI',
+        bcrt1qaddr1: '3.25000000@DFI',
       },
     ]);
+  });
+
+  it('convertUtxosToAccount uses explicit targetAddress without calling getnewaddress', async () => {
+    const txid = await service.convertUtxosToAccount(
+      new BigNumber('1.5'),
+      'bcrt1qexplicit0000000000000000000000000000'
+    );
+    expect(txid).toBe('a'.repeat(64));
+    expect(callsFor('getnewaddress')).toHaveLength(0);
+    expect(callsFor('utxostoaccount')[0][1].params).toEqual([
+      {
+        bcrt1qexplicit0000000000000000000000000000: '1.50000000@DFI',
+      },
+    ]);
+  });
+
+  it('convertUtxosToAccount throws clearly when wallet has no existing address', async () => {
+    const origImpl = postMock.getMockImplementation()!;
+    accountsResponse = [];
+    postMock.mockImplementation((url: string, body: any) => {
+      if (body.method === 'listreceivedbyaddress') {
+        return Promise.resolve({
+          data: { result: [], error: null, id: body.id || '1' },
+        });
+      }
+      return origImpl(url, body);
+    });
+
+    await expect(
+      service.convertUtxosToAccount(new BigNumber('1'))
+    ).rejects.toThrow(/wallet address is required/i);
+    expect(callsFor('getnewaddress')).toHaveLength(0);
+    expect(callsFor('utxostoaccount')).toHaveLength(0);
+  });
+
+  it('estimateConvertFee never calls getnewaddress even when no address exists', async () => {
+    const origImpl = postMock.getMockImplementation()!;
+    accountsResponse = [];
+    postMock.mockImplementation((url: string, body: any) => {
+      if (body.method === 'listreceivedbyaddress') {
+        return Promise.resolve({
+          data: { result: [], error: null, id: body.id || '1' },
+        });
+      }
+      return origImpl(url, body);
+    });
+
+    const fee = await service.estimateConvertFee(new BigNumber('10'));
+    expect(fee.toFixed(4)).toBe('0.0001');
+    expect(callsFor('getnewaddress')).toHaveLength(0);
   });
 
   it('convertAccountToUtxos converts directly when a single address covers amount', async () => {

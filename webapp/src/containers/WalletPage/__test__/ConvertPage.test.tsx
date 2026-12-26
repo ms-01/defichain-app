@@ -20,6 +20,7 @@ const mockFetchConvertBalances = vi.fn();
 const mockEstimateConvertFee = vi.fn();
 const mockConvertUtxosToAccount = vi.fn();
 const mockConvertAccountToUtxos = vi.fn();
+const mockLoadOwnWalletAddresses = vi.fn();
 
 vi.mock('../service', async () => {
   const actual = await vi.importActual<any>('../service');
@@ -27,12 +28,20 @@ vi.mock('../service', async () => {
     ...actual,
     DEFAULT_CONVERT_FEE: new BigNumber('0.0001'),
     fetchConvertBalances: () => mockFetchConvertBalances(),
-    estimateConvertFee: (utxoDfi?: BigNumber) =>
-      mockEstimateConvertFee(utxoDfi),
-    convertUtxosToAccount: (amount: BigNumber) =>
-      mockConvertUtxosToAccount(amount),
+    estimateConvertFee: (utxoDfi?: BigNumber, probeAddress?: string) =>
+      mockEstimateConvertFee(utxoDfi, probeAddress),
+    convertUtxosToAccount: (amount: BigNumber, targetAddress?: string) =>
+      mockConvertUtxosToAccount(amount, targetAddress),
     convertAccountToUtxos: (amount: BigNumber, onConsolidating?: () => void) =>
       mockConvertAccountToUtxos(amount, onConsolidating),
+  };
+});
+
+vi.mock('../addressBookService', async () => {
+  const actual = await vi.importActual<any>('../addressBookService');
+  return {
+    ...actual,
+    loadOwnWalletAddresses: () => mockLoadOwnWalletAddresses(),
   };
 });
 
@@ -84,6 +93,18 @@ describe('ConvertPage', () => {
     mockEstimateConvertFee.mockResolvedValue(new BigNumber('0.0001'));
     mockConvertUtxosToAccount.mockResolvedValue('a'.repeat(64));
     mockConvertAccountToUtxos.mockResolvedValue('b'.repeat(64));
+    mockLoadOwnWalletAddresses.mockResolvedValue({
+      addresses: [
+        {
+          address: 'bcrt1qownwalletaddress000000000000000000000',
+          label: 'Primary',
+          receivedAmount: 10,
+          tokenBalances: [],
+          source: 'receiving',
+        },
+      ],
+      error: '',
+    });
   });
 
   it('renders UTXO -> Token by default and toggles to Token -> UTXO', async () => {
@@ -200,6 +221,9 @@ describe('ConvertPage', () => {
     expect(mockConvertUtxosToAccount.mock.calls[0][0].toFixed(8)).toBe(
       '3.00000000'
     );
+    expect(mockConvertUtxosToAccount.mock.calls[0][1]).toBe(
+      'bcrt1qownwalletaddress000000000000000000000'
+    );
     expect(screen.getByTestId('convert-txhash').textContent).toBe(
       'a'.repeat(64)
     );
@@ -256,6 +280,30 @@ describe('ConvertPage', () => {
     expect(screen.getByTestId('convert-error').textContent).toContain(
       '0.00010000'
     );
+    expect(
+      (screen.getByTestId('convert-continue-btn') as HTMLButtonElement).disabled
+    ).toBe(true);
+  });
+
+  it('shows warning and blocks UTXO -> Token conversion when no own wallet address exists', async () => {
+    mockLoadOwnWalletAddresses.mockResolvedValue({
+      addresses: [],
+      error: '',
+    });
+    renderConvertPage('en');
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('convert-no-address-warning')
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByTestId('convert-open-address-book-btn')
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('convert-amount-input'), {
+      target: { value: '2' },
+    });
     expect(
       (screen.getByTestId('convert-continue-btn') as HTMLButtonElement).disabled
     ).toBe(true);

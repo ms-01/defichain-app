@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
@@ -21,11 +21,23 @@ vi.mock('../../../utils/utility', async () => {
   };
 });
 
+const mockLoadOwnWalletAddresses = vi.fn();
+
+vi.mock('../addressBookService', async () => {
+  const actual = await vi.importActual<any>('../addressBookService');
+  return {
+    ...actual,
+    loadOwnWalletAddresses: (...args: any[]) =>
+      mockLoadOwnWalletAddresses(...args),
+  };
+});
+
 import AddressBookPickerModal from '../components/AddressBookPage/AddressBookPickerModal';
 import { addAddressBookEntry } from '../addressBookService';
 
 const ADDR_1 = 'bcrt1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh';
 const ADDR_2 = 'bcrt1q9vza2e8x573nczrlzms0wvx3gsq29h8v4n0f2u';
+const OWN_ADDR_1 = 'bcrt1qm8afjayussf0uryqf66ppng0p47l6ml09uj28g';
 
 const makeStore = (locale = 'en') => {
   const store = configureStore({
@@ -44,6 +56,19 @@ describe('AddressBookPickerModal', () => {
   beforeEach(() => {
     localStorage.clear();
     setLocale('en');
+    mockLoadOwnWalletAddresses.mockReset();
+    mockLoadOwnWalletAddresses.mockResolvedValue({
+      addresses: [
+        {
+          address: OWN_ADDR_1,
+          label: 'My Vault Owner',
+          receivedAmount: 10,
+          tokenBalances: ['50.00 DUSD'],
+          source: 'receiving',
+        },
+      ],
+      error: '',
+    });
   });
 
   it('shows empty state when no address book entries exist', () => {
@@ -64,7 +89,7 @@ describe('AddressBookPickerModal', () => {
     expect(screen.getByTestId('address-book-picker-empty')).toBeInTheDocument();
   });
 
-  it('filters entries by search query and invokes onSelect when clicked', () => {
+  it('filters contact entries by search query and invokes onSelect when clicked', () => {
     addAddressBookEntry(
       { label: 'Alice Treasury', address: ADDR_1, note: 'cold storage' },
       'regtest'
@@ -103,6 +128,39 @@ describe('AddressBookPickerModal', () => {
       expect.objectContaining({
         label: 'Bob Operations',
         address: ADDR_2,
+      })
+    );
+  });
+
+  it('allows switching to My Addresses tab and selecting an own wallet address', async () => {
+    const onSelect = vi.fn();
+    render(
+      <Provider store={makeStore()}>
+        <MemoryRouter>
+          <AddressBookPickerModal
+            isOpen
+            onClose={vi.fn()}
+            onSelect={onSelect}
+          />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('address-book-picker-tab-mine')
+      ).toHaveTextContent('(1)');
+    });
+
+    fireEvent.click(screen.getByTestId('address-book-picker-tab-mine'));
+    expect(screen.getByText('My Vault Owner')).toBeInTheDocument();
+    expect(screen.getByText('50.00 DUSD')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('My Vault Owner'));
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: 'My Vault Owner',
+        address: OWN_ADDR_1,
       })
     );
   });

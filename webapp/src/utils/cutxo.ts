@@ -23,7 +23,13 @@ export const construct = async ({
     throw new Error('No suitable UTXO found');
   }
 
-  const address = await rpcClient.getNewAddress('');
+  const existingAddress = unspent
+    .find((u) => typeof u?.address === 'string' && u.address.trim())
+    ?.address?.trim();
+  if (!existingAddress) {
+    throw new Error('No wallet address found for UTXO consolidation');
+  }
+  const address = existingAddress;
 
   let amount;
   let fee;

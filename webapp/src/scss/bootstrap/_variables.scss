@@ -67,14 +67,16 @@ $colors: map-merge(
 );
 
 $primary: $dfi-pink;
-$secondary: $gray-600;
+// Bootstrap 5 computes --bs-*-rgb via to-rgb() which drops the alpha channel;
+// opaque hex values prevent rgba(0,0,0,alpha) from turning .bg-light/.bg-secondary pitch black.
+$secondary: #6c757d;
 $success: $green;
 $info: $cyan;
 $warning: $yellow;
 $danger: $red;
-$light: $gray-100;
-$dark: $gray-800;
-$disabled: $gray-400;
+$light: #f4f3f6;
+$dark: #212529;
+$disabled: #adb5bd;
 
 $theme-colors: ();
 // stylelint-disable-next-line scss/dollar-variable-default

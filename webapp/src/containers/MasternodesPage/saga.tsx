@@ -85,9 +85,9 @@ export function* fetchMasterNodes() {
   }
 }
 
-export function* createMasterNodes() {
+export function* createMasterNodes(action) {
   try {
-    const data = yield call(handelCreateMasterNodes);
+    const data = yield call(handelCreateMasterNodes, action?.payload);
     yield put({ type: createMasterNodeSuccess.type, payload: { ...data } });
   } catch (e) {
     const message = remapNodeError(getErrorMessage(e));

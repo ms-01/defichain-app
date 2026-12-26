@@ -55,6 +55,8 @@ import {
 } from '../../app/service';
 import { IPCResponseModel } from '@defi_types/common';
 import { PaymentRequestModel } from '@defi_types/rpcConfig';
+import { readHiddenWalletAddresses } from './hiddenAddressStore';
+import lruCache from '../../utils/lruCache';
 import store from '../../app/rootStore';
 import { uid } from 'uid';
 import { uniqBy } from 'lodash';
@@ -852,10 +854,133 @@ export const startBackupViaExitModal = async () => {
   }
 };
 
+export interface WalletHotSwitchRpcClient {
+  listWallets: () => Promise<string[]>;
+  loadWallet: (filename: string) => Promise<{ name: string; warning?: string }>;
+  unloadWallet: (walletName: string) => Promise<void>;
+}
+
+/**
+ * Unloads every loaded wallet except `keepWalletName` so that single-wallet
+ * RPC calls to `/` route immediately to the newly created/loaded wallet
+ * without restarting defid.
+ */
+export const hotSwitchToLoadedWallet = async (
+  keepWalletName: string,
+  rpcClient: WalletHotSwitchRpcClient = new RpcClient()
+): Promise<boolean> => {
+  try {
+    const loaded = await rpcClient.listWallets();
+    if (!Array.isArray(loaded) || !loaded.includes(keepWalletName)) {
+      log.info(
+        `hotSwitchToLoadedWallet: target "${keepWalletName}" not in loaded wallets (${JSON.stringify(
+          loaded
+        )})`,
+        'hotSwitchToLoadedWallet'
+      );
+      return false;
+    }
+
+    for (const walletName of loaded) {
+      if (walletName !== keepWalletName) {
+        await rpcClient.unloadWallet(walletName);
+      }
+    }
+
+    const remaining = await rpcClient.listWallets();
+    if (remaining.length !== 1 || remaining[0] !== keepWalletName) {
+      log.info(
+        `hotSwitchToLoadedWallet: unexpected remaining wallets ${JSON.stringify(
+          remaining
+        )}`,
+        'hotSwitchToLoadedWallet'
+      );
+      return false;
+    }
+
+    lruCache.clear();
+    log.info(
+      `Hot-switched active wallet to "${keepWalletName}" without restarting node`,
+      'hotSwitchToLoadedWallet'
+    );
+    return true;
+  } catch (error: any) {
+    log.error(
+      `hotSwitchToLoadedWallet failed, falling back to node restart: ${getErrorMessage(
+        error
+      )}`,
+      'hotSwitchToLoadedWallet'
+    );
+    return false;
+  }
+};
+
+/**
+ * Hot-switches defid to an existing wallet file or directory using loadwallet +
+ * unloadwallet. Returns true on success, or false so callers can fall back to
+ * a full node restart.
+ */
+export const hotSwitchToWalletFile = async (
+  walletFilePath: string,
+  rpcClient: WalletHotSwitchRpcClient = new RpcClient()
+): Promise<boolean> => {
+  const target = String(walletFilePath || '').trim();
+  if (!target) {
+    return false;
+  }
+
+  try {
+    const loadedBefore = await rpcClient.listWallets();
+    const candidates = [target];
+    const stripped = target.replace(/[\\/]+wallet\.dat$/i, '');
+    if (stripped && stripped !== target) {
+      candidates.push(stripped);
+    }
+
+    // Already the sole loaded wallet?
+    if (loadedBefore.length === 1 && candidates.includes(loadedBefore[0])) {
+      lruCache.clear();
+      return true;
+    }
+
+    let loadedName: string | null = null;
+    for (const candidate of candidates) {
+      try {
+        const res = await rpcClient.loadWallet(candidate);
+        if (res && typeof res.name === 'string') {
+          loadedName = res.name;
+          break;
+        }
+      } catch (err: any) {
+        const msg = String(getErrorMessage(err) || err?.message || '').toLowerCase();
+        // Already loaded under another alias
+        if (msg.includes('already loaded') && loadedBefore.length === 1) {
+          lruCache.clear();
+          return true;
+        }
+      }
+    }
+
+    if (loadedName === null) {
+      return false;
+    }
+
+    return await hotSwitchToLoadedWallet(loadedName, rpcClient);
+  } catch (error: any) {
+    log.error(
+      `hotSwitchToWalletFile failed, falling back to node restart: ${getErrorMessage(
+        error
+      )}`,
+      'hotSwitchToWalletFile'
+    );
+    return false;
+  }
+};
+
 export const createNewWallet = async (
   passphrase: string,
   network: string
-): Promise<IPCResponseModel<string>> => {
+): Promise<IPCResponseModel<string> & { walletName?: string }> => {
   try {
     const ipcRenderer = ipcRendererFunc();
     const resp = ipcRenderer.sendSync(ON_FILE_SELECT_REQUEST, false, true);
@@ -868,7 +993,14 @@ export const createNewWallet = async (
         passphrase
       );
       if (createWalletResp.warning == null || createWalletResp.warning == '') {
-        return startRestoreViaRecent(walletPath, network);
+        const configResp = await startRestoreViaRecent(walletPath, network);
+        return {
+          ...configResp,
+          walletName:
+            typeof createWalletResp?.name === 'string'
+              ? createWalletResp.name
+              : walletDir,
+        };
       } else {
         throw new Error(createWalletResp.warning);
       }
@@ -924,8 +1056,53 @@ export const fetchConvertBalances = async (): Promise<{
   };
 };
 
+export const resolveExistingWalletAddress = async (
+  rpcClient: RpcClient = new RpcClient()
+): Promise<string> => {
+  let hiddenScope = 'main';
+  try {
+    hiddenScope = getNetworkType() || 'main';
+  } catch {
+    hiddenScope = 'main';
+  }
+  const hiddenSet = new Set(readHiddenWalletAddresses(hiddenScope));
+  try {
+    const received = await rpcClient.getListreceivedAddress(0, true);
+    if (Array.isArray(received)) {
+      const visible = received.find(
+        (item) =>
+          typeof item?.address === 'string' &&
+          item.address.trim() &&
+          !hiddenSet.has(item.address.trim())
+      );
+      if (visible?.address) {
+        return visible.address.trim();
+      }
+    }
+  } catch {
+    // Fall through to account addresses
+  }
+
+  try {
+    const accounts = await rpcClient.listMineAccountsBySymbol(100);
+    if (Array.isArray(accounts)) {
+      const first = accounts.find(
+        (acc) => typeof acc?.owner === 'string' && acc.owner.trim()
+      );
+      if (first?.owner) {
+        return first.owner.trim();
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  return '';
+};
+
 export const estimateConvertFee = async (
-  utxoDfi?: BigNumber
+  utxoDfi?: BigNumber,
+  probeAddress?: string
 ): Promise<BigNumber> => {
   try {
     const balance =
@@ -933,15 +1110,16 @@ export const estimateConvertFee = async (
     if (balance.isZero() || balance.lte(DEFAULT_CONVERT_FEE)) {
       return DEFAULT_CONVERT_FEE;
     }
-    const probeAddress = await getNewAddress('convert-fee-probe', false);
-    if (!probeAddress) {
+    const address =
+      (probeAddress || '').trim() || (await resolveExistingWalletAddress());
+    if (!address) {
       return DEFAULT_CONVERT_FEE;
     }
     const probeAmount = BigNumber.min(
       balance.minus(DEFAULT_CONVERT_FEE),
       new BigNumber(1)
     );
-    const fee = await estimateSendFee(probeAddress, probeAmount, true);
+    const fee = await estimateSendFee(address, probeAmount, true);
     return fee && fee.gt(0) ? fee : DEFAULT_CONVERT_FEE;
   } catch (err) {
     log.error(`Got error in estimateConvertFee: ${getErrorMessage(err)}`);
@@ -950,12 +1128,17 @@ export const estimateConvertFee = async (
 };
 
 export const convertUtxosToAccount = async (
-  amount: BigNumber
+  amount: BigNumber,
+  targetAddress?: string
 ): Promise<string> => {
   const rpcClient = new RpcClient();
-  const toAddress = await getNewAddress('convert', false);
+  const toAddress =
+    (targetAddress || '').trim() ||
+    (await resolveExistingWalletAddress(rpcClient));
   if (!toAddress) {
-    throw new Error('Unable to generate receiving address for conversion');
+    throw new Error(
+      'A wallet address is required to convert UTXO DFI to Token DFI. Please create an address in Address Book or Receive first.'
+    );
   }
   const txId = await rpcClient.utxosToAccount(
     toAddress,
