@@ -5,6 +5,8 @@ import settingsReducer from '../containers/SettingsPage/reducer';
 import blockchainReducer from '../containers/BlockchainPage/reducer';
 import masterNodesReducer from '../containers/MasternodesPage/reducer';
 import governanceReducer from '../containers/GovernancePage/reducer';
+import vaultsReducer from '../containers/VaultsPage/reducer';
+import auctionsReducer from '../containers/AuctionsPage/reducer';
 import tokensReducer from '../containers/TokensPage/reducer';
 import syncStatusReducer from '../containers/SyncStatus/reducer';
 import cliReducer from '../containers/ConsolePage/reducer';
@@ -21,6 +23,8 @@ export default combineReducers({
   blockchain: blockchainReducer,
   masterNodes: masterNodesReducer,
   governance: governanceReducer,
+  vaults: vaultsReducer,
+  auctions: auctionsReducer,
   tokens: tokensReducer,
   syncstatus: syncStatusReducer,
   i18n: i18nReducer as any,

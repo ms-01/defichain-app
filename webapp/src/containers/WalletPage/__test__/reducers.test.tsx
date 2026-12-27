@@ -146,12 +146,16 @@ describe('wallet slice', () => {
       expect(rootState.wallet.paymentRequests).toEqual([]);
     });
     it('should propely set paymentRequest information when fetchPaymentRequestsSuccess is made', () => {
+      const paymentRequests = payload.paymentRequests.map((p) => ({
+        ...p,
+        ismine: true,
+      }));
       const nextState = reducer(
         initialState,
-        fetchPaymentRequestsSuccess(payload.paymentRequests)
+        fetchPaymentRequestsSuccess(paymentRequests)
       );
       const rootState = { wallet: nextState };
-      expect(rootState.wallet.paymentRequests).toEqual(payload.paymentRequests);
+      expect(rootState.wallet.paymentRequests).toEqual(paymentRequests);
     });
     it('should have empty paymentRequest information when fetchPaymentRequestsfailure is made', () => {
       const nextState = reducer(initialState, fetchPaymentRequestsFailure({}));

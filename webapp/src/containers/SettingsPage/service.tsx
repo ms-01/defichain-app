@@ -26,6 +26,10 @@ import {
   SAME_AS_SYSTEM_DISPLAY,
   LIGHT_DISPLAY,
   DARK_DISPLAY,
+  MIDNIGHT_DISPLAY,
+  SIXTIES_DISPLAY,
+  MATRIX_DISPLAY,
+  UNIX_DISPLAY,
   DEFAULT_UNIT,
   DFI_UNIT_MAP,
   MAXIMUM_AMOUNT,
@@ -93,6 +97,10 @@ export const getDisplayModes = () => {
     },
     { label: 'containers.settings.light', value: LIGHT_DISPLAY },
     { label: 'containers.settings.dark', value: DARK_DISPLAY },
+    { label: 'containers.settings.midnight', value: MIDNIGHT_DISPLAY },
+    { label: 'containers.settings.sixties', value: SIXTIES_DISPLAY },
+    { label: 'containers.settings.matrix', value: MATRIX_DISPLAY },
+    { label: 'containers.settings.unix', value: UNIX_DISPLAY },
   ];
 };
 
@@ -216,6 +224,14 @@ export const disablePreLaunchStatus = () => {
     return false;
   }
   return false;
+};
+
+export const getAppConfigDisplayMode = (): string => {
+  try {
+    return PersistentStore.get(DISPLAY_MODE) || SAME_AS_SYSTEM_DISPLAY;
+  } catch {
+    return SAME_AS_SYSTEM_DISPLAY;
+  }
 };
 
 export const getAppConfigUnit = () => {

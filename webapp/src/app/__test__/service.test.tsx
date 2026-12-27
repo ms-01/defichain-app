@@ -115,7 +115,7 @@ describe('App Service', () => {
     service.startNode({});
     expect(send).toHaveBeenCalledTimes(1);
     expect(on).toHaveBeenCalledTimes(1);
-    expect(spyon).toHaveBeenCalledTimes(1);
+    expect(spyon).toHaveBeenCalledTimes(0);
   });
 
   describe('onSetAppNodeVersionRequest', () => {

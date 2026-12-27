@@ -43,4 +43,5 @@ export interface SettingsState {
   changePassphraseError: string;
   lockTimeoutList: [];
   defaultLockTimeout: TimeoutLockEnum;
+  hideBalances?: boolean;
 }

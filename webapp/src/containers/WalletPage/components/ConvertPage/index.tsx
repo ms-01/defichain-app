@@ -26,6 +26,7 @@ import BigNumber from 'bignumber.js';
 import { I18n } from '../../../../utils/i18n';
 import {
   DEFAULT_DFI_FOR_ACCOUNT_TO_ACCOUNT,
+  WALLET_ADDRESS_BOOK_PATH,
   WALLET_TOKENS_PATH,
 } from '../../../../constants';
 import {
@@ -49,6 +50,10 @@ import {
   estimateConvertFee,
   fetchConvertBalances,
 } from '../../service';
+import {
+  WalletAddressEntry,
+  loadOwnWalletAddresses,
+} from '../../addressBookService';
 
 type ConvertStep = 'form' | 'confirm' | 'submitting' | 'success';
 
@@ -64,6 +69,12 @@ const ConvertPage: React.FunctionComponent = () => {
   const [estimatedFee, setEstimatedFee] = useState<BigNumber>(
     DEFAULT_CONVERT_FEE
   );
+  const [walletAddresses, setWalletAddresses] = useState<WalletAddressEntry[]>(
+    []
+  );
+  const [walletAddressesLoaded, setWalletAddressesLoaded] =
+    useState<boolean>(false);
+  const [targetAddress, setTargetAddress] = useState<string>('');
   const [amount, setAmount] = useState<string>('');
   const [step, setStep] = useState<ConvertStep>('form');
   const [txHash, setTxHash] = useState<string>('');
@@ -72,13 +83,29 @@ const ConvertPage: React.FunctionComponent = () => {
 
   const loadBalances = useCallback(async () => {
     try {
-      const { utxoDfi: utxo, accountDfi: account } =
-        await fetchConvertBalances();
+      const [{ utxoDfi: utxo, accountDfi: account }, ownRes] =
+        await Promise.all([
+          fetchConvertBalances(),
+          loadOwnWalletAddresses().catch(() => ({ addresses: [], error: '' })),
+        ]);
       setUtxoDfi(new BigNumber(utxo || 0));
       setAccountDfi(new BigNumber(account || 0));
-      const fee = await estimateConvertFee(new BigNumber(utxo || 0));
+      const ownAddresses = ownRes.addresses || [];
+      setWalletAddresses(ownAddresses);
+      setWalletAddressesLoaded(true);
+      const firstAddress = ownAddresses[0]?.address || '';
+      setTargetAddress((prev) =>
+        prev && ownAddresses.some((a) => a.address === prev)
+          ? prev
+          : firstAddress
+      );
+      const fee = await estimateConvertFee(
+        new BigNumber(utxo || 0),
+        firstAddress
+      );
       setEstimatedFee(new BigNumber(fee || DEFAULT_CONVERT_FEE));
     } catch (err) {
+      setWalletAddressesLoaded(true);
       setErrorMessage(remapNodeError(getErrorMessage(err)));
     }
   }, []);
@@ -109,7 +136,13 @@ const ConvertPage: React.FunctionComponent = () => {
     return new BigNumber(trimmed);
   }, [amount]);
 
+  const missingWalletAddress =
+    isUtxoToToken && walletAddressesLoaded && walletAddresses.length === 0;
+
   const validation = useMemo(() => {
+    if (missingWalletAddress) {
+      return { error: '', warning: '', canContinue: false };
+    }
     if (parsedAmount === null) {
       return { error: '', warning: '', canContinue: false };
     }
@@ -161,7 +194,14 @@ const ConvertPage: React.FunctionComponent = () => {
       };
     }
     return { error: '', warning: '', canContinue: true };
-  }, [parsedAmount, sourceBalance, isUtxoToToken, estimatedFee, utxoDfi]);
+  }, [
+    missingWalletAddress,
+    parsedAmount,
+    sourceBalance,
+    isUtxoToToken,
+    estimatedFee,
+    utxoDfi,
+  ]);
 
   const validAmount =
     parsedAmount !== null && parsedAmount.isFinite() && parsedAmount.gt(0)
@@ -203,7 +243,7 @@ const ConvertPage: React.FunctionComponent = () => {
     try {
       let hash: string;
       if (isUtxoToToken) {
-        hash = await convertUtxosToAccount(parsedAmount);
+        hash = await convertUtxosToAccount(parsedAmount, targetAddress);
       } else {
         hash = await convertAccountToUtxos(parsedAmount, () => {
           setStatusMessage(
@@ -285,6 +325,61 @@ const ConvertPage: React.FunctionComponent = () => {
                         {I18n.t('containers.wallet.convertPage.switchDirection')}
                       </Button>
                     </div>
+
+                    {missingWalletAddress && (
+                      <Alert
+                        color='warning'
+                        className='mb-3'
+                        data-testid='convert-no-address-warning'
+                      >
+                        <div className='font-weight-bold mb-1'>
+                          {I18n.t(
+                            'containers.wallet.convertPage.noWalletAddressTitle'
+                          )}
+                        </div>
+                        <div className='small mb-2'>
+                          {I18n.t(
+                            'containers.wallet.convertPage.noWalletAddressMessage'
+                          )}
+                        </div>
+                        <Button
+                          size='sm'
+                          color='primary'
+                          tag={NavLink}
+                          to={WALLET_ADDRESS_BOOK_PATH}
+                          data-testid='convert-open-address-book-btn'
+                        >
+                          {I18n.t(
+                            'containers.wallet.convertPage.openAddressBook'
+                          )}
+                        </Button>
+                      </Alert>
+                    )}
+
+                    {isUtxoToToken && walletAddresses.length > 0 && (
+                      <FormGroup>
+                        <Label for='convertTargetAddress'>
+                          {I18n.t(
+                            'containers.wallet.convertPage.targetAddress'
+                          )}
+                        </Label>
+                        <Input
+                          id='convertTargetAddress'
+                          type='select'
+                          value={targetAddress}
+                          onChange={(e) => setTargetAddress(e.target.value)}
+                          data-testid='convert-target-address-select'
+                        >
+                          {walletAddresses.map((entry) => (
+                            <option key={entry.address} value={entry.address}>
+                              {entry.label
+                                ? `${entry.label} — ${entry.address}`
+                                : entry.address}
+                            </option>
+                          ))}
+                        </Input>
+                      </FormGroup>
+                    )}
 
                     <div className='d-flex justify-content-between mb-2'>
                       <span>
@@ -403,6 +498,18 @@ const ConvertPage: React.FunctionComponent = () => {
                         </span>
                         <strong>{directionLabel}</strong>
                       </div>
+                      {isUtxoToToken && targetAddress && (
+                        <div className='d-flex justify-content-between mb-2'>
+                          <span>
+                            {I18n.t(
+                              'containers.wallet.convertPage.targetAddress'
+                            )}
+                          </span>
+                          <span className='text-monospace small text-break text-right ml-2'>
+                            {targetAddress}
+                          </span>
+                        </div>
+                      )}
                       <div className='d-flex justify-content-between mb-2'>
                         <span>
                           {I18n.t('containers.wallet.convertPage.amount')}

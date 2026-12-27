@@ -17,9 +17,9 @@ describe('Console Page Service', () => {
     const query = 'defi-cli getnewaddress';
     mockAxios(post);
     try {
-      const data = await service.handleDataForQuery(query);
+      await service.handleDataForQuery(query);
     } catch (err: any) {
-      expect(err.message).toBe('Invalid configuration');
+      expect(err.message).toBe('Bad Request');
       expect(post).toHaveBeenCalledTimes(1);
     }
   });

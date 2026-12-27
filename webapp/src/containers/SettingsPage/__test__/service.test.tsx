@@ -14,7 +14,7 @@ describe('Settings page service', () => {
     it('should check for get language', () => {
       const data = service.getLanguage();
       expect(data).toBeInstanceOf(Array);
-      expect(data.length).toBe(7);
+      expect(data.length).toBe(8);
     });
   });
 
@@ -30,7 +30,7 @@ describe('Settings page service', () => {
     it('should check for getDisplayModes', () => {
       const data = service.getDisplayModes();
       expect(data).toBeInstanceOf(Array);
-      expect(data.length).toBe(3);
+      expect(data.length).toBe(7);
     });
   });
 
@@ -56,7 +56,7 @@ describe('Settings page service', () => {
       const persistence = mockPersistentStore(null, null);
       const data = service.initialData();
       expect(data).toEqual(serviceTestData.initialData);
-      expect(persistence.get).toHaveBeenCalledTimes(10);
+      expect(persistence.get).toHaveBeenCalledTimes(11);
     });
 
     it('should check initalData if prelaunch is runing', () => {
@@ -79,7 +79,7 @@ describe('Settings page service', () => {
       const persistence = mockPersistentStore(null, null);
       const data = service.initialData();
       expect(data).toEqual(result);
-      expect(persistence.get).toHaveBeenCalledTimes(11);
+      expect(persistence.get).toHaveBeenCalledTimes(12);
     });
 
     it('should check initalData if prelaunch is failed', () => {
@@ -100,7 +100,7 @@ describe('Settings page service', () => {
       expect(sendSync).toHaveBeenCalledTimes(1);
       expect(notify).toHaveBeenCalledTimes(1);
       expect(data).toEqual(serviceTestData.initialData);
-      expect(persistence.get).toHaveBeenCalledTimes(10);
+      expect(persistence.get).toHaveBeenCalledTimes(11);
     });
   });
 

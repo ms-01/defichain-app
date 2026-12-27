@@ -85,6 +85,8 @@ import {
   startRestoreViaRecent,
   startBackupViaExitModal,
   createNewWallet,
+  hotSwitchToLoadedWallet,
+  hotSwitchToWalletFile,
 } from './service';
 import store from '../../app/rootStore';
 import showNotification from '../../utils/notifications';
@@ -451,9 +453,27 @@ export function* restoreWallet(action) {
   }
 }
 
-export function* restoreWalletStep() {
+export function* restoreWalletStep(targetWalletPath?: string) {
   let restartInitiated = false;
   try {
+    const hotSwitched: boolean = targetWalletPath
+      ? yield call(hotSwitchToWalletFile, targetWalletPath)
+      : false;
+
+    if (hotSwitched) {
+      yield call(enableMenuResetWalletBtn, true);
+      yield put(fetchWalletReset());
+      const isEncrypted: boolean = yield call(checkWalletEncryption);
+      yield put(setWalletEncrypted(isEncrypted));
+      yield put(fetchAccountTokensRequest());
+      yield put(fetchInstantBalanceRequest());
+      yield put(fetchInstantPendingBalanceRequest());
+      yield put(fetchPaymentRequest());
+      yield put({ type: restoreWalletSuccess.type });
+      yield put(setIsWalletCreatedRequest(true));
+      return;
+    }
+
     yield put(restartModal());
     yield delay(0);
     yield call(enableMenuResetWalletBtn, true);
@@ -481,7 +501,8 @@ export function* restoreWalletViaBackup() {
     const networkType = getNetworkType();
     const resp = yield call(startRestoreViaBackup, networkType);
     if (resp?.success) {
-      yield call(restoreWalletStep);
+      const targetPath = typeof resp?.data === 'string' ? resp.data : undefined;
+      yield call(restoreWalletStep, targetPath);
       log.info(`Restore via backup successful`, 'restoreWalletViaBackup');
     } else {
       yield put({
@@ -503,10 +524,11 @@ export function* restoreWalletViaRecent(action: any) {
     log.info(`Starting restore via recent...`, 'restoreWalletViaRecent');
     const networkType = getNetworkType();
     yield put(openRestoreWalletModal({ isOpen: false, filePath: null }));
-    yield delay(2000);
+    const targetPath =
+      typeof action?.payload === 'string' ? action.payload : undefined;
     const resp = yield call(startRestoreViaRecent, action.payload, networkType);
     if (resp?.success) {
-      yield call(restoreWalletStep);
+      yield call(restoreWalletStep, targetPath);
       history.push(WALLET_TOKENS_PATH);
       log.info(`Restore via recent successful`, 'restoreWalletViaRecent');
     } else {
@@ -533,6 +555,30 @@ export function* handleCreateWalletStart(action: any) {
     const networkType = getNetworkType();
     const resp = yield call(createNewWallet, passphrase, networkType);
     if (resp?.success) {
+      const hotSwitched: boolean =
+        typeof resp.walletName === 'string'
+          ? yield call(hotSwitchToLoadedWallet, resp.walletName)
+          : false;
+
+      if (hotSwitched) {
+        yield put(fetchWalletReset());
+        yield put(setIsWalletCreatedRequest(true));
+        yield call(enableMenuResetWalletBtn, true);
+        yield put(encryptWalletSuccess());
+        yield put(setWalletEncrypted(true));
+        yield put(createWalletSuccess());
+        yield put(fetchAccountTokensRequest());
+        yield put(fetchInstantBalanceRequest());
+        yield put(fetchInstantPendingBalanceRequest());
+        yield put(fetchPaymentRequest());
+        history.push(WALLET_TOKENS_PATH);
+        log.info(
+          `Create wallet successful (hot-switched without node restart)`,
+          'handleCreateWalletStart'
+        );
+        return;
+      }
+
       restartModalShown = true;
       yield put(restartModal());
       yield delay(0);

@@ -13,14 +13,23 @@ import {
 } from 'reactstrap';
 import { MdSearch } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../../app/rootTypes';
+import AddressMask from '../../../../components/AddressMask';
 import { I18n } from '../../../../utils/i18n';
 import { WALLET_ADDRESS_BOOK_PATH } from '../../../../constants';
 import {
   AddressBookEntry,
+  WalletAddressEntry,
   filterAddressBookEntries,
+  filterWalletAddresses,
   loadAddressBook,
+  loadOwnWalletAddresses,
   resolveNetworkScope,
 } from '../../addressBookService';
+import styles from './AddressBookPage.module.scss';
+
+type PickerTab = 'contacts' | 'mine';
 
 interface AddressBookPickerModalProps {
   isOpen: boolean;
@@ -31,20 +40,66 @@ interface AddressBookPickerModalProps {
 const AddressBookPickerModal: React.FunctionComponent<
   AddressBookPickerModalProps
 > = ({ isOpen, onClose, onSelect }) => {
+  const [activeTab, setActiveTab] = useState<PickerTab>('contacts');
+  const hideBalances = useSelector(
+    (state: RootState) => Boolean(state?.settings?.hideBalances)
+  );
   const [entries, setEntries] = useState<AddressBookEntry[]>([]);
+  const [walletAddresses, setWalletAddresses] = useState<WalletAddressEntry[]>(
+    []
+  );
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
     if (isOpen) {
+      setActiveTab('contacts');
       setEntries(loadAddressBook(resolveNetworkScope()));
       setSearchQuery('');
+      loadOwnWalletAddresses()
+        .then((res) => {
+          if (!cancelled) {
+            setWalletAddresses(res.addresses);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setWalletAddresses([]);
+          }
+        });
     }
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
-  const filteredEntries = useMemo(
+  const filteredContacts = useMemo(
     () => filterAddressBookEntries(entries, searchQuery),
     [entries, searchQuery]
   );
+
+  const filteredWalletAddresses = useMemo(
+    () => filterWalletAddresses(walletAddresses, searchQuery),
+    [walletAddresses, searchQuery]
+  );
+
+  const activeTotalCount =
+    activeTab === 'contacts' ? entries.length : walletAddresses.length;
+  const activeFilteredCount =
+    activeTab === 'contacts'
+      ? filteredContacts.length
+      : filteredWalletAddresses.length;
+
+  const handleSelectWalletAddress = (item: WalletAddressEntry) => {
+    onSelect({
+      id: `wallet-${item.address}`,
+      label: item.label || item.address,
+      address: item.address,
+      network: resolveNetworkScope(),
+      createdAt: 0,
+      updatedAt: 0,
+    });
+  };
 
   return (
     <Modal isOpen={isOpen} toggle={onClose} centered>
@@ -52,16 +107,57 @@ const AddressBookPickerModal: React.FunctionComponent<
         {I18n.t('containers.wallet.addressBookPage.pickerTitle')}
       </ModalHeader>
       <ModalBody>
-        {entries.length > 0 && (
+        <div className={styles.pickerTabs}>
+          <Button
+            type='button'
+            size='sm'
+            color={activeTab === 'contacts' ? 'primary' : 'secondary'}
+            outline={activeTab !== 'contacts'}
+            className={styles.pickerTabBtn}
+            onClick={() => {
+              setActiveTab('contacts');
+              setSearchQuery('');
+            }}
+            data-testid='address-book-picker-tab-contacts'
+          >
+            {`${I18n.t('containers.wallet.addressBookPage.contacts')} (${
+              entries.length
+            })`}
+          </Button>
+          <Button
+            type='button'
+            size='sm'
+            color={activeTab === 'mine' ? 'primary' : 'secondary'}
+            outline={activeTab !== 'mine'}
+            className={styles.pickerTabBtn}
+            onClick={() => {
+              setActiveTab('mine');
+              setSearchQuery('');
+            }}
+            data-testid='address-book-picker-tab-mine'
+          >
+            {`${I18n.t('containers.wallet.addressBookPage.myAddresses')} (${
+              walletAddresses.length
+            })`}
+          </Button>
+        </div>
+
+        {activeTotalCount > 0 && (
           <InputGroup className='mb-3'>
             <InputGroupText>
               <MdSearch />
             </InputGroupText>
             <Input
               type='text'
-              placeholder={I18n.t(
-                'containers.wallet.addressBookPage.searchPlaceholder'
-              )}
+              placeholder={
+                activeTab === 'contacts'
+                  ? I18n.t(
+                      'containers.wallet.addressBookPage.searchPlaceholder'
+                    )
+                  : I18n.t(
+                      'containers.wallet.addressBookPage.searchWalletPlaceholder'
+                    )
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               data-testid='address-book-picker-search'
@@ -69,17 +165,21 @@ const AddressBookPickerModal: React.FunctionComponent<
           </InputGroup>
         )}
 
-        {filteredEntries.length === 0 ? (
+        {activeFilteredCount === 0 ? (
           <div
             className='text-center text-muted py-4'
             data-testid='address-book-picker-empty'
           >
             <p className='mb-3'>
-              {entries.length === 0
-                ? I18n.t('containers.wallet.addressBookPage.emptyList')
+              {activeTotalCount === 0
+                ? activeTab === 'contacts'
+                  ? I18n.t('containers.wallet.addressBookPage.emptyList')
+                  : I18n.t(
+                      'containers.wallet.addressBookPage.emptyWalletAddresses'
+                    )
                 : I18n.t('containers.wallet.addressBookPage.noMatches')}
             </p>
-            {entries.length === 0 && (
+            {activeTotalCount === 0 && (
               <Button
                 color='primary'
                 outline
@@ -92,9 +192,9 @@ const AddressBookPickerModal: React.FunctionComponent<
               </Button>
             )}
           </div>
-        ) : (
+        ) : activeTab === 'contacts' ? (
           <ListGroup flush>
-            {filteredEntries.map((entry) => (
+            {filteredContacts.map((entry) => (
               <ListGroupItem
                 key={entry.id}
                 action
@@ -106,11 +206,45 @@ const AddressBookPickerModal: React.FunctionComponent<
               >
                 <div className='font-weight-bold text-left'>{entry.label}</div>
                 <div className='text-monospace small text-muted text-break text-left'>
-                  {entry.address}
+                  <AddressMask value={entry.address} />
                 </div>
                 {entry.note && (
                   <div className='small text-muted text-left mt-1'>
                     {entry.note}
+                  </div>
+                )}
+              </ListGroupItem>
+            ))}
+          </ListGroup>
+        ) : (
+          <ListGroup flush>
+            {filteredWalletAddresses.map((entry) => (
+              <ListGroupItem
+                key={entry.address}
+                action
+                tag='button'
+                type='button'
+                onClick={() => handleSelectWalletAddress(entry)}
+                data-testid={`address-book-picker-wallet-${entry.address}`}
+                data-address={entry.address}
+              >
+                <div className='font-weight-bold text-left'>
+                  {entry.label || (
+                    <span className={styles.unlabeled}>
+                      {I18n.t('containers.wallet.addressBookPage.unlabeled')}
+                    </span>
+                  )}
+                </div>
+                <div className='text-monospace small text-muted text-break text-left'>
+                  <AddressMask value={entry.address} />
+                </div>
+                {entry.tokenBalances.length > 0 && (
+                  <div className={`${styles.tokenList} mt-1`}>
+                    {entry.tokenBalances.map((chip) => (
+                      <span key={chip} className={styles.tokenChip}>
+                        {hideBalances ? '••••••' : chip}
+                      </span>
+                    ))}
                   </div>
                 )}
               </ListGroupItem>

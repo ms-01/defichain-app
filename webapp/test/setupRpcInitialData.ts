@@ -10,6 +10,7 @@ store.dispatch({
         rpcpassword:
           'e7e4667f77ef2594804749f2cd0e3c4c9babca86eb423881b67c0c89cdd53bfa',
         rpcuser: 'wlhfikeH',
+        rpcconnect: '127.0.0.1',
         test: {
           rpcport: 8555,
           rpcconnect: '127.0.0.1',

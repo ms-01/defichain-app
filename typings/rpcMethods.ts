@@ -64,6 +64,10 @@ export const GET_GOV = 'getgov';
 export const LIST_ACCOUNT_HISTORY = 'listaccounthistory';
 export const ACCOUNT_HISTORY_COUNT = 'accounthistorycount';
 export const CREATE_WALLET = 'createwallet';
+export const LIST_WALLETS = 'listwallets';
+export const LIST_WALLET_DIR = 'listwalletdir';
+export const LOAD_WALLET = 'loadwallet';
+export const UNLOAD_WALLET = 'unloadwallet';
 
 // BTC SPV Methods
 export const SPV_CLAIMHTLC = 'spv_claimhtlc';
@@ -100,3 +104,21 @@ export const LIST_GOV_PROPOSALS = 'listgovproposals';
 export const GET_GOV_PROPOSAL = 'getgovproposal';
 export const LIST_GOV_PROPOSAL_VOTES = 'listgovproposalvotes';
 export const VOTE_GOV = 'votegov';
+
+// Vault, Loan & Auction Methods
+export const LIST_VAULTS = 'listvaults';
+export const GET_VAULT = 'getvault';
+export const CREATE_VAULT = 'createvault';
+export const UPDATE_VAULT = 'updatevault';
+export const CLOSE_VAULT = 'closevault';
+export const DEPOSIT_TO_VAULT = 'deposittovault';
+export const WITHDRAW_FROM_VAULT = 'withdrawfromvault';
+export const TAKE_LOAN = 'takeloan';
+export const PAYBACK_LOAN = 'paybackloan';
+export const LIST_LOAN_SCHEMES = 'listloanschemes';
+export const LIST_COLLATERAL_TOKENS = 'listcollateraltokens';
+export const LIST_LOAN_TOKENS = 'listloantokens';
+export const GET_LOAN_INFO = 'getloaninfo';
+export const LIST_AUCTIONS = 'listauctions';
+export const PLACE_AUCTION_BID = 'placeauctionbid';
+export const LIST_AUCTION_HISTORY = 'listauctionhistory';

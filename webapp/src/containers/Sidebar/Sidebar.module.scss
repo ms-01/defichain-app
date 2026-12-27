@@ -3,7 +3,8 @@
 
 .sidebar {
   width: 240px;
-  background-color: $white;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
   flex: 0 0 240px;
@@ -29,10 +30,10 @@ div[disabled] {
 }
 
 .iconNavTop {
-  color: $secondary;
+  color: var(--text-muted);
   cursor: pointer;
   &:hover:not(.navBadgeLocked) {
-    color: $black;
+    color: var(--text-primary);
     transition: all 0.2ms linear;
   }
 }
@@ -41,7 +42,7 @@ div[disabled] {
   position: relative;
   height: 98px;
   flex-shrink: 0;
-  border-bottom: $border-width solid $border-color;
+  border-bottom: $border-width solid var(--border-color);
   padding: 12px 20px 10px;
   display: flex;
   flex-direction: column;
@@ -116,7 +117,7 @@ div[disabled] {
   }
 
   .navLink {
-    color: $secondary;
+    color: var(--text-muted);
     display: flex;
     align-items: center;
     padding: 0.75rem 1rem;
@@ -143,11 +144,11 @@ div[disabled] {
   }
 
   .active {
-    background-color: $dfi-scent;
-    color: $body-color;
+    background-color: var(--accent-soft) !important;
+    color: var(--text-primary) !important;
 
     svg {
-      color: $primary;
+      color: var(--accent) !important;
     }
   }
 }
@@ -166,23 +167,23 @@ div[disabled] {
 }
 
 .navBadgeIcon {
-  background-color: $light;
+  background-color: var(--bg-muted);
   font-size: 1.5rem;
-  color: $secondary;
+  color: var(--text-muted);
   padding: 0.75rem;
   display: flex;
   justify-content: center;
   align-items: center;
   margin-bottom: 1.5rem;
   &:hover:not(.active) {
-    background-color: $dfi-scent;
-    color: $primary;
+    background-color: var(--accent-soft);
+    color: var(--accent);
   }
 }
 
 .navBadgeText {
   text-align: center;
-  color: $secondary;
+  color: var(--text-muted);
   font-weight: 500;
   font-size: 0.95rem;
 }

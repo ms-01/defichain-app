@@ -75,11 +75,7 @@ describe('Token page saga unit test', () => {
       handleFetchTokens.mockImplementation(() => Promise.resolve([]));
       const dispatched = await dispatchedFunc(fetchTokens);
       expect(handleFetchTokens).toHaveBeenCalledTimes(1);
-      expect(dispatched).toEqual([
-        fetchTokensSuccess({
-          tokens: [],
-        }),
-      ]);
+      expect(dispatched).toEqual([fetchTokensSuccess([])]);
     });
 
     it('should call api and dispatch failure action', async () => {

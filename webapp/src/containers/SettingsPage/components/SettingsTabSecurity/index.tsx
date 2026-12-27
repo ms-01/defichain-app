@@ -83,52 +83,55 @@ const SettingsTabSecurity: React.FunctionComponent<SettingsTabSecurityProps> = (
   }, [lockTimeoutList.length]);
 
   return (
-    <TabPane tabId={SettingsTabs.security}>
-      <section>
-        <Form>
-          <Row>
-            <Col md='12'>
-              <FormGroup className='form-row align-items-center'>
-                <Col md='4'></Col>
-                <Col md='8'>
-                  <Button
-                    color='link'
-                    to={SETTINGS_CHANGE_PASSPHRASE}
-                    tag={NavLink}
-                    className='text-uppercase pl-0'
-                    size='md'
-                  >
-                    {I18n.t('containers.settings.changePassphrase')}
-                  </Button>
-                </Col>
-              </FormGroup>
-            </Col>
-          </Row>
-          <Row className='mb-5'>
-            <Col md='12'>
-              <SettingsRowDropDown
-                label={'containers.settings.autoLock'}
-                data={timeoutLockList}
-                field={timeOutCloneValue}
-                handleDropDowns={handleDropDowns}
-                fieldName={'autoLock'}
-                disabled={hasMasterNodes}
-              />
-            </Col>
-            {hasMasterNodes() && (
-              <>
-                <Col md='4'></Col>
-                <Col md='8' className={styles.smallText}>
-                  <small>
-                    {I18n.t('containers.settings.autoLockMNWarning')}
-                  </small>
-                </Col>
-              </>
-            )}
-          </Row>
-        </Form>
-      </section>
-    </TabPane>
+    <section>
+      <Form>
+        <Row className='mb-4 mt-4'>
+          <Col md='12'>
+            <h3>{I18n.t('containers.settings.security')}</h3>
+          </Col>
+        </Row>
+        <Row>
+          <Col md='12'>
+            <FormGroup className='form-row align-items-center'>
+              <Col md='4'></Col>
+              <Col md='8'>
+                <Button
+                  color='link'
+                  to={SETTINGS_CHANGE_PASSPHRASE}
+                  tag={NavLink}
+                  className='text-uppercase pl-0'
+                  size='md'
+                >
+                  {I18n.t('containers.settings.changePassphrase')}
+                </Button>
+              </Col>
+            </FormGroup>
+          </Col>
+        </Row>
+        <Row className='mb-5'>
+          <Col md='12'>
+            <SettingsRowDropDown
+              label={'containers.settings.autoLock'}
+              data={timeoutLockList}
+              field={timeOutCloneValue}
+              handleDropDowns={handleDropDowns}
+              fieldName={'autoLock'}
+              disabled={hasMasterNodes}
+            />
+          </Col>
+          {hasMasterNodes() && (
+            <>
+              <Col md='4'></Col>
+              <Col md='8' className={styles.smallText}>
+                <small>
+                  {I18n.t('containers.settings.autoLockMNWarning')}
+                </small>
+              </Col>
+            </>
+          )}
+        </Row>
+      </Form>
+    </section>
   );
 };
 

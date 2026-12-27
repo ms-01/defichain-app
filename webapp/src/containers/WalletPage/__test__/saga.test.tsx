@@ -437,7 +437,7 @@ describe('Token page saga unit test', () => {
     });
 
     it('handleCreateWalletStart dispatches restartModal before shutDownNode and closes modal if shutDownNode throws', () => {
-      const gen = handleCreateWalletStart({
+      const gen: Generator<any, any, any> = handleCreateWalletStart({
         payload: { passphrase: 'secret' },
       });
       expect(gen.next().value.type).toBe('CALL'); // createNewWallet

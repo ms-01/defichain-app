@@ -1,4 +1,4 @@
-import { call, put, takeLatest, take, delay } from 'redux-saga/effects';
+import { call, put, takeLatest, take } from 'redux-saga/effects';
 import * as log from '../../utils/electronLogger';
 import {
   syncStatusFailure,
@@ -33,22 +33,31 @@ function* blockSyncInfo() {
 
 function fetchBlockSyncInfo(retryAttempt: number) {
   return eventChannel((emitter) => {
-    const intervalRef = setInterval(async () => {
+    let active = true;
+    const poll = async () => {
+      if (!active) return;
       try {
         const res = await getBlockSyncInfo();
         // reset retry attempt on success
         retryAttempt = SYNC_INFO_RETRY_ATTEMPT;
-        emitter(res);
+        if (active) {
+          emitter(res);
+        }
       } catch (err) {
         retryAttempt--;
         log.error(err, 'fetchBlockSyncInfo');
         // this causes the channel to close
-        if (!retryAttempt) {
+        if (!retryAttempt && active) {
           emitter(END);
         }
       }
-    }, SYNC_TIMEOUT);
+    };
+
+    // Fetch immediately on mount instead of waiting a full SYNC_TIMEOUT (30s)
+    poll();
+    const intervalRef = setInterval(poll, SYNC_TIMEOUT);
     return () => {
+      active = false;
       clearInterval(intervalRef);
     };
   });
@@ -58,7 +67,6 @@ function* fetchPeersSyncInfo(action) {
   try {
     const peers = yield call(handlePeersSyncRequest, action?.payload);
     yield put(syncStatusPeersSuccess({ peers: peers?.length ?? 0 }));
-    yield delay(3000);
     yield put(syncStatusPeersLoading({ isLoading: false }));
   } catch (error: any) {
     yield put(syncStatusPeersFailure({ error: error?.message }));

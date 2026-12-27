@@ -15,22 +15,32 @@ import {
 } from '../../../utils/testUtils/mockUtils';
 import { MAINNET } from '../../../constants';
 import BigNumber from 'bignumber.js';
+import moment from 'moment';
 import store from '../../../app/rootStore';
+import lruCache from '../../../utils/lruCache';
+import * as appService from '../../../app/service';
+import { fetchWalletMapSuccess } from '../reducer';
 describe('Wallet page service unit test', () => {
-  it('should check for handleGetPaymentRequest', () => {
-    const PersistentStore = mockPersistentStore(null, null);
-    service.handleGetPaymentRequest();
-    expect(PersistentStore.get).toHaveBeenCalledTimes(1);
+  beforeEach(() => {
+    lruCache.clear();
+  });
+  it('should check for handleGetPaymentRequest', async () => {
+    store.dispatch(
+      fetchWalletMapSuccess({
+        paymentRequests: [],
+      } as any)
+    );
+    const data = await service.handleGetPaymentRequest();
+    expect(data).toEqual([]);
   });
 
   it('should check for handleRemoveReceiveTxns', () => {
-    const PersistentStore = mockPersistentStore(
-      JSON.stringify(handleRemoveReceiveTxns.localStorageData),
-      null
+    store.dispatch(
+      fetchWalletMapSuccess({
+        paymentRequests: handleRemoveReceiveTxns.localStorageData,
+      } as any)
     );
     const data = service.handleRemoveReceiveTxns(handleRemoveReceiveTxns.uuid);
-    expect(PersistentStore.set).toHaveBeenCalledTimes(1);
-    expect(PersistentStore.get).toHaveBeenCalledTimes(1);
     expect(data).toBeInstanceOf(Array);
     expect(data).toEqual(expected.handleRemoveReceiveTxns);
   });
@@ -39,6 +49,9 @@ describe('Wallet page service unit test', () => {
     const post = vi
       .fn()
       .mockResolvedValueOnce({
+        data: { result: 'bestblockhash' },
+      })
+      .mockResolvedValueOnce({
         data: listtransaction,
       })
       .mockResolvedValueOnce({
@@ -46,18 +59,36 @@ describe('Wallet page service unit test', () => {
       });
     mockAxios(post);
     const test = await service.handelFetchWalletTxns(1, 0);
-    expect(test).toEqual(expected.handelFetchWalletTxns);
-    expect(post).toHaveBeenCalledTimes(2);
+    const formattedTime = moment
+      .unix(listtransaction.result[0].time)
+      .format('MMM D YYYY, hh:mm a');
+    const formattedTimeReceived = moment
+      .unix(listtransaction.result[0].timereceived)
+      .format('MMM D YYYY, hh:mm a');
+    expect(test).toEqual({
+      ...expected.handelFetchWalletTxns,
+      walletTxns: expected.handelFetchWalletTxns.walletTxns.map((tx) => ({
+        ...tx,
+        time: formattedTime,
+        timeReceived: formattedTimeReceived,
+      })),
+    });
+    expect(post).toHaveBeenCalledTimes(3);
   });
 
   it('should check for handleFetchPendingBalance', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: getBalances,
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { result: 'bestblockhash' },
+      })
+      .mockResolvedValueOnce({
+        data: getBalances,
+      });
     mockAxios(post);
     const test = await service.handleFetchPendingBalance();
     expect(test).toEqual(expected.handleFetchPendingBalance);
-    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(2);
   });
 
   it('should check for getNewAddress', async () => {
@@ -118,9 +149,10 @@ describe('Wallet page service unit test', () => {
     const testBalancesData = Object.assign({}, getBalances);
     delete (testBalancesData as any).result.mine.immature;
     try {
-      const post = vi.fn().mockResolvedValueOnce({
-        data: testBalancesData,
-      });
+      const post = vi
+        .fn()
+        .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+        .mockResolvedValueOnce({ data: testBalancesData });
       mockAxios(post);
       const test = await service.handleFetchPendingBalance();
     } catch (err) {
@@ -134,9 +166,10 @@ describe('Wallet page service unit test', () => {
     delete (testBalance as any).result;
     const spy = vi.spyOn(log, 'error');
     try {
-      const post = vi.fn().mockResolvedValueOnce({
-        data: { error: null, id: 'curltest' },
-      });
+      const post = vi
+        .fn()
+        .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+        .mockResolvedValueOnce({ data: { error: null, id: 'curltest' } });
       mockAxios(post);
       const test = await service.handleFetchWalletBalance();
     } catch (err) {

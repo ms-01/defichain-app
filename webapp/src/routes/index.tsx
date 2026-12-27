@@ -17,6 +17,8 @@ import ConsolePage from '../containers/ConsolePage';
 import MasternodesPage from '../containers/MasternodesPage'; //  NOTE: Do not remove, for future purpose
 import MasterNodeDetailPageProps from '../containers/MasternodesPage/components/MasterNodeDetailPage';
 import GovernancePage from '../containers/GovernancePage';
+import VaultsPage from '../containers/VaultsPage';
+import AuctionsPage from '../containers/AuctionsPage';
 
 // import ExchangePage from '../containers/ExchangePage'; //  NOTE: Do not remove, for future purpose
 import HelpPage from '../containers/HelpPage';
@@ -32,6 +34,8 @@ import {
   // EXCHANGE_PATH, //  NOTE: Do not remove, for future purpose
   MASTER_NODES_PATH, //  NOTE: Do not remove, for future purpose
   GOVERNANCE_PATH,
+  VAULTS_PATH,
+  AUCTIONS_PATH,
   SETTING_PATH,
   WALLET_PAGE_PATH,
   WALLET_SEND_PATH,
@@ -114,6 +118,8 @@ const routes = (location) => (
       element={r(MasterNodeDetailPageProps)}
     />
     <Route path={GOVERNANCE_PATH} element={r(GovernancePage)} />
+    <Route path={VAULTS_PATH} element={r(VaultsPage)} />
+    <Route path={AUCTIONS_PATH} element={r(AuctionsPage)} />
     {/* <Route path={EXCHANGE_PATH} element={r(ExchangePage)} /> */}
     <Route path={BLOCKCHAIN_BASE_PATH} element={r(BlockchainPage)} />
     <Route path={TOKENS_PATH} element={r(TokensPage)} />

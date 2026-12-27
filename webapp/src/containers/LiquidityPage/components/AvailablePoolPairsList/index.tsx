@@ -112,7 +112,7 @@ const AvailablePoolPairsList: React.FunctionComponent<AvailablePoolPairsListProp
                       </span>
                       <UncontrolledTooltip
                         target='info-text'
-                        innerClassName='bg-white text-break w-50 h-50 border'
+                        innerClassName='text-break w-50 h-50 border'
                       >
                         <PopoverBody>
                           <small>

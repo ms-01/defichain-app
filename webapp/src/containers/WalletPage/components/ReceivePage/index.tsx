@@ -1,21 +1,19 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Button, ButtonGroup } from 'reactstrap';
-import { MdArrowBack, MdAdd } from 'react-icons/md';
+import { MdArrowBack, MdBook } from 'react-icons/md';
 import PaymentRequestList from './PaymentRequestList';
 import { I18n } from '../../../../utils/i18n';
 import { NavLink as RRNavLink } from 'react-router-dom';
 import { RouteComponentProps } from '../../../../utils/routerCompat';
 import {
   WALLET_PAGE_PATH,
-  WALLET_CREATE_RECEIVE_REQUEST,
+  WALLET_ADDRESS_BOOK_PATH,
 } from '../../../../constants';
 import Header from '../../../HeaderComponent';
 import { getPageTitle } from '../../../../utils/utility';
 import { WalletPathEnum } from '../../types';
 import { getWalletPathAddress } from '../../service';
-import { useDispatch } from 'react-redux';
-import { getNewSPVAddress } from '../../reducer';
 
 const ReceivePage: React.FunctionComponent<RouteComponentProps> = (
   props: RouteComponentProps
@@ -29,8 +27,6 @@ const ReceivePage: React.FunctionComponent<RouteComponentProps> = (
   const isSPV = urlParams.get(WalletPathEnum.isSPV) == 'true';
   const displayName = urlParams.get(WalletPathEnum.displayName);
   const isDAT = urlParams.get(WalletPathEnum.isDAT) == 'true';
-
-  const dispatch = useDispatch();
 
   return (
     <div className='main-wrapper'>
@@ -67,25 +63,17 @@ const ReceivePage: React.FunctionComponent<RouteComponentProps> = (
         </Button>
         <h1>{I18n.t('containers.wallet.receivePage.receive')}</h1>
         <ButtonGroup>
-          {isSPV ? (
-            <Button onClick={() => dispatch(getNewSPVAddress())} color='link'>
-              <MdAdd />
-              <span className='d-lg-inline'>
-                {I18n.t('containers.wallet.receivePage.newAddressButton')}
-              </span>
-            </Button>
-          ) : (
-            <Button
-              to={WALLET_CREATE_RECEIVE_REQUEST}
-              tag={RRNavLink}
-              color='link'
-            >
-              <MdAdd />
-              <span className='d-lg-inline'>
-                {I18n.t('containers.wallet.receivePage.newAddressButton')}
-              </span>
-            </Button>
-          )}
+          <Button
+            to={WALLET_ADDRESS_BOOK_PATH}
+            tag={RRNavLink}
+            color='link'
+            data-testid='receive-manage-addresses-btn'
+          >
+            <MdBook />
+            <span className='d-lg-inline'>
+              {I18n.t('containers.wallet.addressBookPage.manageAddressBook')}
+            </span>
+          </Button>
         </ButtonGroup>
       </Header>
       <div className='content'>

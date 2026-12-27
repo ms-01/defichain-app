@@ -6,8 +6,10 @@ import { withRouter, RouteComponentProps } from '../../utils/routerCompat';
 import { I18n } from '../../utils/i18n';
 import { connect } from 'react-redux';
 import {
+  MdAccountBalance,
   MdAccountBalanceWallet,
   MdDns,
+  MdGavel,
   MdHowToVote,
   MdViewWeek,
   MdToll,
@@ -17,6 +19,8 @@ import {
   MdExitToApp,
   MdLockOutline,
   MdLockOpen,
+  MdVisibility,
+  MdVisibilityOff,
   MdSwapVert,
   MdSwapHoriz,
   MdContacts,
@@ -34,6 +38,8 @@ import {
   WALLET_BASE_PATH,
   MASTER_NODES_PATH,
   GOVERNANCE_PATH,
+  VAULTS_PATH,
+  AUCTIONS_PATH,
   TOKENS_PATH,
   SWAP_PATH,
   WALLET_TOKENS_PATH,
@@ -55,6 +61,7 @@ import {
 } from '../PopOver/reducer';
 import { MasterNodeObject } from '../MasternodesPage/masterNodeInterface';
 import { hasAnyMasternodeEnabled } from '../MasternodesPage/service';
+import { setHideBalances } from '../SettingsPage/reducer';
 
 export interface SidebarProps extends RouteComponentProps {
   fetchInstantBalanceRequest: () => void;
@@ -75,6 +82,8 @@ export interface SidebarProps extends RouteComponentProps {
   myMasternodes: MasterNodeObject[];
   openMasternodeWarningModal: (t: boolean) => void;
   nodeVersion?: string;
+  hideBalances?: boolean;
+  setHideBalances: (hidden: boolean) => void;
 }
 
 const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
@@ -110,6 +119,8 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
     myMasternodes,
     nodeVersion,
     openMasternodeWarningModal,
+    hideBalances,
+    setHideBalances,
   } = props;
 
   useEffect(() => {
@@ -139,8 +150,9 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
       : styles.navLink;
 
   const isBalancesActive =
-    props.location.pathname.startsWith(WALLET_BASE_PATH) ||
-    props.location.pathname === WALLET_PAGE_PATH;
+    (props.location.pathname.startsWith(WALLET_BASE_PATH) ||
+      props.location.pathname === WALLET_PAGE_PATH) &&
+    !props.location.pathname.startsWith(WALLET_ADDRESS_BOOK_PATH);
 
   return (
     <div className={`${styles.sidebar} ${blur && styles.blur}`} disabled={blur}>
@@ -148,23 +160,40 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
         <div className={styles.iconSideBar}>
           {isWalletCreatedFlag && (
             <>
+              {hideBalances ? (
+                <MdVisibilityOff
+                  className={`${styles.iconNavTop}`}
+                  size={ICON_SIZE}
+                  onClick={() => setHideBalances(false)}
+                  title={I18n.t('containers.sideBar.showBalances')}
+                  data-testid='sidebar-toggle-balances-btn'
+                />
+              ) : (
+                <MdVisibility
+                  className={`${styles.iconNavTop}`}
+                  size={ICON_SIZE}
+                  onClick={() => setHideBalances(true)}
+                  title={I18n.t('containers.sideBar.hideBalances')}
+                  data-testid='sidebar-toggle-balances-btn'
+                />
+              )}
               {!isWalletEncrypted ? (
                 <MdLockOpen
-                  className={`${styles.iconNavTop}`}
+                  className={`ml-2 ${styles.iconNavTop}`}
                   size={ICON_SIZE}
                   onClick={openEncryptWalletModal}
                   title={I18n.t('containers.wallet.encryptWalletPage.title')}
                 />
               ) : isWalletUnlocked ? (
                 <MdLockOpen
-                  className={`${styles.iconNavTop}`}
+                  className={`ml-2 ${styles.iconNavTop}`}
                   size={ICON_SIZE}
                   onClick={onLockWallet}
                   title={I18n.t('alerts.encryptWalletNoticeTitle')}
                 />
               ) : (
                 <MdLockOutline
-                  className={`${styles.iconNavTop} ${styles.navBadgeLocked}`}
+                  className={`ml-2 ${styles.iconNavTop} ${styles.navBadgeLocked}`}
                   size={ICON_SIZE}
                   onClick={openWalletPassphraseModal}
                   title={I18n.t('containers.wallet.unlockWalletPage.title')}
@@ -262,6 +291,26 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               >
                 <MdSwapHoriz />
                 {I18n.t('containers.sideBar.dex')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={VAULTS_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(VAULTS_PATH)}
+              >
+                <MdAccountBalance />
+                {I18n.t('containers.sideBar.vaults')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={AUCTIONS_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(AUCTIONS_PATH)}
+              >
+                <MdGavel />
+                {I18n.t('containers.sideBar.auctions')}
               </NavLink>
             </NavItem>
             <NavItem className={styles.navItem}>
@@ -375,6 +424,7 @@ const mapStateToProps = (state) => {
     isWalletCreatedFlag: wallet.isWalletCreatedFlag,
     isWalletEncrypted: wallet.isWalletEncrypted,
     myMasternodes: masterNodes.myMasternodes,
+    hideBalances: Boolean(settings.hideBalances),
   };
 };
 
@@ -385,6 +435,7 @@ const mapDispatchToProps = {
   lockWalletStart,
   openExitWalletModal,
   openMasternodeWarningModal,
+  setHideBalances,
 };
 
 export default withRouter(

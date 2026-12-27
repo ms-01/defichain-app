@@ -6,23 +6,24 @@
 @import '../../../scss/bootstrap/variables';
 
 .modalContent {
-  background-color: #f4f3f6;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   border: none;
 }
 
 .modalBackdrop {
-  background-color: #f4f3f6;
+  background-color: var(--bg-page);
   opacity: 1 !important;
 }
 
 .lockIcon {
   width: 80px;
   height: 80px;
-  background-color: $light;
+  background-color: var(--bg-muted);
   text-align: center;
   line-height: 80px;
   border-radius: 100%;
   margin-bottom: 20px;
   padding: 20px;
-  color: $secondary;
+  color: var(--text-muted);
 }

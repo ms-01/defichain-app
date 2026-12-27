@@ -163,7 +163,7 @@ describe('Masternode page saga unit test', () => {
       genObject = handleRestartNode();
       getAddressInfo = vi.spyOn(service, 'getAddressInfo');
       isElectron = vi.spyOn(electronFunc, 'isElectron');
-      restartNode = vi.spyOn(electronFunc, 'restartNode');
+      restartNode = vi.spyOn(electronFunc, 'restartNodeSync');
     });
     afterEach(() => {
       getAddressInfo.mockRestore();

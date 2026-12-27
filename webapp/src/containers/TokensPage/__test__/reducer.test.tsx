@@ -34,9 +34,11 @@ describe('token slice', () => {
     });
     it('should propely set tokens when fetchTokensSuccess is made', () => {
       const tokens = testData.fetchTokensSuccess;
-      const nextState = reducer(initialState, fetchTokensSuccess({ tokens }));
+      const nextState = reducer(initialState, fetchTokensSuccess(tokens));
       const rootState = { tokens: nextState };
-      expect(rootState.tokens.tokens).toEqual(tokens);
+      expect(rootState.tokens.tokens).toEqual(
+        tokens.map((t: any) => ({ ...t, displayName: t.symbolKey }))
+      );
     });
     it('should have empty information when fetchTokensFailure is made', () => {
       const nextState = reducer(initialState, fetchTokensFailure({}));

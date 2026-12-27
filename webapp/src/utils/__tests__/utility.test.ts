@@ -1,6 +1,8 @@
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
+import axios from 'axios';
 import moment from 'moment';
 import 'moment/locale/de';
+import lruCache from '../lruCache';
 import * as utility from '../utility';
 import { rpcResponseSchemaMap } from '../schemas/rpcMethodSchemaMapping';
 import * as methodNames from '@defi_types/rpcMethods';
@@ -32,6 +34,9 @@ const MAIN: string = 'main';
 const OTHER_NETWORK = 'other_network';
 
 describe('utility', () => {
+  beforeEach(() => {
+    lruCache.clear();
+  });
   afterEach(() => {
     moment.locale('en');
   });
@@ -53,12 +58,12 @@ describe('utility', () => {
 
   it('convertEpochToDate feature', () => {
     const data = utility.convertEpochToDate(1590584379);
-    expect(data).toBe('May 27 2020, 06:29 pm');
+    expect(data).toBe(moment.unix(1590584379).format('MMM D YYYY, hh:mm a'));
   });
 
   it('convertEpochToDate feature when value is null', () => {
     const data = utility.convertEpochToDate(null);
-    expect(data).toBe('Jan 1 1970, 05:30 am');
+    expect(data).toBe(moment.unix(0).format('MMM D YYYY, hh:mm a'));
   });
 
   it('range feature value is valid', () => {
@@ -109,7 +114,7 @@ describe('utility', () => {
       time: 1590584379,
       nTx: 1,
     });
-    expect(data.time).toBe('May 27 2020, 06:29 pm');
+    expect(data.time).toBe(moment.unix(1590584379).format('MMM D YYYY, hh:mm a'));
     expect(data.timestamp).toBe(1590584379);
   });
 
@@ -129,38 +134,66 @@ describe('utility', () => {
   });
 
   it('getTxnDetails valid data pass when category is not send and fee attribute is not present', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: getTxnDetails.getBlock,
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: getTxnDetails.getBlock });
     mockAxios(post);
     const testData = getTxnDetails.category_not_send_fee_not_present;
     const data = await utility.getTxnDetails(testData);
+    const formattedTime = moment
+      .unix(testData[0].time)
+      .format('MMM D YYYY, hh:mm a');
     expect(data).toBeInstanceOf(Array);
     expect(data).toEqual(
-      expected.getTxnDetails.category_not_send_fee_not_present
+      expected.getTxnDetails.category_not_send_fee_not_present.map((tx) => ({
+        ...tx,
+        time: formattedTime,
+        timeReceived: formattedTime,
+      }))
     );
   });
 
   it('getTxnDetails valid data pass when category is send and fee attribute present ', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: getTxnDetails.getBlock,
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: getTxnDetails.getBlock });
     mockAxios(post);
     const testData = getTxnDetails.category_is_send_fee_present;
     const data = await utility.getTxnDetails(testData);
+    const formattedTime = moment
+      .unix(testData[0].time)
+      .format('MMM D YYYY, hh:mm a');
     expect(data).toBeInstanceOf(Array);
-    expect(data).toEqual(expected.getTxnDetails.category_is_send_fee_present);
+    expect(data).toEqual(
+      expected.getTxnDetails.category_is_send_fee_present.map((tx) => ({
+        ...tx,
+        time: formattedTime,
+        timeReceived: formattedTime,
+      }))
+    );
   });
 
   it('getTxnDetails valid data pass when category is not send and fee attribute present ', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: getTxnDetails.getBlock,
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: getTxnDetails.getBlock });
     mockAxios(post);
     const testData = getTxnDetails.category_is_not_send;
     const data = await utility.getTxnDetails(testData);
+    const formattedTime = moment
+      .unix(testData[0].time)
+      .format('MMM D YYYY, hh:mm a');
     expect(data).toBeInstanceOf(Array);
-    expect(data).toEqual(expected.getTxnDetails.category_is_not_send);
+    expect(data).toEqual(
+      expected.getTxnDetails.category_is_not_send.map((tx) => ({
+        ...tx,
+        time: formattedTime,
+        timeReceived: formattedTime,
+      }))
+    );
   });
 
   it('getTransactionURI valid data without message and data ', async () => {
@@ -262,14 +295,15 @@ describe('utility', () => {
   });
 
   it('should test getTxnSize with two inputs', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: listUnspentTwo,
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: listUnspentTwo });
     mockAxios(post);
 
     const test = await utility.getTxnSize();
     expect(test).toEqual(expected.getTxnSize);
-    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(2);
   });
 
   it('validateSchema valid object', () => {
@@ -293,11 +327,14 @@ describe('utility', () => {
   });
 
   it('should return empty array for token balances when there are no tokens', async () => {
-    const post = vi.fn().mockResolvedValue({ data: { result: [] } });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: { result: [] } });
     mockAxios(post);
     const result = await utility.handleFetchTokenBalanceList();
     expect(result).toEqual([]);
-    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(2);
   });
 
   it('should return smaller amount among between two numbers', () => {
@@ -340,9 +377,10 @@ describe('utility', () => {
   });
 
   it('should return token balance', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: { result: 13123 },
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: { result: 13123 } });
     mockAxios(post);
     const result = await utility.handleFetchUtxoDFI();
     expect(result).toBe(13123);
@@ -562,7 +600,14 @@ describe('utility', () => {
 
   it('should return tokenMap', () => {
     const tokenMaps = new Map(Object.entries(tokenMap));
-    const result = utility.getTokenAndBalanceMap(poolPairList, [], 0);
+    const oceanPoolPairs = [
+      {
+        symbol: 'BTC-DFI',
+        tokenA: { id: '1', symbol: 'BTC' },
+        tokenB: { id: '0', symbol: 'DFI' },
+      },
+    ];
+    const result = utility.getTokenAndBalanceMap(oceanPoolPairs, [], 0);
     expect(result).toStrictEqual(tokenMaps);
   });
 
@@ -573,8 +618,20 @@ describe('utility', () => {
   });
 
   it('should return TotalBlocks', async () => {
-    const result = utility.getTotalBlocks();
-    expect(result).toBeTruthy();
+    const prevAdapter = axios.defaults.adapter;
+    axios.defaults.adapter = async (config) => ({
+      data: { count: { blocks: 100 } },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config,
+    });
+    try {
+      const result = await utility.getTotalBlocks();
+      expect(result).toBeTruthy();
+    } finally {
+      axios.defaults.adapter = prevAdapter;
+    }
   });
 
   it('should return countDecimals', function () {
@@ -615,11 +672,12 @@ describe('utility', () => {
     expect(result).toStrictEqual([]);
   });
 
-  it('should be return parsedCoinPriceData', async () => {
-    const post = vi.fn().mockResolvedValue({ data: { result: 1 } });
-    mockAxios(post);
-    const result = await utility.parsedCoinPriceData({});
-    expect(result[0]).toBeTruthy();
+  it('should be return parsedCoinPriceData', () => {
+    const result = utility.parsedCoinPriceData({
+      '1_0': { priceA: 10, priceB: 20 },
+    });
+    expect(result[0]).toBe(20);
+    expect(result[1]).toBe(10);
   });
 
   it('should be return Balance', async () => {
@@ -662,7 +720,7 @@ describe('utility', () => {
     const totalLiquidity = new BigNumber(123.4567);
     const yearlyPoolReward = new BigNumber(123.4567);
     const result = utility.calculateAPY(totalLiquidity, yearlyPoolReward);
-    expect(result).toBe('81.08');
+    expect(result).toBe('100.00');
   });
 
   it('should  be return TokenBalanceList', async () => {

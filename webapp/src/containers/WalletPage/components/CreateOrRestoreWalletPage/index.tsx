@@ -6,6 +6,7 @@ import {
   MdAccountBalanceWallet,
   MdErrorOutline,
   MdFormatListBulleted,
+  MdMemory,
   MdRestorePage,
 } from 'react-icons/md';
 import { connect } from 'react-redux';
@@ -26,8 +27,6 @@ import {
   resetRestoreWalletError,
 } from '../../reducer';
 import { getPageTitle } from '../../../../utils/utility';
-import CustomIcon from '../../../../components/CustomIcon';
-import LedgerNano from '../../../../assets/svg/icon-ledger.svg';
 import RecentWalletsList from './RecentWalletsList';
 import { WalletMap } from '@defi_types/walletMap';
 import { startRestoreWalletViaBackup } from '../../reducer';
@@ -46,6 +45,7 @@ interface CreateOrRestoreWalletPageProps {
   checkRestartCriteriaRequestLoading: () => void;
   isLoading: boolean;
   restartCriteriaFlag: boolean;
+  isWalletCreatedFlag: boolean;
   walletMap: WalletMap;
   startRestoreWalletViaBackup: () => void;
   isWalletRestoring: boolean;
@@ -65,6 +65,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
     checkRestartCriteriaRequestLoading,
     isLoading,
     restartCriteriaFlag,
+    isWalletCreatedFlag,
     walletMap,
     startRestoreWalletViaBackup,
     isWalletRestoring,
@@ -83,7 +84,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
 
   const createWallet = () => {
     isBlocksLoaded()
-      ? restartCriteriaFlag && !isWalletReplace
+      ? isWalletCreatedFlag && restartCriteriaFlag && !isWalletReplace
         ? openBackupWalletWarningModal()
         : history.push(WALLET_CREATE_PATH)
       : history.push(WALLET_SYNC_PAGE_PATH);
@@ -91,7 +92,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
 
   const restoreWallet = () => {
     isBlocksLoaded()
-      ? restartCriteriaFlag && !isWalletReplace
+      ? isWalletCreatedFlag && restartCriteriaFlag && !isWalletReplace
         ? openBackupWalletWarningModal()
         : history.push(WALLET_RESTORE_PAGE_PATH)
       : history.push(WALLET_SYNC_PAGE_PATH);
@@ -145,7 +146,10 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
                         'containers.wallet.createOrRestoreWalletPage.hdWallet'
                       )}
                       icon={
-                        <MdAccountBalanceWallet size={48} color='#ff00af' />
+                        <MdAccountBalanceWallet
+                          size={48}
+                          color='var(--accent)'
+                        />
                       }
                     />
                   </div>
@@ -159,13 +163,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
                       subtitle={I18n.t(
                         'containers.wallet.createOrRestoreWalletPage.comingSoon'
                       )}
-                      icon={
-                        <CustomIcon
-                          src={LedgerNano}
-                          size={48}
-                          color='rgba(0, 0, 0, 0.4)'
-                        />
-                      }
+                      icon={<MdMemory size={48} color='var(--accent)' />}
                     />
                   </div>
                 </Col>
@@ -180,7 +178,12 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
                       subtitle={I18n.t(
                         'containers.wallet.createOrRestoreWalletPage.mnemonicSeed'
                       )}
-                      icon={<MdFormatListBulleted size={48} color='#ff00af' />}
+                      icon={
+                        <MdFormatListBulleted
+                          size={48}
+                          color='var(--accent)'
+                        />
+                      }
                     />
                   </div>
                 </Col>
@@ -193,7 +196,7 @@ const CreateOrRestoreWalletPage: React.FunctionComponent<CreateOrRestoreWalletPa
                       subtitle={I18n.t(
                         'containers.wallet.createOrRestoreWalletPage.walletDat'
                       )}
-                      icon={<MdRestorePage size={48} color='#ff00af' />}
+                      icon={<MdRestorePage size={48} color='var(--accent)' />}
                     />
                   </div>
                 </Col>
@@ -262,6 +265,7 @@ const mapStateToProps = (state) => {
   const { latestSyncedBlock, latestBlock } = state.syncstatus;
   const {
     restartCriteria: { isLoading, data: restartCriteriaFlag },
+    isWalletCreatedFlag,
     walletMap,
     isWalletRestoring,
     isErrorRestoringWallet,
@@ -273,6 +277,7 @@ const mapStateToProps = (state) => {
     latestBlock,
     isLoading,
     restartCriteriaFlag,
+    isWalletCreatedFlag,
     walletMap,
     isWalletRestoring,
     isErrorRestoringWallet,

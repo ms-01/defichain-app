@@ -1,6 +1,8 @@
 import * as service from '../service';
 import { mockAxios } from '../../../utils/testUtils/mockUtils';
+import lruCache from '../../../utils/lruCache';
 import log from 'loglevel';
+import moment from 'moment';
 import {
   getBlock,
   getBlockHash,
@@ -12,6 +14,9 @@ import {
 const errorMessage = 'Bad Request';
 
 describe('Blockchain Page', () => {
+  beforeEach(() => {
+    lruCache.clear();
+  });
   describe('handleFetchBlockData function', () => {
     it('should check for handleFetchBlockData', async () => {
       const post = vi
@@ -20,13 +25,16 @@ describe('Blockchain Page', () => {
           data: getBlockHash,
         })
         .mockResolvedValueOnce({
+          data: { result: 'bestblockhash' },
+        })
+        .mockResolvedValueOnce({
           data: getBlock,
         });
       mockAxios(post);
       const blockNumber = 99;
       const data = await service.handleFetchBlockData(blockNumber);
       expect(data).toEqual(expected.handleFetchBlockData);
-      expect(post).toHaveBeenCalledTimes(2);
+      expect(post).toHaveBeenCalledTimes(3);
     });
 
     it('should check for error from getBlockHashData is comming handleFetchBlockData', async () => {
@@ -96,12 +104,22 @@ describe('Blockchain Page', () => {
           data: getBlockHash,
         })
         .mockResolvedValueOnce({
+          data: { result: 'bestblockhash' },
+        })
+        .mockResolvedValueOnce({
           data: getBlock,
         });
       mockAxios(post);
       const data = await service.handelFetchBlocks(11, 10);
-      expect(data).toEqual(expected.handelFetchBlocks);
-      expect(post).toHaveBeenCalledTimes(3);
+      const expectedBlocks = {
+        ...expected.handelFetchBlocks,
+        blocks: expected.handelFetchBlocks.blocks.map((b) => ({
+          ...b,
+          time: moment.unix(b.timestamp).format('MMM D YYYY, hh:mm a'),
+        })),
+      };
+      expect(data).toEqual(expectedBlocks);
+      expect(post).toHaveBeenCalledTimes(4);
     });
 
     it('should check for error in getBlockCount handelFetchBlocks', async () => {
@@ -170,6 +188,9 @@ describe('Blockchain Page', () => {
           data: getBlockHash,
         })
         .mockResolvedValueOnce({
+          data: { result: 'bestblockhash' },
+        })
+        .mockResolvedValueOnce({
           data: getBlock,
         })
         .mockResolvedValueOnce({
@@ -180,8 +201,15 @@ describe('Blockchain Page', () => {
       const pageNo = 1;
       const pageSize = 10;
       const data = await service.handelFetchTxns(blockNumber, pageNo, pageSize);
-      expect(data).toEqual(expected.handelFetchTxns);
-      expect(post).toHaveBeenCalledTimes(3);
+      const expectedTxns = {
+        ...expected.handelFetchTxns,
+        txns: expected.handelFetchTxns.txns.map((t) => ({
+          ...t,
+          time: moment.unix(1590490857).format('MMM D YYYY, hh:mm a'),
+        })),
+      };
+      expect(data).toEqual(expectedTxns);
+      expect(post).toHaveBeenCalledTimes(4);
     });
 
     it('should check for error if invalid data is passed to handelFetchTxns', async () => {

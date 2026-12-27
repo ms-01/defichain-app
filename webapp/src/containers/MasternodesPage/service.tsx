@@ -1,10 +1,14 @@
 import RpcClient from '../../utils/rpc-client';
 import isEmpty from 'lodash/isEmpty';
-import { GET_NEW_ADDRESS_TYPE } from '../../constants';
 import store from '../../app/rootStore';
 import { CONFIG_ENABLED, RPCConfigItem } from '@defi_types/rpcConfig';
 import { setMasternodesMiningInConf } from '../RpcConfiguration/reducer';
 import { MasterNodeObject } from './masterNodeInterface';
+
+export interface CreateMasterNodePayload {
+  ownerAddress: string;
+  operatorAddress?: string;
+}
 
 export const handleFetchMasterNodes = async (): Promise<MasterNodeObject[]> => {
   const rpcClient = new RpcClient();
@@ -22,18 +26,23 @@ export const handleFetchMasterNodes = async (): Promise<MasterNodeObject[]> => {
   return transformedData;
 };
 
-export const handelCreateMasterNodes = async () => {
+export const handelCreateMasterNodes = async (
+  payload?: CreateMasterNodePayload
+) => {
   const rpcClient = new RpcClient();
 
-  const masternodeOwner = await rpcClient.getNewAddress(
-    null,
-    GET_NEW_ADDRESS_TYPE
-  );
+  const masternodeOwner = (payload?.ownerAddress || '').trim();
+  const masternodeOperator = (
+    payload?.operatorAddress ||
+    payload?.ownerAddress ||
+    ''
+  ).trim();
 
-  const masternodeOperator = await rpcClient.getNewAddress(
-    null,
-    GET_NEW_ADDRESS_TYPE
-  );
+  if (!masternodeOwner) {
+    throw new Error(
+      'Owner address is required. Please create a wallet address in Address Book first.'
+    );
+  }
 
   const masterNodeHash = await rpcClient.createMasterNode({
     operatorAuthAddress: masternodeOperator,

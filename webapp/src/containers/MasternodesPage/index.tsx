@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Button, ButtonGroup, Row, Col, TabContent, Tooltip } from 'reactstrap';
+import {
+  Alert,
+  Button,
+  ButtonGroup,
+  Row,
+  Col,
+  FormGroup,
+  Input,
+  Label,
+  TabContent,
+  Tooltip,
+} from 'reactstrap';
 import {
   MdSearch,
   MdAdd,
@@ -19,7 +31,12 @@ import {
   CONFIRM_BUTTON_COUNTER,
   ALL,
   MINE,
+  WALLET_ADDRESS_BOOK_PATH,
 } from '../../constants';
+import {
+  WalletAddressEntry,
+  loadOwnWalletAddresses,
+} from '../WalletPage/addressBookService';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchInstantBalanceRequest } from '../WalletPage/reducer';
 import { createMasterNode, startRestartNodeWithMasterNode } from './reducer';
@@ -76,6 +93,11 @@ const MasternodesPage: React.FunctionComponent = () => {
   const [enabledMasternodes, setEnabledMasternodes] = useState<
     MasterNodeObject[]
   >([]);
+  const [walletAddresses, setWalletAddresses] = useState<WalletAddressEntry[]>(
+    []
+  );
+  const [ownerAddress, setOwnerAddress] = useState<string>('');
+  const [operatorAddress, setOperatorAddress] = useState<string>('');
 
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const toggle = () => setTooltipOpen(!tooltipOpen);
@@ -181,8 +203,16 @@ const MasternodesPage: React.FunctionComponent = () => {
       setIsRestartButtonDisable(true);
       setFooterHide(false);
     } else {
+      if (!ownerAddress) {
+        return;
+      }
       setAllowCalls(true);
-      dispatch(createMasterNode());
+      dispatch(
+        createMasterNode({
+          ownerAddress,
+          operatorAddress: operatorAddress || ownerAddress,
+        })
+      );
     }
   };
 
@@ -191,6 +221,18 @@ const MasternodesPage: React.FunctionComponent = () => {
       MINIMUM_DFI_AMOUNT_FOR_MASTERNODE
     );
     if (showForm) {
+      loadOwnWalletAddresses()
+        .then((res) => {
+          const list = res.addresses || [];
+          setWalletAddresses(list);
+          setOwnerAddress(list[0]?.address || '');
+          setOperatorAddress(list[1]?.address || list[0]?.address || '');
+        })
+        .catch(() => {
+          setWalletAddresses([]);
+          setOwnerAddress('');
+          setOperatorAddress('');
+        });
       setIsConfirmationModalOpen(MasterNodesPageStates.confirm);
     } else {
       setErrorMessage(
@@ -286,6 +328,80 @@ const MasternodesPage: React.FunctionComponent = () => {
                 </span>
               </dd>
             </dl>
+            {!restartNodeConfirm && (
+              <div className='mt-3'>
+                {walletAddresses.length === 0 ? (
+                  <Alert color='warning' className='mb-0'>
+                    <div className='small mb-2'>
+                      {I18n.t(
+                        'containers.wallet.addressBookPage.onlyInAddressBookNotice'
+                      )}
+                    </div>
+                    <Button
+                      size='sm'
+                      color='primary'
+                      tag={NavLink}
+                      to={WALLET_ADDRESS_BOOK_PATH}
+                    >
+                      {I18n.t(
+                        'containers.wallet.addressBookPage.manageAddressBook'
+                      )}
+                    </Button>
+                  </Alert>
+                ) : (
+                  <Row>
+                    <Col md={6}>
+                      <FormGroup className='mb-2'>
+                        <Label for='mn-owner-address' className='small'>
+                          {I18n.t(
+                            'containers.masterNodes.createMasterNode.masternodeOwner'
+                          )}
+                        </Label>
+                        <Input
+                          id='mn-owner-address'
+                          type='select'
+                          bsSize='sm'
+                          value={ownerAddress}
+                          onChange={(e) => setOwnerAddress(e.target.value)}
+                        >
+                          {walletAddresses.map((entry) => (
+                            <option key={entry.address} value={entry.address}>
+                              {entry.label
+                                ? `${entry.label} — ${entry.address}`
+                                : entry.address}
+                            </option>
+                          ))}
+                        </Input>
+                      </FormGroup>
+                    </Col>
+                    <Col md={6}>
+                      <FormGroup className='mb-2'>
+                        <Label for='mn-operator-address' className='small'>
+                          {I18n.t(
+                            'containers.masterNodes.createMasterNode.masternodeOperator'
+                          )}
+                        </Label>
+                        <Input
+                          id='mn-operator-address'
+                          type='select'
+                          bsSize='sm'
+                          value={operatorAddress}
+                          onChange={(e) => setOperatorAddress(e.target.value)}
+                        >
+                          {walletAddresses.map((entry) => (
+                            <option key={entry.address} value={entry.address}>
+                              {entry.label
+                                ? `${entry.label} — ${entry.address}`
+                                : entry.address}
+                            </option>
+                          ))}
+                        </Input>
+                      </FormGroup>
+                    </Col>
+                  </Row>
+                )}
+              </div>
+            )}
           </div>
           <Row className='justify-content-between align-items-center'>
             <Col className='d-flex justify-content-end'>
@@ -299,7 +415,11 @@ const MasternodesPage: React.FunctionComponent = () => {
               <Button
                 color='primary'
                 onClick={() => confirmation()}
-                disabled={isRestartButtonDisable || (wait > 0 ? true : false)}
+                disabled={
+                  isRestartButtonDisable ||
+                  (wait > 0 ? true : false) ||
+                  (!restartNodeConfirm && !ownerAddress)
+                }
               >
                 {I18n.t(
                   'containers.masterNodes.createMasterNode.yesButtonText'

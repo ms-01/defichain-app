@@ -5,11 +5,11 @@
 }
 
 .icons {
-  color: $secondary;
+  color: var(--text-muted);
 }
 
 .utxos {
-  color: $secondary;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -21,6 +21,10 @@
   background-repeat: no-repeat;
   object-fit: contain;
   background-position: left;
+}
+
+:global([data-bs-theme='dark']) .bgImage {
+  display: none;
 }
 
 .visibilityHidden {

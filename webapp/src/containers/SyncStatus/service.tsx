@@ -94,12 +94,27 @@ export const getBlockSyncInfo = async () => {
     latestSyncedBlock = await rpcClient.getLatestSyncedBlock();
   }
 
-  try {
-    const latestBlockInfoArr = await getTotalBlocks();
-    oceanBlocks = latestBlockInfoArr?.data?.count?.blocks ?? 0;
-    store.dispatch(setStats(latestBlockInfoArr.data));
-  } catch (e) {
-    log.error(e, 'getBlockSyncInfo');
+  if (nodeHeaders > 0) {
+    // Local node already provided authoritative header height; fetch optional
+    // Ocean stats asynchronously so unreachable/slow external endpoints never
+    // stall the sync indicator.
+    getTotalBlocks()
+      .then((latestBlockInfoArr) => {
+        if (latestBlockInfoArr?.data) {
+          store.dispatch(setStats(latestBlockInfoArr.data));
+        }
+      })
+      .catch((e) => {
+        log.error(e, 'getBlockSyncInfo');
+      });
+  } else {
+    try {
+      const latestBlockInfoArr = await getTotalBlocks();
+      oceanBlocks = latestBlockInfoArr?.data?.count?.blocks ?? 0;
+      store.dispatch(setStats(latestBlockInfoArr.data));
+    } catch (e) {
+      log.error(e, 'getBlockSyncInfo');
+    }
   }
 
   const shouldQueryPeers =
