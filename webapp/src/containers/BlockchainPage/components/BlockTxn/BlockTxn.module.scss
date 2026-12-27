@@ -16,7 +16,7 @@
   justify-content: space-between;
   align-items: center;
   padding: $table-cell-padding-y $table-cell-padding-x $table-cell-padding-y 0;
-  border-bottom: $table-border-width solid $table-border-color;
+  border-bottom: $table-border-width solid var(--border-color);
   font-size: 0.875rem;
   line-height: 1.5rem;
 }
@@ -48,7 +48,7 @@
   left: 0;
   width: calc(100% - 48px);
   height: 100%;
-  background-color: $card-bg;
+  background-color: var(--bg-surface);
   text-align: center;
   display: none;
 }

@@ -15,8 +15,9 @@
   thead th {
     position: sticky;
     top: 0;
-    background-color: $card-bg;
-    box-shadow: 0 $table-border-width $table-border-color;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: 0 $table-border-width var(--border-color);
   }
 
   td {

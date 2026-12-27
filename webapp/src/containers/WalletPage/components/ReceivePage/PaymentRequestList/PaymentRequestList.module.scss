@@ -19,7 +19,7 @@
 }
 
 .qrCc svg {
-  color: $black;
+  color: var(--text-primary);
 }
 
 .addressContainer {
@@ -35,7 +35,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: $dfi-scent;
+  background-color: var(--bg-muted);
   align-items: center;
   justify-content: center;
   display: none;

@@ -28,7 +28,7 @@
   position: absolute;
   z-index: 3;
   margin: 12px;
-  color: $gray-400;
+  color: var(--text-muted);
   width: 24px;
   height: 24px;
 }

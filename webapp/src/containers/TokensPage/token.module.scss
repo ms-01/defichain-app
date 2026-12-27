@@ -40,8 +40,9 @@
 }
 
 .mintAlert {
-  background-color: #d7f5ff;
-  border: 1px solid rgba(0, 0, 0, 0.2);
+  background-color: var(--bg-chip-alt);
+  border: 1px solid var(--border-chip-alt);
+  color: var(--text-primary);
   border-radius: 8px;
   box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.04);
   height: 48px;

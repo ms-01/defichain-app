@@ -39,7 +39,7 @@
 
 .swapInput:disabled,
 .swapInput:disabled::placeholder {
-  color: $gray-400;
+  color: var(--text-muted);
 }
 
 .cardBody {
@@ -62,11 +62,11 @@
 
 .cardFooterBalance {
   flex-grow: 1;
-  color: $secondary;
+  color: var(--text-secondary);
 }
 
 .labelBalance {
-  color: $body-color;
+  color: var(--text-primary);
 }
 
 .cardFooterActions {

@@ -101,9 +101,9 @@
       display: block;
       width: 32px;
       height: 32px;
-      border: $input-border-width solid $input-border-color;
+      border: $input-border-width solid var(--border-strong);
       border-radius: 24px;
-      background-color: $white;
+      background-color: var(--bg-surface);
       position: absolute;
       left: -1px;
       top: -1px;
