@@ -34,7 +34,7 @@
   }
 
   &:not(:disabled):hover {
-    color: $dropdown-link-hover-color !important;
+    color: var(--text-primary) !important;
   }
 
   // Coin icon
@@ -69,6 +69,6 @@
 }
 
 .dropDownDivider {
-  background-color: rgb(241, 241, 241);
+  background-color: var(--border-color);
   display: inline-flex;
 }

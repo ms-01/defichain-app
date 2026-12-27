@@ -93,7 +93,7 @@ div.react-console-prompt-box {
   span {
     word-break: break-all;
     white-space: pre-line;
-    color: $body-color;
+    color: var(--text-primary);
   }
 }
 

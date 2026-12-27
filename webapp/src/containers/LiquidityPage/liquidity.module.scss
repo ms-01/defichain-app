@@ -8,18 +8,18 @@
 .svg {
   width: 100px;
   height: 100px;
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--bg-muted);
   text-align: center;
   line-height: 100px;
   border-radius: 100%;
   margin-bottom: 40px;
   margin-top: 100px;
   padding: 20px;
-  color: #676868;
+  color: var(--text-secondary);
 }
 
 .labelAddLiquidity {
-  color: #ff00af;
+  color: var(--accent);
   margin-top: 30px;
   letter-spacing: 0.86px;
 }

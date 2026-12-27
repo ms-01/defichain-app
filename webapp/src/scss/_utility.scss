@@ -16,11 +16,11 @@
 .iconBadge {
   width: 80px;
   height: 80px;
-  background-color: $light;
+  background-color: var(--bg-muted);
   text-align: center;
   line-height: 80px;
   border-radius: 100%;
   margin-bottom: 15px;
   padding: 18px;
-  color: $secondary;
+  color: var(--text-secondary);
 }

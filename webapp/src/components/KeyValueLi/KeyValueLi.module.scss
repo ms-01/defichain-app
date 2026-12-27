@@ -11,7 +11,7 @@
   justify-content: space-between;
   align-items: center;
   padding: $table-cell-padding-y 0;
-  border-bottom: $table-border-width solid $table-border-color;
+  border-bottom: $table-border-width solid var(--border-color);
 }
 
 .label {
@@ -38,7 +38,7 @@
   left: 0;
   width: calc(100% - 32px);
   height: 100%;
-  background-color: $dfi-scent;
+  background-color: var(--bg-muted);
   align-items: center;
   justify-content: center;
   display: none;

@@ -61,7 +61,7 @@
   padding-right: 32px;
 
   &:hover {
-    color: $body-color !important;
+    color: var(--text-primary) !important;
   }
 
   &:after {

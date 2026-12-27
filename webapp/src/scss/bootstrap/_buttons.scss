@@ -11,9 +11,9 @@
   // Disabled comes first so active can properly restyle
   &:not(.btn-link).disabled,
   &:not(.btn-link):disabled {
-    background-color: $gray-300;
-    border-color: transparent;
-    color: rgba($white, 0.6);
+    background-color: var(--bg-muted);
+    border-color: var(--border-color);
+    color: var(--text-muted);
   }
 
   svg {
@@ -49,7 +49,7 @@
 //
 
 .btn-light {
-  color: $body-color;
+  color: var(--text-primary);
 }
 
 //
@@ -66,8 +66,9 @@
     box-shadow: none;
   }
 
-  &:disabled {
-    color: $gray-400 !important;
+  &:disabled,
+  &.disabled {
+    color: var(--text-muted) !important;
     background-color: transparent !important;
   }
 }

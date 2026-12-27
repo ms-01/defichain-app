@@ -12,7 +12,7 @@
 }
 
 .blur {
-  background: $gray-200;
+  background: var(--bg-muted);
 }
 
 div[disabled] {

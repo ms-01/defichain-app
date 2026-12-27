@@ -6,11 +6,11 @@
 @import '../../../../../scss/bootstrap/variables';
 
 .syncIcon {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--bg-muted);
   border-radius: 100%;
   width: 96px;
   height: 96px;
-  color: $secondary;
+  color: var(--text-secondary);
 }
 
 .syncSection {
@@ -23,7 +23,7 @@
 
 .syncContent {
   margin-top: 32px;
-  color: #000000;
+  color: var(--text-primary);
   font-size: 16px;
   letter-spacing: 0.44px;
   line-height: 24px;

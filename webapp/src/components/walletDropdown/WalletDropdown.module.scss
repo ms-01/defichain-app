@@ -40,7 +40,7 @@
   }
 
   &:not(:disabled):hover {
-    color: $dropdown-link-hover-color !important;
+    color: var(--text-primary) !important;
   }
 
   // Coin icon
@@ -51,7 +51,7 @@
 
 .dropdownItemsearch {
   padding: 8px 8px 7px 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .scrollableContainer {
