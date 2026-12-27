@@ -157,7 +157,11 @@ describe('AddressBookPage', () => {
     fireEvent.click(screen.getByTestId('wallet-addr-create-submit'));
 
     await waitFor(() => {
-      expect(mockCreateOwnWalletAddress).toHaveBeenCalledWith('Savings');
+      expect(mockCreateOwnWalletAddress).toHaveBeenCalledWith(
+        'Savings',
+        undefined,
+        'bech32'
+      );
     });
     await waitFor(() => {
       expect(

@@ -12,11 +12,16 @@ import {
 } from '../../../utils/testUtils/mockUtils';
 import * as Utility from '../../../utils/utility';
 import { MAINNET } from '../../../constants';
+import lruCache from '../../../utils/lruCache';
 describe('Token Page service unit test', () => {
+  beforeEach(() => {
+    lruCache.clear();
+  });
   it('should return rpc client info', async () => {
-    const post = vi.fn().mockResolvedValueOnce({
-      data: getAddressInfo,
-    });
+    const post = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { result: 'bestblockhash' } })
+      .mockResolvedValueOnce({ data: getAddressInfo });
     mockAxios(post);
     const result = await service.getAddressInfo(
       '1PSSGeFHDnKNxiEyFrD1wcEaHr9hrQDDWc'

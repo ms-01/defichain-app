@@ -4,6 +4,7 @@ import lruCache from '../../../utils/lruCache';
 import {
   hotSwitchToLoadedWallet,
   hotSwitchToWalletFile,
+  hotUnloadAllWallets,
 } from '../service';
 import {
   handleCreateWalletStart,
@@ -27,6 +28,37 @@ import { restartNodeSync } from '../../../utils/isElectron';
 describe('Wallet hot-switch helpers', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('hotUnloadAllWallets unloads all loaded wallets and clears lruCache', async () => {
+    const clearSpy = vi.spyOn(lruCache, 'clear');
+    const rpcClient = {
+      listWallets: vi
+        .fn()
+        .mockResolvedValueOnce(['', '/wallets/new-hd'])
+        .mockResolvedValueOnce([]),
+      loadWallet: vi.fn(),
+      unloadWallet: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const ok = await hotUnloadAllWallets(rpcClient);
+
+    expect(ok).toBe(true);
+    expect(rpcClient.unloadWallet).toHaveBeenCalledTimes(2);
+    expect(rpcClient.unloadWallet).toHaveBeenNthCalledWith(1, '');
+    expect(rpcClient.unloadWallet).toHaveBeenNthCalledWith(2, '/wallets/new-hd');
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('hotUnloadAllWallets returns false if unloadWallet throws', async () => {
+    const rpcClient = {
+      listWallets: vi.fn().mockResolvedValueOnce(['']),
+      loadWallet: vi.fn(),
+      unloadWallet: vi.fn().mockRejectedValue(new Error('RPC error')),
+    };
+
+    const ok = await hotUnloadAllWallets(rpcClient);
+    expect(ok).toBe(false);
   });
 
   it('hotSwitchToLoadedWallet unloads all other wallets and clears lruCache', async () => {

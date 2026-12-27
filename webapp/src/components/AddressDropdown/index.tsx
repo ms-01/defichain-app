@@ -73,10 +73,23 @@ const AddressDropdown: React.FunctionComponent<AddressDropdownProps> = (
         <DropdownMenu className={`${styles.scrollAuto} w-100`}>
           {visibleAddresses.length === 0 ? (
             <div
-              className='px-3 py-2 text-muted small'
-              data-testid='address-dropdown-menu-empty'
+              className='px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2'
+              data-testid='address-dropdown-empty-warning'
             >
-              {I18n.t('containers.wallet.addressBookPage.noWalletAddressShort')}
+              <span className='small text-muted'>
+                {I18n.t(
+                  'containers.wallet.addressBookPage.noWalletAddressShort'
+                )}
+              </span>
+              <Button
+                size='sm'
+                color='primary'
+                tag={NavLink}
+                to={WALLET_ADDRESS_BOOK_PATH}
+                data-testid='address-dropdown-open-address-book-btn'
+              >
+                {I18n.t('containers.wallet.addressBookPage.manageAddressBook')}
+              </Button>
             </div>
           ) : (
             <>
@@ -126,29 +139,6 @@ const AddressDropdown: React.FunctionComponent<AddressDropdownProps> = (
           )}
         </DropdownMenu>
       </UncontrolledDropdown>
-
-      {visibleAddresses.length === 0 && (
-        <Alert
-          color='warning'
-          className={styles.emptyNotice}
-          data-testid='address-dropdown-empty-warning'
-        >
-          <div className='d-flex flex-wrap align-items-center justify-content-between gap-2'>
-            <span className='small'>
-              {I18n.t('containers.wallet.addressBookPage.noWalletAddressShort')}
-            </span>
-            <Button
-              size='sm'
-              color='primary'
-              tag={NavLink}
-              to={WALLET_ADDRESS_BOOK_PATH}
-              data-testid='address-dropdown-open-address-book-btn'
-            >
-              {I18n.t('containers.wallet.addressBookPage.manageAddressBook')}
-            </Button>
-          </div>
-        </Alert>
-      )}
     </div>
   );
 };

@@ -1,0 +1,28 @@
+.tokenList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tokenChip {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background-color: var(--bg-chip);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-chip);
+  white-space: nowrap;
+}
+
+.utxoChip {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-chip-alt);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-chip-alt);
+  white-space: nowrap;
+}

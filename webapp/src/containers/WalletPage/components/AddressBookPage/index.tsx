@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../../../app/rootTypes';
 import { Helmet } from 'react-helmet-async';
 import {
   Alert,
@@ -29,6 +30,9 @@ import {
 import { NavLink } from 'react-router-dom';
 import Header from '../../../HeaderComponent';
 import DataTable, { DataTableColumn } from '../../../../components/DataTable';
+import AddressMask from '../../../../components/AddressMask';
+import SummaryCard, { SummaryRow } from '../../../../components/SummaryCard';
+import TokenChip, { TokenChipList } from '../../../../components/TokenChip';
 import QrCode from '../../../../components/QrCode';
 import { I18n } from '../../../../utils/i18n';
 import { getPageTitle } from '../../../../utils/utility';
@@ -40,6 +44,7 @@ import {
   AddressBookEntry,
   AddressBookValidationError,
   AddressFormatType,
+  NewWalletAddressType,
   WalletAddressEntry,
   addAddressBookEntry,
   createOwnWalletAddress,
@@ -98,6 +103,9 @@ const renderFormatBadge = (address: string) => {
 
 const AddressBookPage: React.FunctionComponent = () => {
   const dispatch = useDispatch();
+  const hideBalances = useSelector(
+    (state: RootState) => Boolean(state?.settings?.hideBalances)
+  );
   const networkScope = resolveNetworkScope();
   const [activeTab, setActiveTab] = useState<AddressBookTab>('mine');
 
@@ -120,6 +128,8 @@ const AddressBookPage: React.FunctionComponent = () => {
   // New wallet address modal
   const [isNewWalletOpen, setIsNewWalletOpen] = useState(false);
   const [newWalletLabel, setNewWalletLabel] = useState('');
+  const [newWalletAddressType, setNewWalletAddressType] =
+    useState<NewWalletAddressType>('bech32');
   const [newWalletLabelError, setNewWalletLabelError] = useState('');
   const [newWalletFormError, setNewWalletFormError] = useState('');
   const [isCreatingWalletAddr, setIsCreatingWalletAddr] = useState(false);
@@ -188,6 +198,7 @@ const AddressBookPage: React.FunctionComponent = () => {
   // --- Own wallet address modals ---
   const openNewWalletModal = () => {
     setNewWalletLabel('');
+    setNewWalletAddressType('bech32');
     setNewWalletLabelError('');
     setNewWalletFormError('');
     setIsNewWalletOpen(true);
@@ -213,7 +224,11 @@ const AddressBookPage: React.FunctionComponent = () => {
 
     setIsCreatingWalletAddr(true);
     try {
-      const created = await createOwnWalletAddress(newWalletLabel);
+      const created = await createOwnWalletAddress(
+        newWalletLabel,
+        undefined,
+        newWalletAddressType
+      );
       setCreatedAddressBanner(created);
       setIsNewWalletOpen(false);
       dispatch(fetchPaymentRequest());
@@ -450,7 +465,9 @@ const AddressBookPage: React.FunctionComponent = () => {
         sortValue: (row) => row.address,
         filterType: 'text',
         filterValue: (row) => row.address,
-        render: (row) => <span className={styles.mono}>{row.address}</span>,
+        render: (row) => (
+          <AddressMask value={row.address} className={styles.mono} />
+        ),
       },
       {
         key: 'format',
@@ -488,23 +505,27 @@ const AddressBookPage: React.FunctionComponent = () => {
             return <span className='text-muted'>—</span>;
           }
           return (
-            <div className={styles.tokenList}>
+            <TokenChipList>
               {row.tokenBalances.map((chip) => (
-                <span key={chip} className={styles.tokenChip}>
-                  {chip}
-                </span>
+                <TokenChip key={chip}>
+                  {hideBalances ? '••••••' : chip}
+                </TokenChip>
               ))}
               {row.receivedAmount > 0 && (
-                <span className={styles.utxoChip}>
-                  {`${I18n.t(
-                    'containers.wallet.addressBookPage.receivedPrefix'
-                  )}: ${row.receivedAmount.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 8,
-                  })} DFI`}
-                </span>
+                <TokenChip variant='utxo'>
+                  {hideBalances
+                    ? `${I18n.t(
+                        'containers.wallet.addressBookPage.receivedPrefix'
+                      )}: ••••••`
+                    : `${I18n.t(
+                        'containers.wallet.addressBookPage.receivedPrefix'
+                      )}: ${row.receivedAmount.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 8,
+                      })} DFI`}
+                </TokenChip>
               )}
-            </div>
+            </TokenChipList>
           );
         },
       },
@@ -608,7 +629,9 @@ const AddressBookPage: React.FunctionComponent = () => {
         sortValue: (row) => row.address,
         filterType: 'text',
         filterValue: (row) => row.address,
-        render: (row) => <span className={styles.mono}>{row.address}</span>,
+        render: (row) => (
+          <AddressMask value={row.address} className={styles.mono} />
+        ),
       },
       {
         key: 'format',
@@ -749,30 +772,14 @@ const AddressBookPage: React.FunctionComponent = () => {
         </div>
       </Header>
 
-      <div className='content'>
+      <div className='content content-fill'>
         <section>
           {/* Summary / Tab Cards */}
-          <div className={styles.summaryRow}>
-            <Card
-              className={`${styles.summaryCard} ${styles.summaryCardClickable} ${
-                activeTab === 'mine' ? styles.summaryCardActive : ''
-              }`}
-              onClick={() => setActiveTab('mine')}
-              role='button'
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setActiveTab('mine');
-                }
-              }}
-              data-testid='address-book-tab-mine'
-            >
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.wallet.addressBookPage.myAddresses')}
-                </div>
-                <div className={styles.summaryValue}>
+          <SummaryRow>
+            <SummaryCard
+              label={I18n.t('containers.wallet.addressBookPage.myAddresses')}
+              value={
+                <>
                   {visibleWalletAddresses.length}
                   {hiddenWalletCount > 0 && (
                     <span className={styles.summarySub}>
@@ -781,47 +788,28 @@ const AddressBookPage: React.FunctionComponent = () => {
                       )})`}
                     </span>
                   )}
-                </div>
-              </CardBody>
-            </Card>
-
-            <Card
-              className={`${styles.summaryCard} ${styles.summaryCardClickable} ${
-                activeTab === 'contacts' ? styles.summaryCardActive : ''
-              }`}
+                </>
+              }
+              active={activeTab === 'mine'}
+              onClick={() => setActiveTab('mine')}
+              testId='address-book-tab-mine'
+            />
+            <SummaryCard
+              label={I18n.t('containers.wallet.addressBookPage.contacts')}
+              value={entries.length}
+              active={activeTab === 'contacts'}
               onClick={() => setActiveTab('contacts')}
-              role='button'
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setActiveTab('contacts');
-                }
-              }}
-              data-testid='address-book-tab-contacts'
-            >
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.wallet.addressBookPage.contacts')}
-                </div>
-                <div className={styles.summaryValue}>{entries.length}</div>
-              </CardBody>
-            </Card>
-
-            <Card className={styles.summaryCard}>
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.wallet.addressBookPage.networkScope')}
-                </div>
-                <div
-                  className={styles.summaryValue}
-                  data-testid='address-book-network-scope'
-                >
+              testId='address-book-tab-contacts'
+            />
+            <SummaryCard
+              label={I18n.t('containers.wallet.addressBookPage.networkScope')}
+              value={
+                <span data-testid='address-book-network-scope'>
                   {networkScope}
-                </div>
-              </CardBody>
-            </Card>
-          </div>
+                </span>
+              }
+            />
+          </SummaryRow>
 
           {activeTab === 'mine' && createdAddressBanner && (
             <Alert
@@ -896,7 +884,7 @@ const AddressBookPage: React.FunctionComponent = () => {
                   <Button
                     color='primary'
                     size='sm'
-                    className={styles.primaryBtn}
+                    className={`d-inline-flex align-items-center text-nowrap ${styles.primaryBtn}`}
                     onClick={openNewWalletModal}
                     data-testid='address-book-empty-new-wallet-btn'
                   >
@@ -968,6 +956,32 @@ const AddressBookPage: React.FunctionComponent = () => {
             <p className='text-muted small'>
               {I18n.t('containers.wallet.addressBookPage.newWalletAddressHint')}
             </p>
+            <FormGroup>
+              <Label for='walletNewAddressType'>
+                {I18n.t('containers.wallet.addressBookPage.addressType')}
+              </Label>
+              <Input
+                id='walletNewAddressType'
+                type='select'
+                value={newWalletAddressType}
+                onChange={(e) =>
+                  setNewWalletAddressType(
+                    e.target.value as NewWalletAddressType
+                  )
+                }
+                data-testid='wallet-addr-new-type-select'
+              >
+                <option value='bech32'>
+                  {I18n.t('containers.wallet.addressBookPage.addressTypeBech32')}
+                </option>
+                <option value='p2sh-segwit'>
+                  {I18n.t('containers.wallet.addressBookPage.addressTypeP2sh')}
+                </option>
+                <option value='legacy'>
+                  {I18n.t('containers.wallet.addressBookPage.addressTypeLegacy')}
+                </option>
+              </Input>
+            </FormGroup>
             <FormGroup className='mb-0'>
               <Label for='walletNewAddressLabel'>
                 {I18n.t('containers.wallet.addressBookPage.labelOptional')}

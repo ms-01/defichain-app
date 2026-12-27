@@ -1,0 +1,521 @@
+// Centralized design tokens (CSS Custom Properties) for all supported themes.
+// Dark-polarity themes share the Bootstrap 5.3 overrides via `[data-bs-theme='dark']`.
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --accent: #ff00af;
+  --accent-hover: #d90095;
+  --accent-soft: rgba(255, 0, 175, 0.12);
+  --accent-border-hover: rgba(255, 0, 175, 0.45);
+
+  --bg-page: #f5f6f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #fafbfc;
+  --bg-muted: #f8f9fb;
+  --bg-hover: #fff6fc;
+  --bg-chip: #f6f7f9;
+  --bg-chip-alt: #eef2f7;
+
+  --border-color: #e9ecef;
+  --border-subtle: #edf0f2;
+  --border-strong: #dfe3e8;
+  --border-chip: #e6e9ed;
+  --border-chip-alt: #dce3ec;
+
+  --text-primary: #212529;
+  --text-secondary: #495057;
+  --text-muted: #6c757d;
+
+  --radius-sm: 6px;
+  --radius-md: 0.5rem;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --accent: #ff33be;
+  --accent-hover: #ff00af;
+  --accent-soft: rgba(255, 51, 190, 0.2);
+  --accent-border-hover: rgba(255, 51, 190, 0.55);
+
+  --bg-page: #121418;
+  --bg-surface: #1b1f26;
+  --bg-subtle: #161a20;
+  --bg-muted: #222731;
+  --bg-hover: rgba(255, 51, 190, 0.12);
+  --bg-chip: #252b36;
+  --bg-chip-alt: #2a3140;
+
+  --border-color: #2c3340;
+  --border-subtle: #252b36;
+  --border-strong: #3a4454;
+  --border-chip: #343d4d;
+  --border-chip-alt: #3c4659;
+
+  --text-primary: #f1f3f5;
+  --text-secondary: #ced4da;
+  --text-muted: #9aa5b1;
+}
+
+[data-theme='midnight'] {
+  color-scheme: dark;
+
+  --accent: #ff4dc4;
+  --accent-hover: #ff1ab3;
+  --accent-soft: rgba(255, 77, 196, 0.18);
+  --accent-border-hover: rgba(255, 77, 196, 0.55);
+
+  --bg-page: #05070a;
+  --bg-surface: #0c1017;
+  --bg-subtle: #080b10;
+  --bg-muted: #121824;
+  --bg-hover: rgba(255, 77, 196, 0.1);
+  --bg-chip: #141c29;
+  --bg-chip-alt: #182233;
+
+  --border-color: #1b2230;
+  --border-subtle: #131924;
+  --border-strong: #273247;
+  --border-chip: #232d40;
+  --border-chip-alt: #2c3850;
+
+  --text-primary: #f4f7fb;
+  --text-secondary: #c8d2e1;
+  --text-muted: #8b9bb4;
+}
+
+[data-theme='sixties'] {
+  color-scheme: light;
+
+  --accent: #ff5e1a;
+  --accent-hover: #e04900;
+  --accent-soft: rgba(255, 94, 26, 0.16);
+  --accent-border-hover: rgba(224, 161, 0, 0.65);
+
+  --bg-page: #fbf2df;
+  --bg-surface: #fff9ec;
+  --bg-subtle: #f7ecd4;
+  --bg-muted: #f2e1bf;
+  --bg-hover: rgba(0, 139, 139, 0.09);
+  --bg-chip: #f2e5c7;
+  --bg-chip-alt: #d9efed;
+
+  --border-color: #e4cfa3;
+  --border-subtle: #ecdbb8;
+  --border-strong: #d4b880;
+  --border-chip: #dfc48e;
+  --border-chip-alt: #97d1cd;
+
+  --text-primary: #2b1e16;
+  --text-secondary: #533a2b;
+  --text-muted: #7a5c46;
+
+  --radius-sm: 10px;
+  --radius-md: 0.75rem;
+
+  --bs-body-bg: var(--bg-page);
+  --bs-body-color: var(--text-primary);
+  --bs-card-bg: var(--bg-surface);
+  --bs-card-border-color: var(--border-color);
+  --bs-modal-bg: var(--bg-surface);
+  --bs-modal-border-color: var(--border-color);
+  --bs-border-color: var(--border-color);
+  --bs-primary: var(--accent);
+}
+
+[data-theme='sixties'] {
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  .card {
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+  }
+
+  .modal-content {
+    background-color: var(--bg-surface);
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+  }
+
+  .btn-primary {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #fff9ec !important;
+  }
+
+  .btn-link {
+    color: #007777;
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #fff9ec;
+  }
+
+  .footer-bar {
+    background-color: var(--bg-subtle) !important;
+    border-top-color: var(--border-color) !important;
+  }
+}
+
+[data-theme='matrix'] {
+  color-scheme: dark;
+
+  --accent: #00ff41;
+  --accent-hover: #00cc34;
+  --accent-soft: rgba(0, 255, 65, 0.14);
+  --accent-border-hover: rgba(0, 255, 65, 0.55);
+
+  --bg-page: #030a04;
+  --bg-surface: rgba(7, 19, 8, 0.88);
+  --bg-subtle: rgba(4, 13, 5, 0.9);
+  --bg-muted: rgba(11, 29, 13, 0.92);
+  --bg-hover: rgba(0, 255, 65, 0.09);
+  --bg-chip: rgba(12, 34, 14, 0.92);
+  --bg-chip-alt: rgba(16, 44, 19, 0.92);
+
+  --border-color: #16441d;
+  --border-subtle: #0f2f14;
+  --border-strong: #1f642a;
+  --border-chip: #1e5b27;
+  --border-chip-alt: #277533;
+
+  --text-primary: #d9ffe0;
+  --text-secondary: #89e69b;
+  --text-muted: #5cb870;
+}
+
+[data-theme='matrix'] {
+  body {
+    background-color: var(--bg-page);
+    font-family: 'IBM Plex Mono', 'IBM Plex Sans', monospace;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+  }
+
+  #app > main {
+    background-color: rgba(3, 10, 4, 0.72) !important;
+  }
+
+  .card {
+    backdrop-filter: blur(2px);
+  }
+
+  .btn-primary {
+    background-color: #00c432 !important;
+    border-color: #00ff41 !important;
+    color: #021104 !important;
+    font-weight: 600;
+  }
+
+  .btn-link {
+    color: #00ff41;
+  }
+
+  .page-item.active .page-link {
+    background-color: #00c432;
+    border-color: #00ff41;
+    color: #021104;
+  }
+}
+
+[data-theme='unix'] {
+  color-scheme: dark;
+
+  --accent: #33ff33;
+  --accent-hover: #22cc22;
+  --accent-soft: rgba(51, 255, 51, 0.14);
+  --accent-border-hover: rgba(51, 255, 51, 0.7);
+
+  --bg-page: #0a0f0a;
+  --bg-surface: #0e160e;
+  --bg-subtle: #0b110b;
+  --bg-muted: #142014;
+  --bg-hover: rgba(51, 255, 51, 0.1);
+  --bg-chip: #122012;
+  --bg-chip-alt: #182b18;
+
+  --border-color: #1f5e1f;
+  --border-subtle: #164016;
+  --border-strong: #2d8a2d;
+  --border-chip: #257025;
+  --border-chip-alt: #2f8f2f;
+
+  --text-primary: #33ff33;
+  --text-secondary: #28d928;
+  --text-muted: #1f991f;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+}
+
+[data-theme='unix'] {
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: 'IBM Plex Mono', monospace !important;
+  }
+
+  .card,
+  .modal-content,
+  .btn,
+  .form-control,
+  .form-select,
+  .dropdown-menu,
+  .page-link,
+  .badge {
+    border-radius: 0 !important;
+  }
+
+  .btn-primary {
+    background-color: #143614 !important;
+    border: 1px solid #33ff33 !important;
+    color: #33ff33 !important;
+  }
+
+  .btn-link {
+    color: #33ff33;
+  }
+
+  .page-item.active .page-link {
+    background-color: #1e521e;
+    border-color: #33ff33;
+    color: #33ff33;
+  }
+}
+
+// Shared Bootstrap 5.3 dark polarity variables & overrides
+// Applies automatically to dark, midnight, matrix, and unix themes.
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+
+  --bs-body-bg: var(--bg-page);
+  --bs-body-color: var(--text-primary);
+  --bs-emphasis-color: var(--text-primary);
+  --bs-secondary-color: var(--text-muted);
+  --bs-secondary-bg: var(--bg-muted);
+  --bs-tertiary-bg: var(--bg-subtle);
+  --bs-border-color: var(--border-color);
+  --bs-heading-color: var(--text-primary);
+  --bs-light-bg-subtle: var(--bg-muted);
+
+  --bs-card-bg: var(--bg-surface);
+  --bs-card-color: var(--text-primary);
+  --bs-card-border-color: var(--border-color);
+  --bs-card-cap-bg: var(--bg-muted);
+
+  --bs-modal-bg: var(--bg-surface);
+  --bs-modal-color: var(--text-primary);
+  --bs-modal-border-color: var(--border-color);
+  --bs-modal-header-border-color: var(--border-color);
+  --bs-modal-footer-border-color: var(--border-color);
+
+  --bs-dropdown-bg: var(--bg-surface);
+  --bs-dropdown-color: var(--text-primary);
+  --bs-dropdown-border-color: var(--border-color);
+  --bs-dropdown-link-color: var(--text-primary);
+  --bs-dropdown-link-hover-color: var(--text-primary);
+  --bs-dropdown-link-hover-bg: var(--bg-muted);
+
+  --bs-list-group-bg: var(--bg-surface);
+  --bs-list-group-color: var(--text-primary);
+  --bs-list-group-border-color: var(--border-color);
+  --bs-list-group-action-color: var(--text-primary);
+  --bs-list-group-action-hover-bg: var(--bg-muted);
+  --bs-list-group-action-hover-color: var(--text-primary);
+
+  --bs-table-bg: var(--bg-surface);
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-color);
+  --bs-table-hover-bg: var(--bg-hover);
+  --bs-table-hover-color: var(--text-primary);
+
+  --bs-pagination-bg: var(--bg-surface);
+  --bs-pagination-color: var(--text-primary);
+  --bs-pagination-border-color: var(--border-color);
+  --bs-pagination-hover-bg: var(--bg-muted);
+  --bs-pagination-hover-color: var(--text-primary);
+  --bs-pagination-hover-border-color: var(--border-strong);
+  --bs-pagination-disabled-bg: var(--bg-subtle);
+  --bs-pagination-disabled-color: var(--text-muted);
+  --bs-pagination-disabled-border-color: var(--border-color);
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  .card {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+
+  .modal-content {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+
+  .modal-header,
+  .modal-footer {
+    border-color: var(--border-color);
+  }
+
+  .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+
+  .form-control,
+  .form-select,
+  .custom-select {
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+
+    &:focus {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: var(--bg-muted);
+      color: var(--text-muted);
+    }
+  }
+
+  .input-group-text {
+    background-color: var(--bg-muted);
+    color: var(--text-secondary);
+    border-color: var(--border-strong);
+  }
+
+  .dropdown-menu {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+
+  .dropdown-item {
+    color: var(--text-primary);
+
+    &:hover,
+    &:focus {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+    }
+  }
+
+  .list-group-item {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+
+    &:hover,
+    &:focus {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+    }
+  }
+
+  .page-link {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+
+    &:hover {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+  }
+
+  .page-item.disabled .page-link {
+    background-color: var(--bg-subtle);
+    color: var(--text-muted);
+    border-color: var(--border-color);
+  }
+
+  .page-item.active .page-link {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn:not(.btn-link).disabled,
+  .btn:not(.btn-link):disabled {
+    background-color: var(--bg-muted);
+    color: var(--text-muted);
+    border-color: var(--border-color);
+  }
+
+  .btn-light {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .btn-outline-primary,
+  .btn-outline-secondary {
+    background-color: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--bg-muted);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+
+  .bg-white {
+    background-color: var(--bg-surface) !important;
+  }
+
+  .bg-light {
+    background-color: var(--bg-muted) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .text-dark {
+    color: var(--text-primary) !important;
+  }
+
+  .text-muted {
+    color: var(--text-muted) !important;
+  }
+
+  .border {
+    border-color: var(--border-color) !important;
+  }
+
+  .footer-bar {
+    background-color: var(--bg-page) !important;
+    border-top-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+  }
+}

@@ -49,7 +49,6 @@ import {
   DEX_EXPLORER_BASE_LINK,
   REFRESH_TESTPOOLSWAP_COUNTER,
   PRICE_IMPACT_WARNING_FACTOR,
-  DEFICHAIN_ANALYTICS,
   SLIPPAGE_TOLERANCE,
   DEFAULT_SLIPPAGE_TOLERANCE,
 } from '../../constants';
@@ -685,20 +684,6 @@ const SwapPage: React.FunctionComponent<SwapPageProps> = (
       )}
       {activeTab === SWAP && (
         <>
-          <div className={styles.analyticsContainer}>
-            <span className={styles.analyticsText}>
-              {I18n.t('containers.swap.swapPage.defichainAnalytics')}
-            </span>
-            <span
-              className={`${styles.analyticsText} ${styles.analyticsUrl}`}
-              color='link'
-              onClick={() => openNewTab(`${DEFICHAIN_ANALYTICS}`)}
-            >
-              <span className='d-lg-inline'>
-                {I18n.t('containers.swap.swapPage.url')}
-              </span>
-            </span>
-          </div>
           <footer className='footer-bar'>
             <div
               className={classnames({

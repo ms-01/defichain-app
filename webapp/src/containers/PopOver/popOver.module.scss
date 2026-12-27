@@ -28,8 +28,9 @@
 }
 
 .syncStatusWrapper {
-  border-top: 1px solid $border-color;
-  background-color: $white;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
   min-height: 81px;
   padding: 16px 32px;
   position: sticky;
@@ -43,7 +44,7 @@
   }
 
   .blockStatus {
-    color: $secondary;
+    color: var(--text-muted);
     font-size: 0.75rem;
     letter-spacing: 0.21px;
     line-height: 1rem;

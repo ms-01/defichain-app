@@ -141,7 +141,7 @@ const BalancesTokenCard: React.FunctionComponent<BalancesTokenCardProps> = (
               </Col>
               <Col md='3' className='pr-3'>
                 <div className='d-flex justify-content-end'>
-                  <b className='text-dark text-nowrap'>
+                  <b className='text-nowrap'>
                     <NumberMask
                       value={new BigNumber(token.amount || 0).toFixed(8)}
                     />

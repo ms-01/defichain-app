@@ -257,7 +257,7 @@ const BalancesPage: React.FunctionComponent = () => {
                     utxoDfi={utxoDfi}
                   />
                 </div>
-                <div className='btcCard mb-5'>
+                <div className='btcCard mb-3'>
                   <BalancesTokenCard
                     token={btcNative as IToken}
                     size={largeIcon}
@@ -285,22 +285,26 @@ const BalancesPage: React.FunctionComponent = () => {
                     />
                   ))}
                 </div>
-                <Pagination
-                  label={I18n.t(
-                    'containers.wallet.walletPage.walletPaginationRange',
-                    {
-                      to,
-                      total,
-                      from: from + 1,
-                    }
-                  )}
-                  currentPage={currentPage}
-                  pagesCount={pagesCount}
-                  handlePageClick={paginate}
-                />
               </>
             )}
           </div>
+          {!showNoAddressOnboarding && (
+            <footer className='footer-bar py-2'>
+              <Pagination
+                label={I18n.t(
+                  'containers.wallet.walletPage.walletPaginationRange',
+                  {
+                    to,
+                    total,
+                    from: from + 1,
+                  }
+                )}
+                currentPage={currentPage}
+                pagesCount={pagesCount}
+                handlePageClick={paginate}
+              />
+            </footer>
+          )}
         </>
       )}
     </div>

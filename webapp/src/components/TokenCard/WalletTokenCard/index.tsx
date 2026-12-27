@@ -91,7 +91,7 @@ const WalletTokenCard: React.FunctionComponent<WalletTokenCardProps> = (
                 }
               >
                 <div className={`${styles.cardValue} justify-content-end`}>
-                  <b className='text-dark'>
+                  <b>
                     <NumberMask
                       value={new BigNumber(token.amount || 0).toFixed(8)}
                     />

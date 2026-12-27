@@ -1,6 +1,16 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { getAppConfigUnit } from './service';
+import { getAppConfigDisplayMode, getAppConfigUnit } from './service';
 import { SettingsState, TimeoutLockEnum } from './types';
+
+const HIDE_BALANCES_STORAGE_KEY = 'hideBalances';
+
+const readInitialHideBalances = (): boolean => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(HIDE_BALANCES_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
 
 export const initialState: SettingsState = {
   isFetching: false,
@@ -8,7 +18,7 @@ export const initialState: SettingsState = {
   appConfig: {
     language: '',
     unit: getAppConfigUnit(),
-    displayMode: '',
+    displayMode: getAppConfigDisplayMode(),
     network: '',
     launchAtLogin: false,
     minimizedAtLaunch: false,
@@ -28,6 +38,7 @@ export const initialState: SettingsState = {
   changePassphraseError: '',
   lockTimeoutList: [],
   defaultLockTimeout: TimeoutLockEnum.FIVE_MINUTES,
+  hideBalances: readInitialHideBalances(),
 };
 
 const configSlice = createSlice({
@@ -94,6 +105,17 @@ const configSlice = createSlice({
     setLockoutTimeList(state, action) {
       state.lockTimeoutList = action.payload;
     },
+    setHideBalances(state, action) {
+      const nextValue = Boolean(action.payload);
+      state.hideBalances = nextValue;
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(HIDE_BALANCES_STORAGE_KEY, String(nextValue));
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    },
     reindexRequest() {},
   },
 });
@@ -117,6 +139,7 @@ export const {
   changePassphraseFailure,
   setDefaultLockTimeout,
   setLockoutTimeList,
+  setHideBalances,
   reindexRequest,
 } = actions;
 

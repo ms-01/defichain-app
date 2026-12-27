@@ -53,6 +53,102 @@ export interface WalletAddressRpcClient {
   listMineAccountsBySymbol: (limit?: number) => Promise<any[]>;
   getNewAddress: (label: string, addressType?: string) => Promise<string>;
   setLabel: (address: string, label: string) => Promise<any>;
+  getaddressInfo?: (address: string) => Promise<{ pubkey?: string; [key: string]: any }>;
+}
+
+const FORMAT_PRIORITY: Record<AddressFormatType, number> = {
+  bech32: 0,
+  p2sh: 1,
+  legacy: 2,
+  evm: 3,
+  unknown: 4,
+};
+
+const getPubkeyCanonicalKey = (pubkey?: string): string => {
+  const hex = String(pubkey || '').trim().toLowerCase();
+  if ((hex.startsWith('02') || hex.startsWith('03')) && hex.length === 66) {
+    return hex.slice(2, 66);
+  }
+  if (hex.startsWith('04') && hex.length === 130) {
+    return hex.slice(2, 66);
+  }
+  return hex;
+};
+
+/**
+ * DeFiChain's legacy keypool `getnewaddress` registers LEGACY (uncompressed),
+ * BECH32 (compressed), and ERC55 entries for the same key. Collapse siblings
+ * sharing the same secp256k1 X-coordinate into one row, keeping whichever
+ * entry holds funds (or the highest-priority format: bech32 > p2sh > legacy).
+ */
+export async function deduplicateWalletAddressesByKey(
+  entries: WalletAddressEntry[],
+  rpcClient: WalletAddressRpcClient
+): Promise<WalletAddressEntry[]> {
+  if (entries.length <= 1 || typeof rpcClient.getaddressInfo !== 'function') {
+    return entries;
+  }
+
+  const infoResults = await Promise.allSettled(
+    entries.map((entry) => rpcClient.getaddressInfo!(entry.address))
+  );
+
+  const groups = new Map<string, WalletAddressEntry[]>();
+  entries.forEach((entry, idx) => {
+    const res = infoResults[idx];
+    const pubkey =
+      res.status === 'fulfilled' ? res.value?.pubkey : undefined;
+    const canonical = getPubkeyCanonicalKey(pubkey);
+    const key = canonical ? `key:${canonical}` : `addr:${entry.address}`;
+    const list = groups.get(key) || [];
+    list.push(entry);
+    groups.set(key, list);
+  });
+
+  const merged: WalletAddressEntry[] = [];
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      merged.push(group[0]);
+      continue;
+    }
+
+    const sorted = [...group].sort((a, b) => {
+      const aHasFunds = a.tokenBalances.length > 0 || a.receivedAmount > 0;
+      const bHasFunds = b.tokenBalances.length > 0 || b.receivedAmount > 0;
+      if (aHasFunds !== bHasFunds) {
+        return aHasFunds ? -1 : 1;
+      }
+      return (
+        FORMAT_PRIORITY[detectAddressFormat(a.address)] -
+        FORMAT_PRIORITY[detectAddressFormat(b.address)]
+      );
+    });
+
+    const primary = { ...sorted[0] };
+    const seenChips = new Set(primary.tokenBalances);
+    let totalReceived = primary.receivedAmount;
+    let label = primary.label;
+
+    for (let i = 1; i < sorted.length; i += 1) {
+      const sibling = sorted[i];
+      if (!label && sibling.label) {
+        label = sibling.label;
+      }
+      totalReceived += sibling.receivedAmount;
+      for (const chip of sibling.tokenBalances) {
+        if (!seenChips.has(chip)) {
+          seenChips.add(chip);
+          primary.tokenBalances.push(chip);
+        }
+      }
+    }
+
+    primary.label = label;
+    primary.receivedAmount = totalReceived;
+    merged.push(primary);
+  }
+
+  return merged;
 }
 
 export interface AddressBookInput {
@@ -448,13 +544,18 @@ export async function loadOwnWalletAddresses(
     }
   }
 
+  const deduped = await deduplicateWalletAddressesByKey(
+    Array.from(map.values()),
+    rpcClient
+  );
+
   // Never hide addresses that actively hold token balances
-  for (const entry of map.values()) {
+  for (const entry of deduped) {
     entry.isHidden =
       entry.tokenBalances.length === 0 && hiddenSet.has(entry.address);
   }
 
-  const allAddresses = Array.from(map.values()).sort((a, b) => {
+  const allAddresses = deduped.sort((a, b) => {
     if (Boolean(a.isHidden) !== Boolean(b.isHidden)) {
       return a.isHidden ? 1 : -1;
     }
@@ -484,16 +585,19 @@ export async function loadOwnWalletAddresses(
   };
 }
 
+export type NewWalletAddressType = 'bech32' | 'p2sh-segwit' | 'legacy';
+
 export async function createOwnWalletAddress(
   label: string = '',
-  rpcClient: WalletAddressRpcClient = new RpcClient()
+  rpcClient: WalletAddressRpcClient = new RpcClient(),
+  addressType: NewWalletAddressType = 'bech32'
 ): Promise<string> {
   const trimmed = label.trim();
   const labelError = validateOptionalAddressLabel(trimmed);
   if (labelError) {
     throw new Error(labelError);
   }
-  return rpcClient.getNewAddress(trimmed);
+  return rpcClient.getNewAddress(trimmed, addressType);
 }
 
 export async function updateOwnWalletAddressLabel(

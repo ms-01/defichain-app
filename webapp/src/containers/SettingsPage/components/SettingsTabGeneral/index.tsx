@@ -31,6 +31,8 @@ interface SettingsTabGeneralProps {
   networkOptions: { label: string; value: string }[];
   languages: { label: string; value: string }[];
   language: string;
+  displayModes: { label: string; value: string }[];
+  displayMode: string;
   handleDropDowns: (data: any, field: any) => any;
   handeReindexToggle: () => void;
   handeRefreshUtxosToggle: () => void;
@@ -52,6 +54,8 @@ const SettingsTabGeneral = (props: SettingsTabGeneralProps) => {
     network,
     languages,
     language,
+    displayModes,
+    displayMode,
     handleDropDowns,
     handeReindexToggle,
     handeRefreshUtxosToggle,
@@ -85,6 +89,17 @@ const SettingsTabGeneral = (props: SettingsTabGeneralProps) => {
                 field={language}
                 handleDropDowns={handleDropDowns}
                 fieldName={'language'}
+              />
+            </Col>
+          </Row>
+          <Row className='mb-5'>
+            <Col md='12'>
+              <SettingsRowDropDown
+                label={'containers.settings.displayMode'}
+                data={displayModes}
+                field={displayMode}
+                handleDropDowns={handleDropDowns}
+                fieldName={'displayMode'}
               />
             </Col>
           </Row>
@@ -262,11 +277,12 @@ const SettingsTabGeneral = (props: SettingsTabGeneralProps) => {
 };
 
 const mapStateToProps = (state) => {
-  const { networkOptions, languages } = state.settings;
+  const { networkOptions, languages, displayModes } = state.settings;
 
   return {
     networkOptions,
     languages,
+    displayModes,
   };
 };
 

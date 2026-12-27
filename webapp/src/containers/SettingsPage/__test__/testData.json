@@ -69,6 +69,7 @@
       "minimizedAtLaunch": false,
       "pruneBlockStorage": false,
       "scriptVerificationThreads": 0,
+      "sendCountdown": true,
       "unit": "DFI"
     }
   },

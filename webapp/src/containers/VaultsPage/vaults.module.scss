@@ -7,6 +7,9 @@
 
 .summaryCard {
   margin-bottom: 0;
+  background-color: var(--bg-surface);
+  border-color: var(--border-color);
+  color: var(--text-primary);
 }
 
 .summaryCardClickable {
@@ -15,23 +18,24 @@
 }
 
 .summaryCardClickable:hover {
-  border-color: rgba(255, 0, 175, 0.45);
+  border-color: var(--accent-border-hover);
 }
 
 .summaryCardActive {
-  border-color: #ff00af !important;
+  border-color: var(--accent) !important;
 }
 
 .summaryLabel {
   font-size: 0.75rem;
   text-transform: uppercase;
-  opacity: 0.65;
+  color: var(--text-muted);
   margin-bottom: 0.25rem;
 }
 
 .summaryValue {
   font-size: 1.2rem;
   font-weight: 600;
+  color: var(--text-primary);
 }
 
 .filterBar {
@@ -88,11 +92,11 @@
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   font-weight: 500;
-  color: #212529;
-  background-color: #f6f7f9;
+  color: var(--text-primary);
+  background-color: var(--bg-chip);
   padding: 0.15rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #e6e9ed;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-chip);
   white-space: nowrap;
 }
 
@@ -104,28 +108,28 @@
 }
 
 .createBtn {
-  background-color: #ff00af !important;
-  border-color: #ff00af !important;
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
   color: #ffffff !important;
   font-weight: 500;
 }
 
 .createBtn:hover:not(:disabled) {
-  background-color: #d90095 !important;
-  border-color: #d90095 !important;
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
 }
 
 .schemeBadge {
-  background-color: #f1f3f5 !important;
-  color: #343a40 !important;
-  border: 1px solid #dee2e6;
+  background-color: var(--bg-chip) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-chip);
   font-weight: 500;
 }
 
 .noLoanBadge {
-  background-color: #f1f3f5 !important;
-  color: #6c757d !important;
-  border: 1px solid #dee2e6;
+  background-color: var(--bg-chip) !important;
+  color: var(--text-muted) !important;
+  border: 1px solid var(--border-chip);
   font-weight: 500;
 }
 
@@ -133,7 +137,7 @@
   background: transparent;
   border: none;
   padding: 0 0.25rem;
-  color: #6c757d;
+  color: var(--text-muted);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -141,7 +145,7 @@
 }
 
 .copyBtn:hover {
-  color: #ff00af;
+  color: var(--accent);
 }
 
 .paginationBar {

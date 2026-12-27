@@ -41,7 +41,13 @@ import WalletPassphraseModal from '../containers/PopOver/WalletPassphraseModal';
 import { getPageTitle } from '../utils/utility';
 import RefreshUtxosModal from '../containers/PopOver/RefreshUtxosModal';
 import * as logger from '../utils/electronLogger';
-import { PACKAGE_VERSION } from '../constants';
+import {
+  MATRIX_DISPLAY,
+  PACKAGE_VERSION,
+  SAME_AS_SYSTEM_DISPLAY,
+} from '../constants';
+import { applyTheme, resolveThemeDescriptor } from '../utils/theme';
+import MatrixRain from '../components/MatrixRain';
 import RestoreWalletModal from '../containers/PopOver/RestoreWalletModal';
 import ExitWalletModal from '../containers/PopOver/ExitWalletModal';
 import PostEncryptBackupModal from '../containers/PopOver/PostEncryptBackupModal';
@@ -61,6 +67,7 @@ interface AppProps extends RouteComponentProps {
   isAppClosing: boolean;
   shutdownStatus?: ShutdownStatus;
   startupStatus?: StartupStatus;
+  displayMode?: string;
 }
 
 const getPathDepth = (location: any): number => {
@@ -92,7 +99,29 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
     isAppClosing,
     shutdownStatus,
     startupStatus,
+    displayMode,
   } = props;
+
+  useEffect(() => {
+    const mediaQuery =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    const syncTheme = () => {
+      applyTheme(
+        resolveThemeDescriptor(displayMode, Boolean(mediaQuery?.matches))
+      );
+    };
+    syncTheme();
+    if (
+      mediaQuery &&
+      (!displayMode || displayMode === SAME_AS_SYSTEM_DISPLAY)
+    ) {
+      mediaQuery.addEventListener?.('change', syncTheme);
+      return () => mediaQuery.removeEventListener?.('change', syncTheme);
+    }
+    return undefined;
+  }, [displayMode]);
 
   const prevDepth = useRef(getPathDepth(location));
 
@@ -128,6 +157,7 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
 
   return (
     <>
+      {displayMode === MATRIX_DISPLAY && <MatrixRain />}
       {isRunning && !isAppClosing ? (
         <div id='app'>
           <Helmet>
@@ -180,7 +210,7 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
   );
 };
 
-const mapStateToProps = ({ app, popover }) => ({
+const mapStateToProps = ({ app, popover, settings }) => ({
   isRunning: app.isRunning,
   nodeError: app.nodeError,
   isFetching: app.isFetching,
@@ -188,6 +218,7 @@ const mapStateToProps = ({ app, popover }) => ({
   isAppClosing: app.isAppClosing,
   shutdownStatus: app.shutdownStatus,
   startupStatus: app.startupStatus,
+  displayMode: settings?.appConfig?.displayMode,
 });
 
 const mapDispatchToProps = {

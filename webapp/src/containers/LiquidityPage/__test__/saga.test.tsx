@@ -1,4 +1,4 @@
-import { takeLatest } from 'redux-saga/effects';
+import { takeLatest, call, put } from 'redux-saga/effects';
 import * as testData from './testData.json';
 import mySaga, {
   fetchPoolshares,
@@ -155,10 +155,15 @@ describe('Liquidity page saga unit test', () => {
     });
 
     it('should dispatch failure when Ocean API and local RPC both fail', async () => {
-      getPoolPairsOcean.mockRejectedValue(new Error('Ocean offline'));
-      const dispatched = await dispatchedFunc(fetchPoolPairList);
-      expect(getPoolPairsOcean).toHaveBeenCalledTimes(1);
-      expect(dispatched).toEqual([fetchPoolPairListFailure()]);
+      const gen = fetchPoolPairList();
+      expect(gen.next().value).toEqual(call(getPoolPairsOcean));
+      const nextStep = gen.throw(new Error('Ocean offline')).value;
+      expect(nextStep).toBeTruthy();
+      const failureEffect = gen.throw(new Error('RPC offline')).value;
+      expect(failureEffect).toEqual(
+        put({ type: fetchPoolPairListFailure.type })
+      );
+      expect(gen.next().done).toBeTruthy();
     });
   });
 

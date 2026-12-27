@@ -57,18 +57,18 @@
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   font-weight: 500;
-  color: #212529;
-  background-color: #f6f7f9;
+  color: var(--text-primary);
+  background-color: var(--bg-chip);
   padding: 0.15rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #e6e9ed;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-chip);
   white-space: nowrap;
 }
 
 .schemeBadge {
-  background-color: #f1f3f5 !important;
-  color: #343a40 !important;
-  border: 1px solid #dee2e6;
+  background-color: var(--bg-chip) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-chip);
   font-weight: 500;
 }
 
@@ -76,7 +76,7 @@
   background: transparent;
   border: none;
   padding: 0 0.25rem;
-  color: #6c757d;
+  color: var(--text-muted);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -84,7 +84,7 @@
 }
 
 .copyBtn:hover {
-  color: #ff00af;
+  color: var(--accent);
 }
 
 .mono {

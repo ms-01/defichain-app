@@ -294,7 +294,7 @@ describe('addressBookService', () => {
 
     const created = await createOwnWalletAddress('  Savings  ', rpcClient);
     expect(created).toBe(SAMPLE_ADDR_1);
-    expect(rpcClient.getNewAddress).toHaveBeenCalledWith('Savings');
+    expect(rpcClient.getNewAddress).toHaveBeenCalledWith('Savings', 'bech32');
 
     await updateOwnWalletAddressLabel(SAMPLE_ADDR_1, '  Vault 1  ', rpcClient);
     expect(rpcClient.setLabel).toHaveBeenCalledWith(SAMPLE_ADDR_1, 'Vault 1');
@@ -337,15 +337,15 @@ describe('addressBookService', () => {
   });
 
   it('detects Bech32, P2SH, Legacy, and EVM address formats across networks', () => {
-    expect(detectAddressFormat('df1q44pgvqz90uc7cjguvzsm7p38vg3uqngyc7gj0x')).toBe('bech32');
+    expect(detectAddressFormat('df1qexamplebech32address000000000000000000')).toBe('bech32');
     expect(detectAddressFormat('tf1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjtest01')).toBe('bech32');
     expect(detectAddressFormat('bcrt1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh')).toBe('bech32');
 
-    expect(detectAddressFormat('dFb6oBSBRee52FH1cqqdQMiLvWx7yK2SWQ')).toBe('p2sh');
+    expect(detectAddressFormat('dExampleP2shAddress000000000000000')).toBe('p2sh');
     expect(detectAddressFormat('tTestP2shAddressExample1234567890')).toBe('p2sh');
     expect(detectAddressFormat('2N2JD6wb56AfK4tfmM6PwdVmoYk2dCKf4Br')).toBe('p2sh');
 
-    expect(detectAddressFormat('8H1KEPHsSMpNkhVkJYkBqKpj34mjxdtErN')).toBe('legacy');
+    expect(detectAddressFormat('8ExampleLegacyAddress0000000000000')).toBe('legacy');
     expect(detectAddressFormat('7TestLegacyAddressExample123456789')).toBe('legacy');
     expect(detectAddressFormat('mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn')).toBe('legacy');
 
@@ -357,6 +357,46 @@ describe('addressBookService', () => {
     expect(getAddressFormatLabel('legacy')).toBe('Legacy');
     expect(getAddressFormatLabel('evm')).toBe('EVM');
     expect(getAddressFormatLabel('unknown')).toBe('');
+  });
+
+  it('creates new wallet addresses with bech32 by default and forwards explicit types', async () => {
+    const mockRpc = {
+      getListreceivedAddress: vi.fn(),
+      listMineAccountsBySymbol: vi.fn(),
+      getNewAddress: vi.fn().mockResolvedValue('df1qmockgenerated00000000000000000000000000'),
+      setLabel: vi.fn(),
+    };
+    await createOwnWalletAddress('  Savings  ', mockRpc);
+    expect(mockRpc.getNewAddress).toHaveBeenLastCalledWith('Savings', 'bech32');
+
+    await createOwnWalletAddress('Vault', mockRpc, 'legacy');
+    expect(mockRpc.getNewAddress).toHaveBeenLastCalledWith('Vault', 'legacy');
+
+    await createOwnWalletAddress('Compat', mockRpc, 'p2sh-segwit');
+    expect(mockRpc.getNewAddress).toHaveBeenLastCalledWith('Compat', 'p2sh-segwit');
+  });
+
+  it('deduplicates compressed bech32 and uncompressed legacy addresses sharing the same key', async () => {
+    const xCoord = 'a'.repeat(64);
+    const compressed = `02${xCoord}`;
+    const uncompressed = `04${xCoord}${'b'.repeat(64)}`;
+    const mockRpc = {
+      getListreceivedAddress: vi.fn().mockResolvedValue([
+        { address: '8ExampleLegacyAddress0000000000000', label: '', amount: 0 },
+        { address: 'df1qexamplebech32address000000000000000000', label: '', amount: 0 },
+      ]),
+      listMineAccountsBySymbol: vi.fn().mockResolvedValue([]),
+      getNewAddress: vi.fn(),
+      setLabel: vi.fn(),
+      getaddressInfo: vi.fn().mockImplementation(async (addr: string) => ({
+        pubkey: addr.startsWith('df1') ? compressed : uncompressed,
+      })),
+    };
+
+    const res = await loadOwnWalletAddresses(mockRpc);
+    expect(res.error).toBe('');
+    expect(res.addresses).toHaveLength(1);
+    expect(res.addresses[0].address).toBe('df1qexamplebech32address000000000000000000');
   });
 
   it('hides and restores empty wallet addresses per network while keeping addresses with token balances visible', async () => {

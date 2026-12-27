@@ -88,8 +88,7 @@ const SettingsPage: React.FunctionComponent<SettingsPageProps> = (
   const tab = urlParams.get('tab');
 
   const [state, setState] = useState<SettingsPageState>({
-    activeTab:
-      tab === SettingsTabs.security ? SettingsTabs.security : SettingsTabs.general,
+    activeTab: SettingsTabs.general,
     ...props.appConfig,
     isUnsavedChanges: false,
   });
@@ -317,9 +316,7 @@ const SettingsPage: React.FunctionComponent<SettingsPageProps> = (
       <SettingsTabsHeader
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        displaySecurityTab={
-          props.isWalletCreatedFlag && props.isWalletEncrypted
-        }
+        displaySecurityTab={false}
       />
       <div className='content'>
         {/* NOTE: Do not remove, for future purpose */}
@@ -351,6 +348,7 @@ const SettingsPage: React.FunctionComponent<SettingsPageProps> = (
             handleToggles={handleToggles}
             network={network!}
             language={language!}
+            displayMode={displayMode!}
             handleDropDowns={handleDropDowns}
             handeReindexToggle={handeReindexToggle}
             handeRefreshUtxosToggle={handeRefreshUtxosToggle}

@@ -13,16 +13,16 @@ import {
 } from 'reactstrap';
 import { MdSearch } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../../app/rootTypes';
+import AddressMask from '../../../../components/AddressMask';
 import { I18n } from '../../../../utils/i18n';
 import { WALLET_ADDRESS_BOOK_PATH } from '../../../../constants';
 import {
   AddressBookEntry,
-  AddressFormatType,
   WalletAddressEntry,
-  detectAddressFormat,
   filterAddressBookEntries,
   filterWalletAddresses,
-  getAddressFormatLabel,
   loadAddressBook,
   loadOwnWalletAddresses,
   resolveNetworkScope,
@@ -30,23 +30,6 @@ import {
 import styles from './AddressBookPage.module.scss';
 
 type PickerTab = 'contacts' | 'mine';
-
-const renderPickerFormatBadge = (address: string) => {
-  const format: AddressFormatType = detectAddressFormat(address);
-  const label = getAddressFormatLabel(format);
-  if (!label) {
-    return null;
-  }
-  const colorClass =
-    format === 'bech32'
-      ? styles.formatBech32
-      : format === 'p2sh'
-        ? styles.formatP2sh
-        : format === 'legacy'
-          ? styles.formatLegacy
-          : styles.formatEvm;
-  return <span className={`${styles.formatBadge} ${colorClass}`}>{label}</span>;
-};
 
 interface AddressBookPickerModalProps {
   isOpen: boolean;
@@ -58,6 +41,9 @@ const AddressBookPickerModal: React.FunctionComponent<
   AddressBookPickerModalProps
 > = ({ isOpen, onClose, onSelect }) => {
   const [activeTab, setActiveTab] = useState<PickerTab>('contacts');
+  const hideBalances = useSelector(
+    (state: RootState) => Boolean(state?.settings?.hideBalances)
+  );
   const [entries, setEntries] = useState<AddressBookEntry[]>([]);
   const [walletAddresses, setWalletAddresses] = useState<WalletAddressEntry[]>(
     []
@@ -218,12 +204,9 @@ const AddressBookPickerModal: React.FunctionComponent<
                 data-testid={`address-book-picker-item-${entry.id}`}
                 data-address={entry.address}
               >
-                <div className='d-flex align-items-center justify-content-between gap-2'>
-                  <div className='font-weight-bold text-left'>{entry.label}</div>
-                  {renderPickerFormatBadge(entry.address)}
-                </div>
+                <div className='font-weight-bold text-left'>{entry.label}</div>
                 <div className='text-monospace small text-muted text-break text-left'>
-                  {entry.address}
+                  <AddressMask value={entry.address} />
                 </div>
                 {entry.note && (
                   <div className='small text-muted text-left mt-1'>
@@ -245,24 +228,21 @@ const AddressBookPickerModal: React.FunctionComponent<
                 data-testid={`address-book-picker-wallet-${entry.address}`}
                 data-address={entry.address}
               >
-                <div className='d-flex align-items-center justify-content-between gap-2'>
-                  <div className='font-weight-bold text-left'>
-                    {entry.label || (
-                      <span className={styles.unlabeled}>
-                        {I18n.t('containers.wallet.addressBookPage.unlabeled')}
-                      </span>
-                    )}
-                  </div>
-                  {renderPickerFormatBadge(entry.address)}
+                <div className='font-weight-bold text-left'>
+                  {entry.label || (
+                    <span className={styles.unlabeled}>
+                      {I18n.t('containers.wallet.addressBookPage.unlabeled')}
+                    </span>
+                  )}
                 </div>
                 <div className='text-monospace small text-muted text-break text-left'>
-                  {entry.address}
+                  <AddressMask value={entry.address} />
                 </div>
                 {entry.tokenBalances.length > 0 && (
                   <div className={`${styles.tokenList} mt-1`}>
                     {entry.tokenBalances.map((chip) => (
                       <span key={chip} className={styles.tokenChip}>
-                        {chip}
+                        {hideBalances ? '••••••' : chip}
                       </span>
                     ))}
                   </div>

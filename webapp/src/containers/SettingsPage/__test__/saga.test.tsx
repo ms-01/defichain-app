@@ -1,11 +1,5 @@
 import { takeLatest, select, put, call, delay } from 'redux-saga/effects';
 
-import mySaga, {
-  getSettingsOptions,
-  getSettings,
-  updateSettings,
-  changeNetworkNode,
-} from '../saga';
 import {
   getSettingOptionsRequest,
   getSettingOptionsSuccess,
@@ -16,7 +10,15 @@ import {
   updateSettingsRequest,
   updateSettingsSuccess,
   updateSettingsFailure,
+  reindexRequest,
 } from '../reducer';
+import mySaga, {
+  getSettingsOptions,
+  getSettings,
+  updateSettings,
+  changeNetworkNode,
+  handleReindexRequest,
+} from '../saga';
 import * as service from '../service';
 import { sagaTestData, serviceTestData } from './testData.json';
 import { dispatchedFunc } from '../../../utils/testUtils/mockUtils';
@@ -32,12 +34,20 @@ import {
 import { restartModal } from '../../PopOver/reducer';
 import { shutDownNode } from '../../../worker/queue';
 import { restartNode } from '../../../utils/isElectron';
+import { updateActiveNetwork } from '../../RpcConfiguration/reducer';
+import { MAIN, TEST } from '../../../constants';
 
 const errorObj = {
   message: 'Error Occurred',
 };
 describe('Settings page saga unit test', () => {
   const genObject = mySaga();
+
+  it('should wait for every reindexRequest action and call handleReindexRequest method', () => {
+    expect(genObject.next().value).toEqual(
+      takeLatest(reindexRequest.type, handleReindexRequest)
+    );
+  });
 
   it('should wait for every getSettingOptionsRequest action and call getSettingsOptions method', () => {
     expect(genObject.next().value).toEqual(
@@ -62,7 +72,20 @@ describe('Settings page saga unit test', () => {
       const dispatched = await dispatchedFunc(getSettingsOptions);
 
       expect(dispatched).toEqual([
-        getSettingOptionsSuccess(sagaTestData.getSettingsOptions),
+        getSettingOptionsSuccess({
+          ...sagaTestData.getSettingsOptions,
+          displayModes: [
+            ...sagaTestData.getSettingsOptions.displayModes,
+            { label: 'containers.settings.midnight', value: 'MIDNIGHT' },
+            { label: 'containers.settings.sixties', value: 'SIXTIES' },
+            { label: 'containers.settings.matrix', value: 'MATRIX' },
+            { label: 'containers.settings.unix', value: 'UNIX' },
+          ],
+          networkOptions: [
+            ...sagaTestData.getSettingsOptions.networkOptions,
+            { label: 'containers.settings.regnet', value: 'regtest' },
+          ],
+        }),
       ]);
     });
 
@@ -167,6 +190,7 @@ describe('Settings page saga unit test', () => {
         put(updateSettingsSuccess(mockObj))
       );
       expect(gen.next().value).toEqual(call(changeNetworkNode, MAINNET));
+      gen.next();
       expect(gen.next().done).toBeTruthy();
     });
 
@@ -209,7 +233,9 @@ describe('Settings page saga unit test', () => {
       );
       expect(gen.next().value).toEqual(
         put(
-          updateSettingsFailure("Cannot read property 'appConfig' of undefined")
+          updateSettingsFailure(
+            "Cannot destructure property 'appConfig' of '(intermediate value)' as it is undefined."
+          )
         )
       );
     });
@@ -243,11 +269,15 @@ describe('Settings page saga unit test', () => {
         testnet: '1',
         regtest: '0',
         [name]: {
+          ...rpcConfig[name],
           rpcbind: DEFAULT_TESTNET_CONNECT,
           rpcport: DEFAULT_TESTNET_PORT,
         },
       });
-      expect(gen.next({ rpcConfig }).value).toEqual(put(restartModal()));
+      expect(gen.next({ rpcConfig }).value).toEqual(
+        put(updateActiveNetwork(TEST))
+      );
+      expect(gen.next().value).toEqual(put(restartModal()));
       expect(gen.next().value).toEqual(call(shutDownNode));
 
       expect(gen.next().value).toEqual(
@@ -282,11 +312,15 @@ describe('Settings page saga unit test', () => {
         testnet: '0',
         regtest: '0',
         [name]: {
+          ...rpcConfig[name],
           rpcbind: DEFAULT_MAINNET_CONNECT,
           rpcport: DEFAULT_MAINNET_PORT,
         },
       });
-      expect(gen.next({ rpcConfig }).value).toEqual(put(restartModal()));
+      expect(gen.next({ rpcConfig }).value).toEqual(
+        put(updateActiveNetwork(MAIN))
+      );
+      expect(gen.next().value).toEqual(put(restartModal()));
       expect(gen.next().value).toEqual(call(shutDownNode));
 
       expect(gen.next().value).toEqual(
@@ -323,11 +357,15 @@ describe('Settings page saga unit test', () => {
         testnet: '1',
         regtest: '0',
         [name]: {
+          ...rpcConfig[name],
           rpcbind: DEFAULT_TESTNET_CONNECT,
           rpcport: DEFAULT_TESTNET_PORT,
         },
       });
-      expect(gen.next({ rpcConfig }).value).toEqual(put(restartModal()));
+      expect(gen.next({ rpcConfig }).value).toEqual(
+        put(updateActiveNetwork(TEST))
+      );
+      expect(gen.next().value).toEqual(put(restartModal()));
       expect(gen.next().value).toEqual(call(shutDownNode));
 
       expect(gen.next().value).toEqual(
@@ -359,14 +397,18 @@ describe('Settings page saga unit test', () => {
       };
       const name = 'main';
       const result = Object.assign({}, rpcConfig, {
-        testnet: 0,
-        regtest: 0,
+        testnet: '0',
+        regtest: '0',
         [name]: {
+          ...rpcConfig[name],
           rpcbind: DEFAULT_MAINNET_CONNECT,
           rpcport: DEFAULT_MAINNET_PORT,
         },
       });
-      expect(gen.next({ rpcConfig }).value).toEqual(put(restartModal()));
+      expect(gen.next({ rpcConfig }).value).toEqual(
+        put(updateActiveNetwork(MAIN))
+      );
+      expect(gen.next().value).toEqual(put(restartModal()));
       expect(gen.next().value).toEqual(call(shutDownNode));
 
       expect(gen.next().value).toEqual(

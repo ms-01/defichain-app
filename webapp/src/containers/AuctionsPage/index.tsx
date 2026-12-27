@@ -5,6 +5,7 @@ import { Alert, Badge, Button, ButtonGroup } from 'reactstrap';
 import { MdCheck, MdContentCopy, MdGavel, MdRefresh } from 'react-icons/md';
 import Header from '../HeaderComponent';
 import DataTable, { DataTableColumn } from '../../components/DataTable';
+import TokenChip, { TokenChipList } from '../../components/TokenChip';
 import { I18n } from '../../utils/i18n';
 import { getPageTitle } from '../../utils/utility';
 import { RootState } from '../../app/rootTypes';
@@ -175,13 +176,13 @@ const AuctionsPage: React.FC = () => {
         filterValue: (r) =>
           r.batch.collaterals.map((c) => c.raw).join(' '),
         render: (r) => (
-          <div className={styles.tokenList}>
+          <TokenChipList>
             {r.batch.collaterals.map((c) => (
-              <span key={c.raw} className={styles.tokenChip} title={c.raw}>
+              <TokenChip key={c.raw} title={c.raw}>
                 {formatTokenAmount(c, appLocale)}
-              </span>
+              </TokenChip>
             ))}
-          </div>
+          </TokenChipList>
         ),
       },
       {
@@ -330,13 +331,13 @@ const AuctionsPage: React.FC = () => {
         filterType: 'text',
         filterValue: (h) => h.auctionWon.map((c) => c.raw).join(' '),
         render: (h) => (
-          <div className={styles.tokenList}>
+          <TokenChipList>
             {h.auctionWon.map((c) => (
-              <span key={c.raw} className={styles.tokenChip} title={c.raw}>
+              <TokenChip key={c.raw} title={c.raw}>
                 {formatTokenAmount(c, appLocale)}
-              </span>
+              </TokenChip>
             ))}
-          </div>
+          </TokenChipList>
         ),
       },
     ],
@@ -368,7 +369,7 @@ const AuctionsPage: React.FC = () => {
         </ButtonGroup>
       </Header>
 
-      <div className='content'>
+      <div className='content content-fill'>
         <section>
           <div className={styles.filterBar}>
             <ButtonGroup size='sm' data-testid='auctions-tab-switch'>

@@ -38,6 +38,7 @@ import { backupWallet } from '../../app/update.ipcRenderer';
 import { restartNode } from '../../utils/isElectron';
 import { shutDownNode } from '../../worker/queue';
 import {
+  fetchWalletReset,
   fetchWalletTokenTransactionsListResetRequest,
   lockWalletStart,
   restoreWalletViaBackupFailure,
@@ -48,8 +49,12 @@ import {
   unlockWalletStart,
   unlockWalletSuccess,
 } from '../WalletPage/reducer';
-import { checkRestoreRecentIfExisting } from '../WalletPage/service';
+import {
+  checkRestoreRecentIfExisting,
+  hotUnloadAllWallets,
+} from '../WalletPage/service';
 import { history } from '../../utils/history';
+import { WALLET_TOKENS_PATH } from '../../constants';
 import { openPostEncryptBackupModal } from './reducer';
 
 export function* backupWalletbeforeUpdate() {
@@ -152,10 +157,17 @@ function* restartWalletBeforeNewWalletCreation() {
 }
 
 function* startResetWalletDat() {
-  yield call(restartAndReplaceWallet);
+  const hotUnloaded: boolean = yield call(hotUnloadAllWallets);
+  if (hotUnloaded) {
+    yield call(replaceWalletDat);
+    yield put(fetchWalletReset());
+  } else {
+    yield call(restartAndReplaceWallet);
+  }
   yield put(setIsWalletCreatedRequest(false));
   yield put(closeResetWalletDatModal());
-  yield call(fetchWalletTokenTransactionsListResetRequest);
+  yield put(fetchWalletTokenTransactionsListResetRequest());
+  history.push(WALLET_TOKENS_PATH);
 }
 
 function* restartAndReplaceWallet() {

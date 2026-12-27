@@ -13,6 +13,8 @@ import {
 } from 'react-icons/md';
 import Header from '../HeaderComponent';
 import DataTable, { DataTableColumn } from '../../components/DataTable';
+import SummaryCard, { SummaryRow } from '../../components/SummaryCard';
+import TokenChip, { TokenChipList } from '../../components/TokenChip';
 import { I18n } from '../../utils/i18n';
 import { getPageTitle } from '../../utils/utility';
 import { RootState } from '../../app/rootTypes';
@@ -84,6 +86,9 @@ const VaultsPage: React.FC = () => {
   } = useSelector((state: RootState) => state.vaults);
   const appLocale = useSelector(
     (state: RootState) => (state.i18n as any)?.locale || 'en'
+  );
+  const hideBalances = useSelector((state: RootState) =>
+    Boolean(state?.settings?.hideBalances)
   );
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -227,8 +232,11 @@ const VaultsPage: React.FC = () => {
           const copyKey = `vault-${v.vaultId}`;
           return (
             <span className='d-inline-flex align-items-center gap-1 text-nowrap'>
-              <span className={styles.mono} title={v.vaultId}>
-                {shortenId(v.vaultId)}
+              <span
+                className={styles.mono}
+                title={hideBalances && v.isMine ? undefined : v.vaultId}
+              >
+                {hideBalances && v.isMine ? '••••••••' : shortenId(v.vaultId)}
               </span>
               <button
                 type='button'
@@ -259,8 +267,13 @@ const VaultsPage: React.FC = () => {
           const copyKey = `owner-${v.vaultId}`;
           return (
             <span className='d-inline-flex align-items-center gap-1 text-nowrap'>
-              <span className={styles.mono} title={v.ownerAddress}>
-                {shortenId(v.ownerAddress, 7, 5)}
+              <span
+                className={styles.mono}
+                title={hideBalances && v.isMine ? undefined : v.ownerAddress}
+              >
+                {hideBalances && v.isMine
+                  ? '••••••••'
+                  : shortenId(v.ownerAddress, 7, 5)}
               </span>
               {v.ownerAddress && (
                 <button
@@ -315,17 +328,22 @@ const VaultsPage: React.FC = () => {
         filterValue: (v) =>
           v.collateralAmounts.map((c) => c.raw).join(' '),
         render: (v) => (
-          <div className={styles.tokenList}>
+          <TokenChipList>
             {v.collateralAmounts.length > 0 ? (
               v.collateralAmounts.map((c) => (
-                <span key={c.raw} className={styles.tokenChip} title={c.raw}>
-                  {formatTokenAmount(c, appLocale)}
-                </span>
+                <TokenChip
+                  key={c.raw}
+                  title={hideBalances && v.isMine ? undefined : c.raw}
+                >
+                  {hideBalances && v.isMine
+                    ? '••••••'
+                    : formatTokenAmount(c, appLocale)}
+                </TokenChip>
               ))
             ) : (
               <span className='text-muted'>—</span>
             )}
-          </div>
+          </TokenChipList>
         ),
       },
       {
@@ -338,7 +356,9 @@ const VaultsPage: React.FC = () => {
         filterValue: (v) => v.collateralValue,
         render: (v) => (
           <span className='text-nowrap'>
-            {formatUsd(v.collateralValue, appLocale)}
+            {hideBalances && v.isMine
+              ? '••••••'
+              : formatUsd(v.collateralValue, appLocale)}
           </span>
         ),
       },
@@ -348,17 +368,22 @@ const VaultsPage: React.FC = () => {
         filterType: 'text',
         filterValue: (v) => v.loanAmounts.map((l) => l.raw).join(' '),
         render: (v) => (
-          <div className={styles.tokenList}>
+          <TokenChipList>
             {v.loanAmounts.length > 0 ? (
               v.loanAmounts.map((l) => (
-                <span key={l.raw} className={styles.tokenChip} title={l.raw}>
-                  {formatTokenAmount(l, appLocale)}
-                </span>
+                <TokenChip
+                  key={l.raw}
+                  title={hideBalances && v.isMine ? undefined : l.raw}
+                >
+                  {hideBalances && v.isMine
+                    ? '••••••'
+                    : formatTokenAmount(l, appLocale)}
+                </TokenChip>
               ))
             ) : (
               <span className='text-muted'>—</span>
             )}
-          </div>
+          </TokenChipList>
         ),
       },
       {
@@ -370,7 +395,11 @@ const VaultsPage: React.FC = () => {
         filterType: 'numberRange',
         filterValue: (v) => v.loanValue,
         render: (v) => (
-          <span className='text-nowrap'>{formatUsd(v.loanValue, appLocale)}</span>
+          <span className='text-nowrap'>
+            {hideBalances && v.isMine
+              ? '••••••'
+              : formatUsd(v.loanValue, appLocale)}
+          </span>
         ),
       },
       {
@@ -384,13 +413,15 @@ const VaultsPage: React.FC = () => {
           return (
             <span
               className={`text-nowrap ${
-                !isTokenLocked && v.interestValue < 0
+                !isTokenLocked && v.interestValue < 0 && !(hideBalances && v.isMine)
                   ? 'text-success fw-semibold'
                   : ''
               }`}
               data-testid={`vault-interest-${v.vaultId}`}
             >
-              {formatSignedUsd(v.interestValue, isTokenLocked, appLocale)}
+              {hideBalances && v.isMine
+                ? '••••••'
+                : formatSignedUsd(v.interestValue, isTokenLocked, appLocale)}
             </span>
           );
         },
@@ -524,7 +555,7 @@ const VaultsPage: React.FC = () => {
     }
 
     return baseCols;
-  }, [appLocale, copiedKey, schemeById, hasAnyActionableVault]);
+  }, [appLocale, copiedKey, schemeById, hasAnyActionableVault, hideBalances]);
 
   return (
     <div className='main-wrapper'>
@@ -562,76 +593,48 @@ const VaultsPage: React.FC = () => {
         </ButtonGroup>
       </Header>
 
-      <div className='content'>
+      <div className='content content-fill'>
         <section>
-          <div className={styles.summaryRow}>
-            <Card
-              className={`${styles.summaryCard} ${styles.summaryCardClickable} ${
-                scopeFilter === 'mine' ? styles.summaryCardActive : ''
-              }`}
+          <SummaryRow>
+            <SummaryCard
+              label={I18n.t('containers.vaults.summary.myVaults')}
+              value={
+                <span data-testid='vaults-my-count'>
+                  {hideBalances
+                    ? '••••'
+                    : myVaultsCount.toLocaleString(localeTag)}
+                </span>
+              }
+              active={scopeFilter === 'mine'}
               onClick={() => dispatch(setVaultScopeFilter('mine'))}
-              role='button'
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  dispatch(setVaultScopeFilter('mine'));
-                }
-              }}
-              data-testid='vaults-summary-mine'
-            >
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.vaults.summary.myVaults')}
-                </div>
-                <div className={styles.summaryValue} data-testid='vaults-my-count'>
-                  {myVaultsCount.toLocaleString(localeTag)}
-                </div>
-              </CardBody>
-            </Card>
-            <Card
-              className={`${styles.summaryCard} ${styles.summaryCardClickable} ${
-                scopeFilter === 'all' ? styles.summaryCardActive : ''
-              }`}
-              onClick={() => dispatch(setVaultScopeFilter('all'))}
-              role='button'
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  dispatch(setVaultScopeFilter('all'));
-                }
-              }}
-              data-testid='vaults-summary-all'
-            >
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.vaults.summary.totalVaults')}
-                </div>
-                <div className={styles.summaryValue} data-testid='vaults-total-count'>
+              testId='vaults-summary-mine'
+            />
+            <SummaryCard
+              label={I18n.t('containers.vaults.summary.totalVaults')}
+              value={
+                <span data-testid='vaults-total-count'>
                   {displayNetworkCount.toLocaleString(localeTag)}
-                </div>
-              </CardBody>
-            </Card>
-            <Card className={styles.summaryCard}>
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.vaults.summary.collateralValue')}
-                </div>
-                <div className={styles.summaryValue}>
-                  {formatUsd(totals.collateralUsd, appLocale)}
-                </div>
-              </CardBody>
-            </Card>
-            <Card className={styles.summaryCard}>
-              <CardBody>
-                <div className={styles.summaryLabel}>
-                  {I18n.t('containers.vaults.summary.loanValue')}
-                </div>
-                <div className={styles.summaryValue}>
-                  {formatUsd(totals.loanUsd, appLocale)}
-                </div>
-              </CardBody>
-            </Card>
-          </div>
+                </span>
+              }
+              active={scopeFilter === 'all'}
+              onClick={() => dispatch(setVaultScopeFilter('all'))}
+              testId='vaults-summary-all'
+            />
+            <SummaryCard
+              label={I18n.t('containers.vaults.summary.collateralValue')}
+              value={
+                hideBalances
+                  ? '••••••'
+                  : formatUsd(totals.collateralUsd, appLocale)
+              }
+            />
+            <SummaryCard
+              label={I18n.t('containers.vaults.summary.loanValue')}
+              value={
+                hideBalances ? '••••••' : formatUsd(totals.loanUsd, appLocale)
+              }
+            />
+          </SummaryRow>
 
           {vaultsLoadError && (
             <Alert color='danger' data-testid='vaults-error-alert'>

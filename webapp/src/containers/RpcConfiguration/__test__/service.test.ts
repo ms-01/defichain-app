@@ -8,6 +8,9 @@ describe('Name of the group', () => {
   beforeAll(() => {
     vi.useFakeTimers();
   });
+  beforeEach(() => {
+    vi.spyOn(globalThis, 'setInterval');
+  });
   afterEach(() => {
     vi.clearAllTimers();
     vi.clearAllMocks();

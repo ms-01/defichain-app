@@ -861,6 +861,49 @@ export interface WalletHotSwitchRpcClient {
 }
 
 /**
+ * Unloads every currently loaded wallet via RPC so exiting the wallet returns
+ * to the create/restore screen immediately without restarting defid.
+ * Returns true on success, or false so callers can fall back to a restart.
+ */
+export const hotUnloadAllWallets = async (
+  rpcClient: WalletHotSwitchRpcClient = new RpcClient()
+): Promise<boolean> => {
+  try {
+    const loaded = await rpcClient.listWallets();
+    if (!Array.isArray(loaded)) {
+      return false;
+    }
+    for (const walletName of loaded) {
+      await rpcClient.unloadWallet(walletName);
+    }
+    const remaining = await rpcClient.listWallets();
+    if (!Array.isArray(remaining) || remaining.length !== 0) {
+      log.info(
+        `hotUnloadAllWallets: unexpected remaining wallets ${JSON.stringify(
+          remaining
+        )}`,
+        'hotUnloadAllWallets'
+      );
+      return false;
+    }
+    lruCache.clear();
+    log.info(
+      'Hot-unloaded all wallets without restarting node',
+      'hotUnloadAllWallets'
+    );
+    return true;
+  } catch (error: any) {
+    log.error(
+      `hotUnloadAllWallets failed, falling back to node restart: ${getErrorMessage(
+        error
+      )}`,
+      'hotUnloadAllWallets'
+    );
+    return false;
+  }
+};
+
+/**
  * Unloads every loaded wallet except `keepWalletName` so that single-wallet
  * RPC calls to `/` route immediately to the newly created/loaded wallet
  * without restarting defid.

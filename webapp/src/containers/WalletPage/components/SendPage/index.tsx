@@ -773,7 +773,8 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                         I18n.t('containers.wallet.sendPage.estimatingFee')
                       ) : this.state.estimatedFee !== null ? (
                         <>
-                          {this.state.estimatedFee.toFixed(8)}&nbsp;{DFI}
+                          {(this.state.estimatedFee as BigNumber).toFixed(8)}
+                          &nbsp;{DFI}
                         </>
                       ) : (
                         I18n.t('containers.wallet.sendPage.feeUnavailable')
