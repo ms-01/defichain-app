@@ -133,6 +133,78 @@
         "closeWarning": "Beim Schließen werden alle verbleibenden Sicherheiten und die erstattungsfähige Gebühr an die Zieladresse ausgezahlt. Alle Darlehen müssen vorher zurückgezahlt sein."
       }
     },
+    "icx": {
+      "title": "Atomic Swap (ICX)",
+      "refresh": "Aktualisieren",
+      "disabledBadge": "Deaktiviert",
+      "enabledBadge": "Aktiviert",
+      "disabledBannerTitle": "ICX (Atomic Swap) ist in diesem Netzwerk derzeit deaktiviert",
+      "disabledBannerBody": "Diese Seite ist schreibgeschützt vorbereitet. Das Erstellen oder Annehmen von Orders sowie HTLC-Aktionen sind derzeit deaktiviert.",
+      "unavailableBannerTitle": "ICX-Status nicht verfügbar — Aktionen sind deaktiviert",
+      "unavailableBannerBody": "Es konnte nicht geprüft werden, ob ICX in diesem Netzwerk aktiviert ist. Alle ICX-Aktionen bleiben bis zur Bestätigung gesperrt.",
+      "actionsDisabledHint": "Deaktiviert, solange ICX in diesem Netzwerk nicht aktiviert ist",
+      "createOrder": "Order erstellen",
+      "makeOffer": "Angebot abgeben",
+      "summary": {
+        "openOrders": "Offene Orders",
+        "openHtlcs": "Offene HTLCs"
+      },
+      "tabs": {
+        "orders": "Orderbuch",
+        "htlcs": "HTLCs"
+      },
+      "columns": {
+        "orderTx": "Order-TX",
+        "htlcTx": "HTLC-TX",
+        "offerTx": "Offer-TX",
+        "type": "Typ",
+        "pair": "Paar",
+        "amount": "Betrag",
+        "price": "Preis",
+        "height": "Blockhöhe",
+        "expireHeight": "Ablaufhöhe",
+        "status": "Status",
+        "action": "Aktion"
+      },
+      "emptyOrders": "Keine ICX-Orders gefunden.",
+      "emptyHtlcs": "Keine HTLCs geladen. Gib oben eine Offer-TX-ID ein, um zugehörige HTLCs anzuzeigen.",
+      "ordersLoadError": "ICX-Orders konnten nicht geladen werden",
+      "htlcsLoadError": "ICX-HTLCs konnten nicht geladen werden",
+      "pricing": {
+        "allPairs": "Alle Paare",
+        "bestBid": "Bestes Gebot",
+        "bestAsk": "Bester Briefkurs",
+        "lastFilled": "Letzter Kurs"
+      },
+      "stepper": {
+        "title": "Atomic-Swap-Ablauf",
+        "offer": "Angebot",
+        "dfcHtlc": "DFC-HTLC",
+        "btcHtlc": "BTC-HTLC",
+        "claim": "Claim / Refund"
+      },
+      "spv": {
+        "connected": "BTC-SPV bereit",
+        "unavailable": "BTC-SPV offline"
+      },
+      "modals": {
+        "createOrderTitle": "ICX-Order erstellen",
+        "makeOfferTitle": "Angebot abgeben",
+        "direction": "Swap-Richtung",
+        "token": "DeFiChain-Token",
+        "ownerAddress": "Owner-Adresse",
+        "receivePubkey": "BTC-Empfangs-Public-Key",
+        "amountFrom": "Betrag",
+        "orderPrice": "Orderpreis",
+        "estimatedReceive": "Geschätzter Erhalt",
+        "expiryOptional": "Ablauf (Blöcke, optional)",
+        "txSubmitted": "Transaktion gesendet",
+        "cancel": "Abbrechen",
+        "previewDisabledBanner": "ICX ist in diesem Netzwerk derzeit deaktiviert. Du kannst hier alle Order-Einstellungen und die Preisvorschau testen, das Absenden ist jedoch gesperrt.",
+        "offerTxPlaceholder": "Offer-TX-ID eingeben, um HTLCs zu laden...",
+        "loadHtlcs": "HTLCs laden"
+      }
+    },
     "auctions": {
       "title": "Auktionen",
       "refresh": "Aktualisieren",
@@ -252,6 +324,7 @@
       "dfi": "DFI",
       "wallets": "Wallets",
       "dex": "DEX",
+      "icx": "Atomic Swap (ICX)",
       "vaults": "Vaults",
       "auctions": "Auktionen",
       "masterNodes": "Masternodes",

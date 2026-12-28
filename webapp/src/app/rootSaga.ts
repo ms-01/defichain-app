@@ -7,6 +7,7 @@ import masterNodesSaga from '../containers/MasternodesPage/saga';
 import governanceSaga from '../containers/GovernancePage/saga';
 import vaultsSaga from '../containers/VaultsPage/saga';
 import auctionsSaga from '../containers/AuctionsPage/saga';
+import icxSaga from '../containers/IcxPage/saga';
 import tokensSaga from '../containers/TokensPage/saga';
 import walletSaga from '../containers/WalletPage/saga';
 import settingsSaga from '../containers/SettingsPage/saga';
@@ -26,6 +27,7 @@ function* rootSaga() {
     fork(governanceSaga),
     fork(vaultsSaga),
     fork(auctionsSaga),
+    fork(icxSaga),
     fork(tokensSaga),
     fork(walletSaga),
     fork(settingsSaga),

@@ -1497,4 +1497,184 @@ export default class RpcClient {
     ]);
     return Array.isArray(data?.result) ? data.result : [];
   };
+
+  getGovAttribute = async (
+    name: string
+  ): Promise<Record<string, any> | null> => {
+    const { data } = await this.call('/', methodNames.GET_GOV, [name]);
+    return data?.result ?? null;
+  };
+
+  icxListOrders = async (by?: {
+    token?: string;
+    chain?: string;
+    orderTx?: string;
+    limit?: number;
+    closed?: boolean;
+  }): Promise<Record<string, any>> => {
+    const params = by ? [by] : [];
+    const { data } = await this.call('/', methodNames.ICX_LIST_ORDERS, params);
+    return data?.result && typeof data.result === 'object' ? data.result : {};
+  };
+
+  icxListHtlcs = async (by?: {
+    offerTx?: string;
+    limit?: number;
+    closed?: boolean;
+  }): Promise<Record<string, any>> => {
+    const params = by ? [by] : [];
+    const { data } = await this.call('/', methodNames.ICX_LIST_HTLCS, params);
+    return data?.result && typeof data.result === 'object' ? data.result : {};
+  };
+
+  icxGetOrder = async (orderTx: string): Promise<Record<string, any>> => {
+    const { data } = await this.call('/', methodNames.ICX_GET_ORDER, [
+      { orderTx },
+    ]);
+    return data?.result && typeof data.result === 'object' ? data.result : {};
+  };
+
+  icxCreateOrder = async (order: {
+    tokenFrom?: string;
+    chainTo?: string;
+    chainFrom?: string;
+    tokenTo?: string;
+    ownerAddress: string;
+    receivePubkey?: string;
+    amountFrom: number;
+    orderPrice: number;
+    expiry?: number;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_CREATE_ORDER, [
+      order,
+    ]);
+    return data?.result;
+  };
+
+  icxMakeOffer = async (offer: {
+    orderTx: string;
+    amount: number;
+    ownerAddress: string;
+    receivePubkey?: string;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_MAKE_OFFER, [offer]);
+    return data?.result;
+  };
+
+  icxCloseOrder = async (orderTx: string): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_CLOSE_ORDER, [
+      orderTx,
+    ]);
+    return data?.result;
+  };
+
+  icxCloseOffer = async (offerTx: string): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_CLOSE_OFFER, [
+      offerTx,
+    ]);
+    return data?.result;
+  };
+
+  icxSubmitDfcHtlc = async (dfchtlc: {
+    offerTx: string;
+    amount: number;
+    hash: string;
+    timeout?: number;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_SUBMIT_DFC_HTLC, [
+      dfchtlc,
+    ]);
+    return data?.result;
+  };
+
+  icxSubmitExtHtlc = async (exthtlc: {
+    offerTx: string;
+    amount: number;
+    hash: string;
+    htlcScriptAddress: string;
+    ownerPubkey: string;
+    timeout?: number;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_SUBMIT_EXT_HTLC, [
+      exthtlc,
+    ]);
+    return data?.result;
+  };
+
+  icxClaimDfcHtlc = async (claim: {
+    dfchtlcTx: string;
+    seed: string;
+  }): Promise<string> => {
+    const { data } = await this.call('/', methodNames.ICX_CLAIM_DFC_HTLC, [
+      claim,
+    ]);
+    return data?.result;
+  };
+
+  spvSyncStatus = async (): Promise<Record<string, any> | null> => {
+    const { data } = await this.call('/', methodNames.SPV_SYNCSTATUS, []);
+    return data?.result ?? null;
+  };
+
+  spvGetBalance = async (): Promise<number> => {
+    const { data } = await this.call('/', methodNames.SPV_GETBALANCE, []);
+    return Number(data?.result ?? 0);
+  };
+
+  spvGetNewAddress = async (): Promise<string> => {
+    const { data } = await this.call('/', methodNames.SPV_GETNEWADDRESS, []);
+    return String(data?.result ?? '');
+  };
+
+  spvGetAddressPubkey = async (address: string): Promise<string> => {
+    const { data } = await this.call('/', methodNames.SPV_GETADDRESSPUBKEY, [
+      address,
+    ]);
+    return String(data?.result ?? '');
+  };
+
+  spvCreateHtlc = async (
+    receiverPubkey: string,
+    ownerPubkey: string,
+    timeout: string,
+    seedHash?: string
+  ): Promise<Record<string, any>> => {
+    const params: any[] = [receiverPubkey, ownerPubkey, timeout];
+    if (seedHash) {
+      params.push(seedHash);
+    }
+    const { data } = await this.call('/', methodNames.SPV_CREATEHTLC, params);
+    return data?.result ?? {};
+  };
+
+  spvClaimHtlc = async (
+    scriptAddress: string,
+    destinationAddress: string,
+    seed: string
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.SPV_CLAIMHTLC, [
+      scriptAddress,
+      destinationAddress,
+      seed,
+    ]);
+    return String(data?.result ?? '');
+  };
+
+  spvRefundHtlc = async (
+    scriptAddress: string,
+    destinationAddress: string
+  ): Promise<string> => {
+    const { data } = await this.call('/', methodNames.SPV_REFUNDHTLC, [
+      scriptAddress,
+      destinationAddress,
+    ]);
+    return String(data?.result ?? '');
+  };
+
+  spvGetHtlcSeed = async (address: string): Promise<string> => {
+    const { data } = await this.call('/', methodNames.SPV_GETHTLCSEED, [
+      address,
+    ]);
+    return String(data?.result ?? '');
+  };
 }

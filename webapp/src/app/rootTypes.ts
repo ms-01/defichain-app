@@ -7,6 +7,7 @@ import { MasternodesState } from '../containers/MasternodesPage/types';
 import { GovernanceState } from '../containers/GovernancePage/types';
 import { VaultsState } from '../containers/VaultsPage/types';
 import { AuctionsState } from '../containers/AuctionsPage/types';
+import { IcxState } from '../containers/IcxPage/types';
 import { PopoverState } from '../containers/PopOver/types';
 import { AppState } from '../containers/RpcConfiguration/types';
 import { SettingsState } from '../containers/SettingsPage/types';
@@ -25,6 +26,7 @@ export interface RootState {
   governance: GovernanceState;
   vaults: VaultsState;
   auctions: AuctionsState;
+  icx: IcxState;
   tokens: TokensState;
   syncstatus: SyncStatusState;
   i18n: Reducer<I18nState, any>;

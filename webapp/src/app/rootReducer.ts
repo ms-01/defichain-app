@@ -7,6 +7,7 @@ import masterNodesReducer from '../containers/MasternodesPage/reducer';
 import governanceReducer from '../containers/GovernancePage/reducer';
 import vaultsReducer from '../containers/VaultsPage/reducer';
 import auctionsReducer from '../containers/AuctionsPage/reducer';
+import icxReducer from '../containers/IcxPage/reducer';
 import tokensReducer from '../containers/TokensPage/reducer';
 import syncStatusReducer from '../containers/SyncStatus/reducer';
 import cliReducer from '../containers/ConsolePage/reducer';
@@ -25,6 +26,7 @@ export default combineReducers({
   governance: governanceReducer,
   vaults: vaultsReducer,
   auctions: auctionsReducer,
+  icx: icxReducer,
   tokens: tokensReducer,
   syncstatus: syncStatusReducer,
   i18n: i18nReducer as any,
