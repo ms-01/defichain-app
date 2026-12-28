@@ -122,3 +122,15 @@ export const GET_LOAN_INFO = 'getloaninfo';
 export const LIST_AUCTIONS = 'listauctions';
 export const PLACE_AUCTION_BID = 'placeauctionbid';
 export const LIST_AUCTION_HISTORY = 'listauctionhistory';
+
+// ICX (Atomic Swap) Methods
+export const ICX_LIST_ORDERS = 'icx_listorders';
+export const ICX_GET_ORDER = 'icx_getorder';
+export const ICX_LIST_HTLCS = 'icx_listhtlcs';
+export const ICX_CREATE_ORDER = 'icx_createorder';
+export const ICX_MAKE_OFFER = 'icx_makeoffer';
+export const ICX_CLOSE_ORDER = 'icx_closeorder';
+export const ICX_CLOSE_OFFER = 'icx_closeoffer';
+export const ICX_SUBMIT_DFC_HTLC = 'icx_submitdfchtlc';
+export const ICX_SUBMIT_EXT_HTLC = 'icx_submitexthtlc';
+export const ICX_CLAIM_DFC_HTLC = 'icx_claimdfchtlc';

@@ -23,6 +23,7 @@ import {
   MdVisibilityOff,
   MdSwapVert,
   MdSwapHoriz,
+  MdSwapCalls,
   MdContacts,
 } from 'react-icons/md';
 import { HiTerminal } from 'react-icons/hi';
@@ -40,6 +41,7 @@ import {
   GOVERNANCE_PATH,
   VAULTS_PATH,
   AUCTIONS_PATH,
+  ICX_PATH,
   TOKENS_PATH,
   SWAP_PATH,
   WALLET_TOKENS_PATH,
@@ -291,6 +293,16 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
               >
                 <MdSwapHoriz />
                 {I18n.t('containers.sideBar.dex')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
+                to={ICX_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(ICX_PATH)}
+              >
+                <MdSwapCalls />
+                {I18n.t('containers.sideBar.icx')}
               </NavLink>
             </NavItem>
             <NavItem className={styles.navItem}>

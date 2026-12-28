@@ -10,6 +10,7 @@ export const MASTER_NODES_PATH = '/masternodes';
 export const GOVERNANCE_PATH = '/governance';
 export const VAULTS_PATH = '/vaults';
 export const AUCTIONS_PATH = '/auctions';
+export const ICX_PATH = '/icx';
 export const TOKENS_PATH = '/tokens';
 export const SWAP_PATH = '/swap';
 export const LIQUIDITY_PATH = '/liquidity';
