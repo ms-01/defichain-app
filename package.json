@@ -1,7 +1,7 @@
 {
   "name": "defi-wallet",
   "desktopName": "DeFi Wallet",
-  "version": "4.2.7-beta9",
+  "version": "4.2.7-beta13",
   "description": "DeFi Wallet",
   "main": "./electron-app/build/electron-app/index.js",
   "author": {
@@ -12,7 +12,7 @@
   "homepage": "https://github.com/ms-01/defichain-app",
   "publicPath": "./",
   "config": {
-    "ainVersion": "4.2.7-beta9",
+    "ainVersion": "4.2.7",
     "ainReleaseRepo": "ms-01/ain"
   },
   "scripts": {
