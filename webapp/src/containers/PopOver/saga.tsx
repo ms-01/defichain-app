@@ -24,7 +24,7 @@ import {
 } from './reducer';
 
 import {
-  autoLockTimer,
+  clearAutoLockTimer,
   enableAutoLock,
   handleEncryptWallet,
   handleLockWallet,
@@ -139,7 +139,7 @@ function* setAutoLock(action) {
 function* lockWallet() {
   try {
     yield call(handleLockWallet);
-    autoLockTimer && clearTimeout(autoLockTimer);
+    clearAutoLockTimer();
     showNotification(
       I18n.t('alerts.success'),
       I18n.t('alerts.lockWalletSuccess')
@@ -157,11 +157,13 @@ function* restartWalletBeforeNewWalletCreation() {
 }
 
 function* startResetWalletDat() {
+  clearAutoLockTimer();
   const hotUnloaded: boolean = yield call(hotUnloadAllWallets);
   if (hotUnloaded) {
     yield call(replaceWalletDat);
     yield put(fetchWalletReset());
   } else {
+    yield put(fetchWalletReset());
     yield call(restartAndReplaceWallet);
   }
   yield put(setIsWalletCreatedRequest(false));

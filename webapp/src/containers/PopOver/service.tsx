@@ -8,7 +8,14 @@ import {
 } from './reducer';
 import { DownloadSnapshotSteps } from './types';
 
-export let autoLockTimer;
+export let autoLockTimer: ReturnType<typeof setTimeout> | null = null;
+
+export const clearAutoLockTimer = () => {
+  if (autoLockTimer) {
+    clearTimeout(autoLockTimer);
+    autoLockTimer = null;
+  }
+};
 
 export const handleEncryptWallet = async (passphrase: string) => {
   const rpcClient = new RpcClient();
@@ -29,6 +36,7 @@ export const handleLockWallet = async () => {
 };
 
 export const enableAutoLock = (timeout: number) => {
+  clearAutoLockTimer();
   autoLockTimer = setTimeout(
     () => store.dispatch(enableAutoLockStart()),
     timeout * 1000

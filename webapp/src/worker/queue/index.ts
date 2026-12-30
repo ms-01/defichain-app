@@ -1,6 +1,6 @@
 import queue from 'async/queue';
 
-import { QUEUE_CONCURRENCY, LOADING_BLOCK_INDEX_CODE } from '../../constants';
+import { QUEUE_CONCURRENCY } from '../../constants';
 import { ipcRendererFunc, isElectron } from '../../utils/isElectron';
 import * as log from '../../utils/electronLogger';
 import RpcClient from '../../utils/rpc-client';
@@ -10,7 +10,6 @@ import {
   killQueue,
 } from '../../containers/RpcConfiguration/reducer';
 import {
-  FORCE_KILL_QUEUE_AND_SHUTDOWN,
   ON_CLOSE_RPC_CLIENT,
   STOP_NODE_AND_QUEUE,
 } from '@defi_types/ipcEvents';
@@ -64,7 +63,7 @@ export const triggerNodeShutdown = async (
     store.dispatch(closeAllPopovers());
     ipcRenderer.removeAllListeners(STOP_NODE_AND_QUEUE);
     if (isRunning()) {
-      await shutDownNode();
+      await shutDownNode(true);
     }
     if (shouldCallMainProcess) {
       return ipcRenderer.send(ON_CLOSE_RPC_CLIENT);
@@ -93,14 +92,23 @@ const lockWalletOnShutdownNode = async (rpcClient: RpcClient) => {
   } = store.getState();
   if (isWalletUnlocked && isWalletEncrypted) {
     log.info('Locking wallet...', LOGGING_SHUT_DOWN);
-    await rpcClient.walletlock();
+    try {
+      await rpcClient.walletlock();
+    } catch (err: any) {
+      log.info(
+        `Ignoring walletlock error during node shutdown: ${
+          err?.message ?? JSON.stringify(err)
+        }`,
+        LOGGING_SHUT_DOWN
+      );
+    }
   }
   store.dispatch(unlockWalletSuccess(false));
 };
 
-export const shutDownNode = async () => {
+export const shutDownNode = async (isAppExit = false) => {
   try {
-    cancelPendingHistoryQueries(true);
+    cancelPendingHistoryQueries(isAppExit);
     LruCache.clear();
     log.info('Starting node shutdown...', LOGGING_SHUT_DOWN);
     store.dispatch(killQueue());
@@ -114,13 +122,12 @@ export const shutDownNode = async () => {
     );
     return result;
   } catch (err: any) {
-    log.error(JSON.stringify(err), LOGGING_SHUT_DOWN);
-    if (isElectron()) {
-      if (err?.response?.data?.error?.code !== LOADING_BLOCK_INDEX_CODE) {
-        const ipcRenderer = ipcRendererFunc();
-        ipcRenderer.send(FORCE_KILL_QUEUE_AND_SHUTDOWN);
-      }
-    }
+    log.error(
+      `RPC stop during node shutdown returned an error; deferring to DefiProcessManager.stop() without force-kill: ${JSON.stringify(
+        err
+      )}`,
+      LOGGING_SHUT_DOWN
+    );
   }
 };
 

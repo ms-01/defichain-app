@@ -297,6 +297,10 @@ const configSlice = createSlice({
       state.tokens = [];
       state.isTokensLoaded = false;
       state.isLoadingTokens = false;
+      state.isWalletUnlocked = false;
+      state.isWalletEncrypted = false;
+      state.lockedUntil = 0;
+      state.isErrorUnlockWallet = '';
     },
     fetchWalletMapRequest(state) {
       state.walletMap = { ...defaultWalletMap };

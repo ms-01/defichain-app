@@ -20,6 +20,7 @@ import {
   checkPathExists,
   getFileData,
   getProcesses,
+  isProcessAlive,
   responseMessage,
   createResponseMessage,
   sleep,
@@ -509,18 +510,12 @@ export default class DefiProcessManager {
     if (this.spawnedPid === null) {
       return false;
     }
-    try {
-      const processLists: any = await getProcesses({ pid: this.spawnedPid });
-      if (Array.isArray(processLists) && processLists.length > 0) {
-        return true;
-      }
-      this.spawnedPid = null;
-      this.isStartedNode = false;
-      return false;
-    } catch (error) {
-      log.error(error);
+    if (isProcessAlive(this.spawnedPid)) {
       return true;
     }
+    this.spawnedPid = null;
+    this.isStartedNode = false;
+    return false;
   }
 
   static async probeExistingNode(
@@ -1015,8 +1010,7 @@ export default class DefiProcessManager {
         let lastMissingCredsWarned = !rpc;
 
         while (true) {
-          const processLists: any = await getProcesses({ pid: parsedPid });
-          if (Array.isArray(processLists) && processLists.length === 0) {
+          if (!isProcessAlive(parsedPid)) {
             this.isStartedNode = false;
             this.spawnedPid = null;
             emit({ phase: 'exiting' });

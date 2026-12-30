@@ -45,6 +45,7 @@ import { WalletMap } from '../../../../typings/walletMap';
 import { RootState } from '../../app/rootTypes';
 import { fetchMasterNodes } from '../MasternodesPage/saga';
 import { hasAnyMasternodeEnabled } from '../MasternodesPage/service';
+import { resetHistoryShutdownState } from '../../utils/accountHistoryQueue';
 
 function* blockChainNotStarted(message) {
   const { isRunning } = yield select((state) => state.app);
@@ -95,6 +96,7 @@ export function* getConfig() {
           }
           log.info(blockchainStatus, 'Blockchain Status');
           if (blockchainStatus.status) {
+            yield call(resetHistoryShutdownState);
             yield call(handleSetAppNodeVersion);
             yield put(startNodeSuccess());
             yield put(closeRestartLoader());
@@ -111,6 +113,7 @@ export function* getConfig() {
           }
         }
       } else {
+        yield call(resetHistoryShutdownState);
         yield put(startNodeSuccess());
       }
     } else {
