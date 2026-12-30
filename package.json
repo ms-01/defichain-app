@@ -146,8 +146,12 @@
       "target": ["AppImage"],
       "syncDesktopName": true
     },
+    "appImage": {
+      "artifactName": "DeFi-Wallet-${version}.${ext}"
+    },
     "win": {
       "target": "NSIS",
+      "artifactName": "DeFi-Wallet-Setup-${version}.${ext}",
       "signtoolOptions": {
         "signingHashAlgorithms": ["sha256"],
         "rfc3161TimeStampServer": "http://timestamp.digicert.com"

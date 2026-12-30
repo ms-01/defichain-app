@@ -43,6 +43,10 @@ import {
   NetworkTypes,
   RPCConfigItem,
 } from '@defi_types/rpcConfig';
+import {
+  REGTEST_SECTION_ALIAS,
+  getConfigSectionKey,
+} from '../configFormat';
 
 const getDefaultNewWalletPath = (baseFolder: string): string => {
   const candidate = path.join(baseFolder, 'wallet');
@@ -80,10 +84,15 @@ export const createOrGetWalletMap = () => {
 export const checkWalletConfig = () => {
   try {
     const data = getIniData(CONFIG_FILE_NAME);
-    const networks = [NetworkTypes.MAIN, NetworkTypes.TEST];
+    const networks = [
+      NetworkTypes.MAIN,
+      NetworkTypes.TEST,
+      REGTEST_SECTION_ALIAS,
+    ];
     networks.forEach((network) => {
       if (
         data[network] != null &&
+        typeof data[network] === 'object' &&
         data[network].wallet != null &&
         data[network].walletdir != null
       ) {
@@ -111,15 +120,18 @@ export const writeToConfigFile = (
 ) => {
   try {
     const data = getIniData(CONFIG_FILE_NAME);
-    data[network] = data[network] || {};
+    const sectionKey = getConfigSectionKey(network);
+    if (!data[sectionKey] || typeof data[sectionKey] !== 'object') {
+      data[sectionKey] = {};
+    }
     if (parsedPath != null) {
-      data[network].wallet = parsedPath.base;
-      data[network].walletdir = parsedPath.dir;
+      data[sectionKey].wallet = parsedPath.base;
+      data[sectionKey].walletdir = parsedPath.dir;
     } else {
-      delete data[network].wallet;
-      delete data[network].walletdir;
-      data[network].spv = CONFIG_DISABLED;
-      data[network].gen = CONFIG_DISABLED;
+      delete data[sectionKey].wallet;
+      delete data[sectionKey].walletdir;
+      data[sectionKey].spv = CONFIG_DISABLED;
+      data[sectionKey].gen = CONFIG_DISABLED;
     }
     const defaultConfigData = ini.encode(data);
     const newData = formatConfigFileWrite(defaultConfigData);

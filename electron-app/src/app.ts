@@ -74,6 +74,9 @@ export default class App {
     if (autoUpdateConfig.channel) {
       autoUpdater.channel = autoUpdateConfig.channel;
     }
+    // Must be set AFTER channel because electron-updater's channel setter
+    // implicitly enables allowDowngrade = true.
+    autoUpdater.allowDowngrade = autoUpdateConfig.allowDowngrade;
     /* For future purpose */
   }
 
