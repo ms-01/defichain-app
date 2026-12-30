@@ -117,7 +117,7 @@ const TransfersList: React.FunctionComponent<TransfersListProps> = (
             </div>
           </Card>
           <Pagination
-            label={I18n.t('containers.wallet.walletPage.paginationRange', {
+            label={I18n.t('containers.wallet.walletPage.txPaginationRange', {
               to,
               total,
               from: from + 1,

@@ -35,6 +35,8 @@ const renderSyncStatus = (overrides: {
   isPeersLoading?: boolean;
   latestBlock?: number;
   latestSyncedBlock?: number;
+  peers?: number;
+  chain?: string;
 }) => {
   const preloadedState = {
     i18n: { locale: 'en' },
@@ -43,10 +45,10 @@ const renderSyncStatus = (overrides: {
       latestSyncedBlock: overrides.latestSyncedBlock ?? 0,
       latestBlock: overrides.latestBlock ?? 0,
       isLoading: overrides.isLoading ?? false,
-      peers: 8,
+      peers: overrides.peers ?? 8,
       isPeersLoading: overrides.isPeersLoading ?? false,
     },
-    wallet: { blockChainInfo: {} },
+    wallet: { blockChainInfo: overrides.chain ? { chain: overrides.chain } : {} },
     popover: {
       isUpdateModalOpen: false,
       isUpdateStarted: false,
@@ -100,13 +102,49 @@ describe('SyncStatus component', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows synchronized when not restarting and latestSyncedBlock >= latestBlock > 0', () => {
+  it('shows synchronized when not restarting and latestSyncedBlock >= latestBlock > 0 with peers', () => {
     renderSyncStatus({
       isRestart: false,
       isLoading: false,
       isPeersLoading: false,
       latestSyncedBlock: 1000,
       latestBlock: 1000,
+      peers: 8,
+    });
+
+    expect(
+      screen.getByText(/components\.syncStatus\.synchronized/)
+    ).toBeInTheDocument();
+  });
+
+  it('does not show synchronized when connected to 0 peers on mainnet', () => {
+    renderSyncStatus({
+      isRestart: false,
+      isLoading: false,
+      isPeersLoading: false,
+      latestSyncedBlock: 6564034,
+      latestBlock: 6564034,
+      peers: 0,
+      chain: 'main',
+    });
+
+    expect(
+      screen.getByText('components.syncStatus.lookingForPeers')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/components\.syncStatus\.synchronized/)
+    ).not.toBeInTheDocument();
+  });
+
+  it('allows synchronized with 0 peers on local regtest', () => {
+    renderSyncStatus({
+      isRestart: false,
+      isLoading: false,
+      isPeersLoading: false,
+      latestSyncedBlock: 200,
+      latestBlock: 200,
+      peers: 0,
+      chain: 'regtest',
     });
 
     expect(

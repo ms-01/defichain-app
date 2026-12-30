@@ -7,6 +7,7 @@ import {
   MdLastPage,
 } from 'react-icons/md';
 import { fetchPageNumbers } from '../../utils/utility';
+import { I18n } from '../../utils/i18n';
 import styles from './Pagination.module.scss';
 
 interface IPaginationComponentProps {
@@ -51,7 +52,11 @@ const PaginationComponent: React.FunctionComponent<IPaginationComponentProps> = 
       <Pagination className={styles.pagination}>
         {!props.showNextOnly && (
           <PaginationItem disabled={currentPage <= 1}>
-            <PaginationLink first onClick={(e) => props.handlePageClick(1)}>
+            <PaginationLink
+              first
+              aria-label={I18n.t('components.pagination.first')}
+              onClick={(e) => props.handlePageClick(1)}
+            >
               <MdFirstPage />
             </PaginationLink>
           </PaginationItem>
@@ -59,6 +64,7 @@ const PaginationComponent: React.FunctionComponent<IPaginationComponentProps> = 
         <PaginationItem disabled={currentPage <= 1}>
           <PaginationLink
             previous
+            aria-label={I18n.t('components.pagination.previous')}
             onClick={(e) => props.handlePageClick(currentPage - 1)}
           >
             <MdChevronLeft />
@@ -68,6 +74,7 @@ const PaginationComponent: React.FunctionComponent<IPaginationComponentProps> = 
         <PaginationItem disabled={disableNextLink()}>
           <PaginationLink
             next
+            aria-label={I18n.t('components.pagination.next')}
             onClick={(e) => props.handlePageClick(currentPage + 1)}
             disabled={props.disableNext}
           >
@@ -78,6 +85,7 @@ const PaginationComponent: React.FunctionComponent<IPaginationComponentProps> = 
           <PaginationItem disabled={currentPage >= pagesCount}>
             <PaginationLink
               last
+              aria-label={I18n.t('components.pagination.last')}
               onClick={(e) => props.handlePageClick(pagesCount)}
             >
               <MdLastPage />

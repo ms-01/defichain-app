@@ -54,6 +54,7 @@ vi.mock('../../../utils/utility', async () => {
 
 import WalletSendPage from '../components/SendPage';
 import { addAddressBookEntry } from '../addressBookService';
+import * as utility from '../../../utils/utility';
 
 const makeStore = (walletBalance = 10, locale = 'en') => {
   const store = configureStore({
@@ -197,10 +198,57 @@ describe('WalletPage SendPage', () => {
       screen.queryByTestId('open-address-book-picker')
     ).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['en', en.containers.wallet.sendPage.invalidAddress],
+    ['de', de.containers.wallet.sendPage.invalidAddress],
+  ])(
+    'shows localized inline invalid address error in %s locale and clears it when valid or empty',
+    async (locale, expectedError) => {
+      const dfcSpy = vi
+        .mocked(utility.isValidDFCAddress)
+        .mockReturnValue(false);
+      const validSpy = vi
+        .mocked(utility.isValidAddress)
+        .mockResolvedValue(false);
+
+      try {
+        renderSendPage(10, locale);
+        const toAddressInput = screen.getByLabelText(
+          I18n.t('containers.wallet.sendPage.toAddress')
+        );
+
+        fireEvent.change(toAddressInput, { target: { value: 'not-a-valid-addr' } });
+
+        await waitFor(() => {
+          expect(screen.getByRole('alert')).toHaveTextContent(expectedError);
+        });
+
+        // Clearing input hides the error
+        fireEvent.change(toAddressInput, { target: { value: '' } });
+        await waitFor(() => {
+          expect(screen.queryByText(expectedError)).not.toBeInTheDocument();
+        });
+
+        // Entering a valid address keeps the error hidden
+        dfcSpy.mockReturnValue(true);
+        validSpy.mockResolvedValue(true);
+        fireEvent.change(toAddressInput, {
+          target: { value: 'df1qvalidaddress00000000000000000000000' },
+        });
+        await waitFor(() => {
+          expect(screen.queryByText(expectedError)).not.toBeInTheDocument();
+        });
+      } finally {
+        dfcSpy.mockReturnValue(true);
+        validSpy.mockResolvedValue(true);
+      }
+    }
+  );
 });
 
 describe('TransactionsPage SendPage i18n and validation consistency', () => {
-  it('uses lowercase sendPage.max and renders insufficientBalance warning', () => {
+  it('uses lowercase sendPage.max and renders insufficientBalance and invalidAddress warnings', () => {
     const filePath = path.resolve(
       __dirname,
       '../../TransactionsPage/components/SendPage/index.tsx'
@@ -210,6 +258,9 @@ describe('TransactionsPage SendPage i18n and validation consistency', () => {
     expect(source).toContain("I18n.t('containers.wallet.sendPage.max')");
     expect(source).toContain(
       "I18n.t('containers.wallet.sendPage.insufficientBalance')"
+    );
+    expect(source).toContain(
+      "I18n.t('containers.wallet.sendPage.invalidAddress')"
     );
   });
 });

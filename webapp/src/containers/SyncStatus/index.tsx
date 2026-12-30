@@ -51,6 +51,7 @@ const SyncStatus: React.FunctionComponent<SyncStatusProps> = (
     isLoading,
     peers,
     isPeersLoading,
+    blockChainInfo,
   } = props;
   const prevIsRestart = UsePrevious(isRestart);
 
@@ -94,21 +95,45 @@ const SyncStatus: React.FunctionComponent<SyncStatusProps> = (
         </>
       );
     }
+    const hasNoPeersOnPublicChain =
+      (peers == null || peers === 0) && blockChainInfo?.chain !== 'regtest';
     return (
       <div>
         {latestSyncedBlock >= latestBlock ? (
-          <>
-            <div className={`${styles.syncHeading} d-flex align-items-center`}>
-              {I18n.t(`components.syncStatus.synchronized`)} <MdDone />
-            </div>
-            {latestSyncedBlock > 0 && (
-              <div className={styles.blockStatus}>
-                {I18n.t(`components.syncStatus.atBlock`, {
-                  block: latestSyncedBlock,
-                })}
+          hasNoPeersOnPublicChain ? (
+            <>
+              <div className={styles.syncHeading}>
+                <div>
+                  {I18n.t(`components.syncStatus.lookingForPeers`, {
+                    peers: 0,
+                  })}
+                </div>
+                <SnapshotIcon />
               </div>
-            )}
-          </>
+              {latestSyncedBlock > 0 && (
+                <div className={styles.blockStatus}>
+                  {I18n.t(`components.syncStatus.atBlock`, {
+                    block: latestSyncedBlock,
+                  })}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div
+                className={`${styles.syncHeading} d-flex align-items-center`}
+              >
+                {I18n.t(`components.syncStatus.synchronized`)} <MdDone />
+              </div>
+              {latestSyncedBlock > 0 && (
+                <div className={styles.blockStatus}>
+                  {I18n.t(`components.syncStatus.atBlock`, {
+                    block: latestSyncedBlock,
+                  })}
+                </div>
+              )}
+            </>
+          )
         ) : (
           <>
             <div className={styles.syncHeading}>

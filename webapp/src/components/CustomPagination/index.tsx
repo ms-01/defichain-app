@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pagination, PaginationItem, PaginationLink } from 'reactstrap';
 import { MdFirstPage, MdChevronLeft, MdChevronRight } from 'react-icons/md';
+import { I18n } from '../../utils/i18n';
 import styles from './CustomPagination.module.scss';
 
 interface ICustomPaginationComponentProps {
@@ -31,6 +32,7 @@ const CustomPaginationComponent: React.FunctionComponent<ICustomPaginationCompon
           <PaginationItem disabled={currentPage <= 1}>
             <PaginationLink
               first
+              aria-label={I18n.t('components.pagination.first')}
               onClick={(e) => props.handlePageClick(1, props.cancelToken)}
             >
               <MdFirstPage />
@@ -40,6 +42,7 @@ const CustomPaginationComponent: React.FunctionComponent<ICustomPaginationCompon
         <PaginationItem disabled={currentPage <= 1}>
           <PaginationLink
             previous
+            aria-label={I18n.t('components.pagination.previous')}
             onClick={(e) =>
               props.handlePageClick(currentPage - 1, props.cancelToken)
             }
@@ -59,6 +62,7 @@ const CustomPaginationComponent: React.FunctionComponent<ICustomPaginationCompon
         <PaginationItem disabled={disableNextLink() || data.length < 10}>
           <PaginationLink
             next
+            aria-label={I18n.t('components.pagination.next')}
             onClick={(e) =>
               props.handlePageClick(currentPage + 1, props.cancelToken)
             }

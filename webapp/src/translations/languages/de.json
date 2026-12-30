@@ -37,6 +37,12 @@
       "showing": "Zeige %{from}–%{to} von %{total}",
       "perPage": "Pro Seite:",
       "empty": "Keine Einträge gefunden."
+    },
+    "pagination": {
+      "first": "Erste",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "last": "Letzte"
     }
   },
   "containers": {
@@ -465,7 +471,8 @@
         "registered": "Registriert",
         "mintedBlocks": "Gemintete Blöcke",
         "noMasterNodes": "Kein Masternode verfügbar",
-        "loading": "Laden..."
+        "loading": "Laden...",
+        "paginationRange": "%{from} – %{to} von %{total} Masternodes"
       },
       "createMasterNode": {
         "title": "Erstelle Masternode",
@@ -1041,7 +1048,8 @@
         "insufficientUtxos": "Ungenügend UTXOS",
         "sendLPWarning": "Es scheint, als würdest du Liquiditätspool-Anteile (LP-Token) versenden. Bitte beachte, dass das Senden deiner LP-Token an eine andere DeFiChain-Adresse deinen Liquiditätspool-Anteil an diese Adresse überträgt. Das Versenden von LP-Token an einen anderen Ort als eine andere DeFiChain-Wallet, wie z.B. eine Börse, kann zu einem irreversiblen Verlust der Gelder führen.",
         "sendLPConfirm": "Ich bestätige, dass ich beabsichtige, LP-Token zu senden und nehme zur Kenntnis, dass das Senden von LP-Token an Adressen, die keine DeFiChain-Wallets sind, zu einem irreversiblen Verlust von Geldern führen kann.",
-        "selectFromAddressBook": "Aus dem Adressbuch wählen"
+        "selectFromAddressBook": "Aus dem Adressbuch wählen",
+        "invalidAddress": "Ungültige Empfängeradresse."
       },
       "receivePage": {
         "receiveDFITitle": "DFI empfangen",
@@ -1122,6 +1130,8 @@
         "updateAvailableLabel": "Update erhältlich",
         "includeRewards": "Belohnungen einschließen",
         "loading": "Laden...",
+        "loadingHistory": "Transaktionsverlauf wird geladen...",
+        "loadingHistoryHint": "Wallet-Adressen werden durchsucht. Der Node bleibt synchronisiert.",
         "category": "Kategorie",
         "amount": "Anzahl",
         "txidNotApplicable": "Transaktions-ID nicht anwendbar",

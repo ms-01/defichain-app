@@ -140,7 +140,9 @@ const mapStateToProps = state => {
     isLoadingBlocks,
     blocksLoadError,
   } = state.blockchain;
+  const locale = state.i18n?.locale;
   return {
+    locale,
     blocks,
     blockCount,
     isBlocksLoaded,

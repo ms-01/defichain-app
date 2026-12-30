@@ -74,6 +74,7 @@ interface SendPageState {
   isAmountValid: boolean | string;
   isAmountExceedsBalance: boolean;
   isAddressValid: boolean | string;
+  isAddressInvalid: boolean;
   uriData: string;
   errMessage: string;
   regularDFI: BigNumber;
@@ -84,6 +85,7 @@ interface SendPageState {
 //* TODO Convert to React Hooks
 class SendPage extends Component<SendPageProps, SendPageState> {
   waitToSendInterval;
+  addressValidationRequestId = 0;
   urlParams = new URLSearchParams(this.props.location.search);
   tokenSymbol = this.urlParams.get(WalletPathEnum.symbol);
   tokenHash = this.urlParams.get(WalletPathEnum.hash);
@@ -107,6 +109,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     isAmountValid: false,
     isAmountExceedsBalance: false,
     isAddressValid: false,
+    isAddressInvalid: false,
     uriData: '',
     errMessage: '',
     regularDFI: new BigNumber(0),
@@ -372,11 +375,25 @@ class SendPage extends Component<SendPageProps, SendPageState> {
   };
 
   isAddressValid = async () => {
-    let isAddressValid = false;
-    if (isValidDFCAddress(this.state.toAddress)) {
-      isAddressValid = await isValidAddress(this.state.toAddress);
+    const requestId = ++this.addressValidationRequestId;
+    const trimmedAddress = this.state.toAddress.trim();
+    if (!trimmedAddress) {
+      this.setState({ isAddressValid: false, isAddressInvalid: false });
+      return;
     }
-    this.setState({ isAddressValid });
+
+    let isAddressValid = false;
+    if (isValidDFCAddress(trimmedAddress)) {
+      isAddressValid = await isValidAddress(trimmedAddress);
+    }
+
+    if (this.addressValidationRequestId !== requestId) {
+      return;
+    }
+    this.setState({
+      isAddressValid,
+      isAddressInvalid: !isAddressValid,
+    });
   };
 
   render() {
@@ -487,6 +504,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                     id='toAddress'
                     value={this.state.toAddress}
                     onChange={this.updateToAddress}
+                    invalid={this.state.isAddressInvalid}
                   />
                   <Label for='toAddress'>
                     {I18n.t('containers.wallet.sendPage.toAddress')}
@@ -497,6 +515,11 @@ class SendPage extends Component<SendPageProps, SendPageState> {
                     </Button>
                   </InputGroupAddon>
                 </InputGroup>
+                {this.state.isAddressInvalid && (
+                  <div className='text-danger small mt-1' role='alert'>
+                    {I18n.t('containers.wallet.sendPage.invalidAddress')}
+                  </div>
+                )}
               </FormGroup>
               <div
                 className={`footer-backdrop ${this.state.showBackdrop}`}

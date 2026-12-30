@@ -37,6 +37,12 @@
       "showing": "Showing %{from}–%{to} of %{total}",
       "perPage": "Per page:",
       "empty": "No entries found."
+    },
+    "pagination": {
+      "first": "First",
+      "previous": "Previous",
+      "next": "Next",
+      "last": "Last"
     }
   },
   "containers": {
@@ -465,7 +471,8 @@
         "registered": "Registered",
         "mintedBlocks": "Minted blocks",
         "noMasterNodes": "No masternodes available",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "paginationRange": "%{from} – %{to} of %{total} masternodes"
       },
       "createMasterNode": {
         "title": "Create masternode",
@@ -1041,7 +1048,8 @@
         "insufficientUtxos": "Insufficient UTXOS",
         "sendLPWarning": "It appears you are sending liquidity pools share (LP) tokens. Please be aware that sending your LP tokens to another DeFiChain address will transfer your liquidity pool share to that address. Sending LP tokens anywhere other than another DeFiChain wallet, such as an exchange, may result in irreversible loss of funds.",
         "sendLPConfirm": "I confirm that I intend to send LP tokens and I acknowledge that sending LP tokens to addresses that are not DeFiChain wallets may result in irreversible loss of funds.",
-        "selectFromAddressBook": "Select from Address Book"
+        "selectFromAddressBook": "Select from Address Book",
+        "invalidAddress": "Invalid recipient address."
       },
       "receivePage": {
         "receiveDFITitle": "Receive DFI",

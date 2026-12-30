@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Card, Table, CardBody, TabPane, Spinner } from 'reactstrap';
 import styles from './MasternodesList.module.scss';
 import { I18n } from '../../../../utils/i18n';
@@ -11,7 +11,6 @@ import {
 import { MasterNodeObject } from '../../masterNodeInterface';
 import { Link } from 'react-router-dom';
 import Pagination from '../../../../components/Pagination';
-import cloneDeep from 'lodash/cloneDeep';
 import { connect } from 'react-redux';
 
 interface MasternodesListProps {
@@ -31,37 +30,36 @@ const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
     isLoadingMasternodes,
     isMasternodesLoaded,
   } = props;
-  const [tableData, settableData] = useState<MasterNodeObject[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(defaultPage);
 
   const pageSize = MASTERNODE_LIST_PAGE_SIZE;
-  const total = enabledMasternodes.length;
-  const pagesCount = Math.ceil(total / pageSize);
-  const from = (currentPage - 1) * pageSize;
-  const to = Math.min(total, currentPage * pageSize);
+  const filteredMasternodes = useMemo(() => {
+    if (!searchQuery) {
+      return enabledMasternodes;
+    }
+    return filterByValue(enabledMasternodes, searchQuery);
+  }, [enabledMasternodes, searchQuery]);
 
-  function paginate(pageNumber, masternodeList?: MasterNodeObject[]) {
-    const clone = cloneDeep(masternodeList || enabledMasternodes);
-    const tableData = clone.slice(
-      (pageNumber - 1) * pageSize,
-      pageNumber * pageSize
-    );
+  const total = filteredMasternodes.length;
+  const pagesCount = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(currentPage, pagesCount);
+  const from = (safePage - 1) * pageSize;
+  const to = Math.min(total, safePage * pageSize);
 
+  const tableData = useMemo(
+    () => filteredMasternodes.slice(from, from + pageSize),
+    [filteredMasternodes, from, pageSize]
+  );
+
+  function paginate(pageNumber: number) {
     setCurrentPage(pageNumber);
-    settableData(tableData);
   }
 
   useEffect(() => {
-    if (!searchQuery) {
-      paginate(currentPage);
-    } else {
-      const masternodeList: MasterNodeObject[] = filterByValue(
-        enabledMasternodes,
-        searchQuery
-      );
-      paginate(defaultPage, masternodeList);
+    if (searchQuery) {
+      setCurrentPage(defaultPage);
     }
-  }, [enabledMasternodes, searchQuery]);
+  }, [searchQuery]);
 
   const loadHtml = () => {
     if (isLoadingMasternodes || !isMasternodesLoaded) {
@@ -155,12 +153,15 @@ const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
           </div>
         </Card>
         <Pagination
-          label={I18n.t('containers.wallet.walletPage.paginationRange', {
-            to,
-            total,
-            from: from + 1,
-          })}
-          currentPage={currentPage}
+          label={I18n.t(
+            'containers.masterNodes.masterNodesList.paginationRange',
+            {
+              to,
+              total,
+              from: from + 1,
+            }
+          )}
+          currentPage={safePage}
           pagesCount={pagesCount}
           handlePageClick={paginate}
         />

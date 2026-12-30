@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -90,9 +90,12 @@ const MasternodesPage: React.FunctionComponent = () => {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [activeTab, setActiveTab] = useState<string>(MINE);
   const [footerHide, setFooterHide] = useState(false);
-  const [enabledMasternodes, setEnabledMasternodes] = useState<
-    MasterNodeObject[]
-  >([]);
+  const enabledMasternodes = useMemo<MasterNodeObject[]>(() => {
+    const isMyMasternodes = activeTab === MINE;
+    return masternodes.filter((masternode) =>
+      isMyMasternodes ? masternode.isMyMasternode : !masternode.isMyMasternode
+    );
+  }, [activeTab, masternodes]);
   const [walletAddresses, setWalletAddresses] = useState<WalletAddressEntry[]>(
     []
   );
@@ -140,17 +143,6 @@ const MasternodesPage: React.FunctionComponent = () => {
       }
     }
   }, [isLoadingMasternodes]);
-
-  useEffect(() => {
-    const isMyMasternodes = activeTab === MINE;
-    const enabledMasternodes = masternodes.filter((masternode) => {
-      if (isMyMasternodes) {
-        return masternode.isMyMasternode;
-      }
-      return !masternode.isMyMasternode;
-    });
-    setEnabledMasternodes(enabledMasternodes);
-  }, [activeTab, masternodes]);
 
   useEffect(() => {
     if (allowCalls && !isMasterNodeCreating) {
