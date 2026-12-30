@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
@@ -29,6 +29,7 @@ function renderMasternodesList({
         isLoadingMasternodes,
         isMasternodesLoaded,
       },
+      i18n: { locale: 'en' },
     },
   });
 
@@ -46,7 +47,7 @@ function renderMasternodesList({
   );
 }
 
-describe('MasterNodesList loading and empty states', () => {
+describe('MasterNodesList with DataTable', () => {
   it('shows a loading indicator instead of empty state while the fetch is in flight', () => {
     renderMasternodesList({
       isLoadingMasternodes: true,
@@ -54,9 +55,6 @@ describe('MasterNodesList loading and empty states', () => {
     });
 
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(
-      screen.getByText('Loading...', { selector: 'span:not(.visually-hidden)' })
-    ).toBeInTheDocument();
     expect(
       screen.queryByText('No masternodes available')
     ).not.toBeInTheDocument();
@@ -70,9 +68,6 @@ describe('MasterNodesList loading and empty states', () => {
 
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(
-      screen.getByText('Loading...', { selector: 'span:not(.visually-hidden)' })
-    ).toBeInTheDocument();
-    expect(
       screen.queryByText('No masternodes available')
     ).not.toBeInTheDocument();
   });
@@ -85,10 +80,9 @@ describe('MasterNodesList loading and empty states', () => {
 
     expect(screen.getByText('No masternodes available')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
-  it('renders masternode rows synchronously without flashing empty state and shows masternodes pagination', () => {
+  it('renders masternode rows in DataTable with sorting, filtering, and pagination', () => {
     const sample = testData.fetchMasternodesSuccess[0] as MasterNodeObject;
 
     renderMasternodesList({
@@ -97,13 +91,22 @@ describe('MasterNodesList loading and empty states', () => {
       enabledMasternodes: [sample],
     });
 
+    expect(screen.getByTestId('masternodes-table')).toBeInTheDocument();
     expect(screen.getByText(sample.ownerAuthAddress)).toBeInTheDocument();
     expect(screen.getByText(sample.operatorAuthAddress)).toBeInTheDocument();
-    expect(screen.getByText(/1 – 1 of 1 masternodes/i)).toBeInTheDocument();
+    expect(screen.getByTestId('masternodes-table-footer')).toHaveTextContent(
+      /1/
+    );
     expect(
       screen.queryByText('No masternodes available')
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    // Quick search filters rows
+    fireEvent.change(screen.getByTestId('masternodes-table-quick-search'), {
+      target: { value: 'non-matching-query' },
+    });
+    expect(screen.queryByText(sample.ownerAuthAddress)).not.toBeInTheDocument();
   });
 
   it('scopes the loading and empty cards inside the ALL tab pane', () => {

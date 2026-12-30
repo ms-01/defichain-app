@@ -58,6 +58,7 @@ function DataTable<T>({
   searchPlaceholder,
   renderExpandedRow,
   testIdPrefix = 'datatable',
+  serverPagination,
 }: DataTableProps<T>) {
   const [sortState, setSortState] = useState<SortState | null>(defaultSort);
   const [filters, setFilters] = useState<Record<string, ColumnFilterValue>>({});
@@ -162,13 +163,22 @@ function DataTable<T>({
     setCurrentPage(1);
   }, [filters, quickSearch, sortState, pageSize, data.length]);
 
-  const totalRows = sortedData.length;
-  const pagesCount = Math.max(1, Math.ceil(totalRows / pageSize));
-  const safePage = Math.min(currentPage, pagesCount);
-  const startIndex = (safePage - 1) * pageSize;
+  const isServerPaginated = Boolean(serverPagination);
+  const activePageSize = serverPagination ? serverPagination.pageSize : pageSize;
+  const totalRows = serverPagination
+    ? serverPagination.totalRows
+    : sortedData.length;
+  const pagesCount = Math.max(1, Math.ceil(totalRows / activePageSize));
+  const safePage = serverPagination
+    ? Math.max(1, Math.min(serverPagination.currentPage, pagesCount))
+    : Math.min(currentPage, pagesCount);
+  const startIndex = (safePage - 1) * activePageSize;
   const pagedRows = useMemo(
-    () => sortedData.slice(startIndex, startIndex + pageSize),
-    [sortedData, startIndex, pageSize]
+    () =>
+      isServerPaginated
+        ? sortedData
+        : sortedData.slice(startIndex, startIndex + activePageSize),
+    [isServerPaginated, sortedData, startIndex, activePageSize]
   );
 
   const handleToggleSort = (col: DataTableColumn<T>) => {
@@ -213,7 +223,7 @@ function DataTable<T>({
 
   const localeTag = locale === 'de' ? 'de-DE' : 'en-US';
   const fromRow = totalRows === 0 ? 0 : startIndex + 1;
-  const toRow = Math.min(startIndex + pageSize, totalRows);
+  const toRow = Math.min(startIndex + activePageSize, totalRows);
   const colSpanTotal = columns.length + (renderExpandedRow ? 1 : 0);
 
   if (isLoading && data.length === 0) {
@@ -289,7 +299,7 @@ function DataTable<T>({
       )}
 
       <div className={styles.tableWrapper}>
-        <Table hover responsive className={styles.table}>
+        <Table hover className={styles.table}>
           <thead>
             <tr>
               {renderExpandedRow && <th style={{ width: '32px' }} />}
@@ -500,30 +510,40 @@ function DataTable<T>({
       <div className={styles.footer} data-testid={`${testIdPrefix}-footer`}>
         <div className={styles.footerLeft}>
           <span>
-            {I18n.t('components.dataTable.showing', {
-              from: fromRow.toLocaleString(localeTag),
-              to: toRow.toLocaleString(localeTag),
-              total: totalRows.toLocaleString(localeTag),
-            })}
+            {serverPagination?.rangeLabel ??
+              I18n.t('components.dataTable.showing', {
+                from: fromRow.toLocaleString(localeTag),
+                to: toRow.toLocaleString(localeTag),
+                total: totalRows.toLocaleString(localeTag),
+              })}
           </span>
           {footerNote && <span>{footerNote}</span>}
-          <span className='d-inline-flex align-items-center gap-1'>
-            <span>{I18n.t('components.dataTable.perPage')}</span>
-            <Input
-              bsSize='sm'
-              type='select'
-              className={styles.pageSizeSelect}
-              value={pageSize}
-              onChange={(e) => setPageSize(Number(e.target.value))}
-              data-testid={`${testIdPrefix}-page-size`}
-            >
-              {pageSizeOptions.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </Input>
-          </span>
+          {(!isServerPaginated || serverPagination?.onPageSizeChange) && (
+            <span className='d-inline-flex align-items-center gap-1'>
+              <span>{I18n.t('components.dataTable.perPage')}</span>
+              <Input
+                bsSize='sm'
+                type='select'
+                className={styles.pageSizeSelect}
+                value={activePageSize}
+                onChange={(e) => {
+                  const nextSize = Number(e.target.value);
+                  if (serverPagination?.onPageSizeChange) {
+                    serverPagination.onPageSizeChange(nextSize);
+                  } else {
+                    setPageSize(nextSize);
+                  }
+                }}
+                data-testid={`${testIdPrefix}-page-size`}
+              >
+                {pageSizeOptions.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </Input>
+            </span>
+          )}
         </div>
 
         {pagesCount > 1 && (
@@ -531,9 +551,14 @@ function DataTable<T>({
             <PaginationComponent
               currentPage={safePage}
               pagesCount={pagesCount}
-              handlePageClick={(next) =>
-                setCurrentPage(Math.max(1, Math.min(pagesCount, next)))
-              }
+              handlePageClick={(next) => {
+                const clamped = Math.max(1, Math.min(pagesCount, next));
+                if (serverPagination) {
+                  serverPagination.onPageChange(clamped);
+                } else {
+                  setCurrentPage(clamped);
+                }
+              }}
             />
           </div>
         )}

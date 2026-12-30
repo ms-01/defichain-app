@@ -18,11 +18,37 @@ export const MAX_LIVE_SAMPLES = 120;
 export const TARGET_BLOCK_TIME_SEC = 30;
 
 /**
- * Checks whether a peer subversion string (e.g. "/DeFiChain:4.2.7/") represents
- * v4.2.7 or newer.
+ * Formats a BIP-14 peer/node subversion string (e.g. "/DeFiChain:4.2.7/",
+ * "/DeFiChain:4.2.6.1/", "/DeFiChain:4.2.7-beta9/", "/DeFiChain:4.2.7(foo)/")
+ * into the compact `vX.Y.Z[.W][-pre]` display format (`v4.2.7`, `v4.2.6.1`).
+ * Non-DeFiChain clients have surrounding slashes stripped.
+ */
+export const formatNodeSubversion = (subver?: string): string => {
+  const raw = (subver || '').trim();
+  if (!raw) return 'unknown';
+  const dfiMatch =
+    /DeFiChain:\s*v?(\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?)/i.exec(raw);
+  if (dfiMatch) {
+    return `v${dfiMatch[1]}`;
+  }
+  const stripped = raw.replace(/^\/+|\/+$/g, '').trim();
+  if (!stripped) return 'unknown';
+  const plainVersion = /^v?(\d+\.\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?)$/i.exec(
+    stripped
+  );
+  if (plainVersion) {
+    return `v${plainVersion[1]}`;
+  }
+  return stripped;
+};
+
+/**
+ * Checks whether a peer subversion string (e.g. "/DeFiChain:4.2.7/" or "v4.2.7")
+ * represents v4.2.7 or newer.
  */
 export const isModernPeerSubver = (subver: string): boolean => {
-  const match = /DeFiChain:(\d+)\.(\d+)\.(\d+)/i.exec(subver || '');
+  const match =
+    /(?:DeFiChain:\s*|^)v?(\d+)\.(\d+)\.(\d+)/i.exec((subver || '').trim());
   if (!match) return false;
   const major = Number(match[1]);
   const minor = Number(match[2]);
@@ -53,6 +79,43 @@ export const computeNetworkRates = (
     rxKBps: dRecv > 0 ? dRecv / 1024 / dtSec : 0,
     txKBps: dSent > 0 ? dSent / 1024 / dtSec : 0,
   };
+};
+
+/**
+ * Computes an accurate sync percentage for the Node & Network KPI card.
+ *
+ * `getblockchaininfo.verificationprogress` is an estimate derived from
+ * hardcoded `chainTxData` and can stall below 100% (e.g. 97.84%) even when the
+ * node has reached the tip (`blocks >= headers` and `initialblockdownload === false`).
+ */
+export const computeBlockchainSyncPct = (
+  blockchain: BlockchainStatsInfo | null | undefined
+): number => {
+  if (!blockchain) {
+    return 0;
+  }
+  const blocks = Number(blockchain.blocks ?? 0);
+  const headers = Number(blockchain.headers ?? 0);
+  const inIbd = blockchain.initialblockdownload === true;
+
+  if (headers > 0) {
+    if (blocks >= headers && !inIbd) {
+      return 100;
+    }
+    const heightPct = (blocks / headers) * 100;
+    if (Number.isFinite(heightPct)) {
+      if (blocks >= headers) {
+        return inIbd ? 99.99 : 100;
+      }
+      return Math.max(0, Math.min(99.99, heightPct));
+    }
+  }
+
+  const vp = Number(blockchain.verificationprogress ?? 0) * 100;
+  if (!Number.isFinite(vp) || vp <= 0) {
+    return 0;
+  }
+  return Math.min(100, vp);
 };
 
 /**
@@ -90,7 +153,7 @@ export const computePeerVersionBuckets = (
   }
   const counts = new Map<string, number>();
   for (const peer of peers) {
-    const label = (peer?.subver || '').trim() || 'unknown';
+    const label = formatNodeSubversion(peer?.subver);
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   const total = peers.length;

@@ -37,6 +37,15 @@ export interface DataTableColumn<T> {
   filterValue?: (row: T) => string | number;
 }
 
+export interface ServerPaginationConfig {
+  totalRows: number;
+  currentPage: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  rangeLabel?: string;
+}
+
 export interface DataTableProps<T> {
   data: T[];
   columns: DataTableColumn<T>[];
@@ -54,4 +63,5 @@ export interface DataTableProps<T> {
   searchPlaceholder?: string;
   renderExpandedRow?: (row: T) => React.ReactNode;
   testIdPrefix?: string;
+  serverPagination?: ServerPaginationConfig;
 }

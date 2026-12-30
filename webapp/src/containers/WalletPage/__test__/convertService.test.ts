@@ -90,6 +90,13 @@ describe('Convert service helpers', () => {
             },
           });
         }
+        case 'getaddressinfo':
+          return ok({
+            address: body.params?.[0],
+            ismine: true,
+            solvable: true,
+            iswatchonly: false,
+          });
         case 'utxostoaccount':
           return ok('a'.repeat(64));
         case 'accounttoutxos':
@@ -160,6 +167,52 @@ describe('Convert service helpers', () => {
     ).rejects.toThrow(/wallet address is required/i);
     expect(callsFor('getnewaddress')).toHaveLength(0);
     expect(callsFor('utxostoaccount')).toHaveLength(0);
+  });
+
+  it('convertUtxosToAccount skips unsolvable addresses and rejects explicit unsolvable target before utxostoaccount', async () => {
+    const origImpl = postMock.getMockImplementation()!;
+    postMock.mockImplementation((url: string, body: any) => {
+      if (body.method === 'listreceivedbyaddress') {
+        return Promise.resolve({
+          data: {
+            result: [
+              { address: 'dUnsolvableAddr', label: 'imp', amount: 0, confirmations: 1 },
+              { address: 'bcrt1qsolvable1', label: 'imp', amount: 0, confirmations: 1 },
+            ],
+            error: null,
+            id: body.id || '1',
+          },
+        });
+      }
+      if (body.method === 'getaddressinfo') {
+        const addr = body.params?.[0];
+        return Promise.resolve({
+          data: {
+            result: {
+              address: addr,
+              ismine: true,
+              solvable: addr !== 'dUnsolvableAddr',
+              iswatchonly: false,
+            },
+            error: null,
+            id: body.id || '1',
+          },
+        });
+      }
+      return origImpl(url, body);
+    });
+
+    const txid = await service.convertUtxosToAccount(new BigNumber('2'));
+    expect(txid).toBe('a'.repeat(64));
+    expect(callsFor('utxostoaccount')).toHaveLength(1);
+    expect(callsFor('utxostoaccount')[0][1].params).toEqual([
+      { bcrt1qsolvable1: '2.00000000@DFI' },
+    ]);
+
+    await expect(
+      service.convertUtxosToAccount(new BigNumber('2'), 'dUnsolvableAddr')
+    ).rejects.toThrow(/solvable=false/i);
+    expect(callsFor('utxostoaccount')).toHaveLength(1);
   });
 
   it('estimateConvertFee never calls getnewaddress even when no address exists', async () => {

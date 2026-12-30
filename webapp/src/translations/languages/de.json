@@ -51,6 +51,7 @@
       "createVault": "Vault erstellen",
       "refresh": "Aktualisieren",
       "cancel": "Abbrechen",
+      "close": "Schließen",
       "vaultId": "Vault-ID",
       "ownerAddress": "Besitzer-Adresse",
       "collateralRatio": "Besicherungsquote",
@@ -206,6 +207,7 @@
         "expiryOptional": "Ablauf (Blöcke, optional)",
         "txSubmitted": "Transaktion gesendet",
         "cancel": "Abbrechen",
+        "close": "Schließen",
         "previewDisabledBanner": "ICX ist in diesem Netzwerk derzeit deaktiviert. Du kannst hier alle Order-Einstellungen und die Preisvorschau testen, das Absenden ist jedoch gesperrt.",
         "offerTxPlaceholder": "Offer-TX-ID eingeben, um HTLCs zu laden...",
         "loadHtlcs": "HTLCs laden"
@@ -215,6 +217,7 @@
       "title": "Auktionen",
       "refresh": "Aktualisieren",
       "cancel": "Abbrechen",
+      "close": "Schließen",
       "vaultId": "Vault-ID",
       "inLiquidation": "In Liquidation",
       "penalty": "Strafe",
@@ -310,7 +313,7 @@
         "masternodesLabel": "Masternodes auswählen",
         "mintedCount": "%{count} gemintet",
         "noMintedBlocksBadge": "0 gemintete Blöcke",
-        "unmintedWarning": "Mindestens eine ausgewählte Masternode hat noch keinen Block gemintet; die Stimme kann gesendet werden, zählt aber erst als gültig, sobald mindestens ein Block gemintet wurde.",
+        "unmintedWarning": "Masternodes, die noch keinen Block gemintet haben, können noch nicht abstimmen. Die Node lehnt Stimmen ab, bis mindestens ein Block gemintet wurde.",
         "confirmSummary": "Bestätigen Sie die Stimmabgabe '%{decision}' für %{count} Masternode(s).",
         "voteSuccess": "Stimme erfolgreich gesendet (txid: %{txid}).",
         "voteFailure": "Stimmabgabe fehlgeschlagen: %{error}",
@@ -525,6 +528,8 @@
         "banned": "Banned"
       },
       "masterNodesList": {
+        "status": "Status",
+        "hash": "Masternode-ID",
         "ownerAddress": "Besitzer-Adresse",
         "operatorAddress": "Betreiber-Adresse",
         "registered": "Registriert",

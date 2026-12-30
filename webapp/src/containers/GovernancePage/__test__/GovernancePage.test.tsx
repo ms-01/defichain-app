@@ -20,6 +20,7 @@ import governanceReducer, {
 } from '../reducer';
 import { parseGovProposal } from '../service';
 import GovernancePage from '../index';
+import VoteConfirmModal from '../components/VoteConfirmModal';
 
 const makeProposal = (overrides: Record<string, any> = {}) =>
   parseGovProposal({
@@ -153,5 +154,60 @@ describe('GovernancePage', () => {
       []
     );
     expect(screen.getByText('Read Only Proposal')).toBeInTheDocument();
+  });
+
+  it('disables masternodes with 0 minted blocks in VoteConfirmModal and explains node rejection (Minor #1)', () => {
+    const cfp = makeProposal({
+      proposalId: '3'.repeat(64),
+      title: 'Minted Blocks Check',
+      status: 'Voting',
+    });
+    const store = makeStore({}, [], 'en');
+    render(
+      <Provider store={store}>
+        <VoteConfirmModal
+          isOpen={true}
+          proposal={cfp}
+          eligibleMasternodes={[
+            {
+              hash: 'a'.repeat(64),
+              ownerAuthAddress: 'dOwner1',
+              operatorAuthAddress: 'dOp1',
+              mintedBlocks: 0,
+              hasMintedBlocks: false,
+              state: 'ENABLED',
+            },
+            {
+              hash: 'b'.repeat(64),
+              ownerAuthAddress: 'dOwner2',
+              operatorAuthAddress: 'dOp2',
+              mintedBlocks: 5,
+              hasMintedBlocks: true,
+              state: 'ENABLED',
+            },
+          ]}
+          isSubmitting={false}
+          voteResults={[]}
+          voteError=''
+          onClose={() => {}}
+          onSubmitVote={() => {}}
+        />
+      </Provider>
+    );
+
+    const unmintedCheckbox = document.getElementById(
+      `gov-mn-${'a'.repeat(64)}`
+    ) as HTMLInputElement;
+    const mintedCheckbox = document.getElementById(
+      `gov-mn-${'b'.repeat(64)}`
+    ) as HTMLInputElement;
+
+    expect(unmintedCheckbox).not.toBeChecked();
+    expect(unmintedCheckbox).toBeDisabled();
+    expect(mintedCheckbox).toBeChecked();
+    expect(mintedCheckbox).not.toBeDisabled();
+    expect(screen.getByTestId('gov-unminted-warning')).toHaveTextContent(
+      /rejects votes until at least one block/i
+    );
   });
 });

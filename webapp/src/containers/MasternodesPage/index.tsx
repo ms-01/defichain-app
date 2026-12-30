@@ -286,8 +286,18 @@ const MasternodesPage: React.FunctionComponent = () => {
           )}
         />
       </Header>
-      <div className='content'>
-        <TabContent activeTab={activeTab}>
+      <div
+        className={classnames('content', {
+          'content-fill': activeTab === ALL,
+        })}
+      >
+        <TabContent
+          activeTab={activeTab}
+          className={classnames({
+            'd-flex flex-column flex-grow-1 min-h-0': activeTab === ALL,
+          })}
+          style={activeTab === ALL ? { minHeight: 0 } : undefined}
+        >
           <MineNodeList enabledMasternodes={enabledMasternodes} />
           <MasternodesList
             searchQuery={searchQuery}

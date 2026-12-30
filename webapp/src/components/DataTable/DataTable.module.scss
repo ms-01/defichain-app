@@ -67,6 +67,7 @@
   flex: 1 1 auto;
   min-height: 180px;
   overflow: auto;
+  position: relative;
   background-color: var(--bg-surface);
 }
 
@@ -74,6 +75,8 @@
   margin-bottom: 0 !important;
   font-size: 0.84rem;
   vertical-align: middle;
+  border-collapse: separate;
+  border-spacing: 0;
   background-color: var(--bg-surface) !important;
   color: var(--text-primary) !important;
   --bs-table-bg: var(--bg-surface);
@@ -84,7 +87,7 @@
 .table thead {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3;
 }
 
 .table thead tr:first-child th {

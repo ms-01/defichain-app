@@ -122,8 +122,10 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
     kind === 'takeLoan' ||
     kind === 'paybackLoan';
 
+  const hasSubmitted = Boolean(txId);
+
   const canSubmit = (() => {
-    if (isSubmitting) return false;
+    if (isSubmitting || hasSubmitted) return false;
     if (needsTokenAndAmount) {
       return Boolean(symbol && amount && Number(amount) > 0);
     }
@@ -138,7 +140,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || hasSubmitted) return;
     onSubmit({
       kind,
       vaultId: vault.vaultId,
@@ -186,7 +188,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
                   type='select'
                   value={symbol}
                   onChange={(e) => setSymbol(e.target.value)}
-                  disabled={isSubmitting || tokenOptions.length === 0}
+                  disabled={isSubmitting || hasSubmitted || tokenOptions.length === 0}
                   data-testid='vault-action-token'
                 >
                   {tokenOptions.map((opt) => (
@@ -210,7 +212,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
                     placeholder='0.00000000'
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || hasSubmitted}
                     data-testid='vault-action-amount'
                   />
                   {selectedOption?.max && (
@@ -219,7 +221,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
                       outline
                       type='button'
                       onClick={() => setAmount(selectedOption.max)}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || hasSubmitted}
                       data-testid='vault-action-max'
                     >
                       MAX
@@ -256,7 +258,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
                 type='text'
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || hasSubmitted}
                 data-testid='vault-action-address'
               />
             </FormGroup>
@@ -272,7 +274,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
                 type='select'
                 value={loanSchemeId}
                 onChange={(e) => setLoanSchemeId(e.target.value)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || hasSubmitted}
                 data-testid='vault-update-scheme'
               >
                 {loanSchemes.map((s) => (
@@ -291,27 +293,40 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
           )}
         </ModalBody>
         <ModalFooter>
-          <Button
-            color='secondary'
-            outline
-            type='button'
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
-            {I18n.t('containers.vaults.cancel')}
-          </Button>
-          <Button
-            color={kind === 'closeVault' ? 'danger' : 'primary'}
-            type='submit'
-            disabled={!canSubmit}
-            data-testid='vault-action-submit'
-          >
-            {isSubmitting ? (
-              <Spinner size='sm' />
-            ) : (
-              I18n.t(`containers.vaults.actions.${kind}`)
-            )}
-          </Button>
+          {hasSubmitted ? (
+            <Button
+              color='primary'
+              type='button'
+              onClick={onClose}
+              data-testid='vault-action-close'
+            >
+              {I18n.t('containers.vaults.close')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                color='secondary'
+                outline
+                type='button'
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                {I18n.t('containers.vaults.cancel')}
+              </Button>
+              <Button
+                color={kind === 'closeVault' ? 'danger' : 'primary'}
+                type='submit'
+                disabled={!canSubmit}
+                data-testid='vault-action-submit'
+              >
+                {isSubmitting ? (
+                  <Spinner size='sm' />
+                ) : (
+                  I18n.t(`containers.vaults.actions.${kind}`)
+                )}
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </Form>
     </Modal>

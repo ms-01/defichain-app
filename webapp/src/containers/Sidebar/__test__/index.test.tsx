@@ -51,13 +51,13 @@ describe('Sidebar version display', () => {
   it('displays both the app version and connected node version when available', () => {
     renderSidebar('4.2.5');
     expect(
-      screen.getByText(`App ${PACKAGE_VERSION} · Node 4.2.5`)
+      screen.getByText(`App v${PACKAGE_VERSION} · Node v4.2.5`)
     ).toBeInTheDocument();
   });
 
   it('displays only the app version when nodeVersion is empty', () => {
     renderSidebar('');
-    expect(screen.getByText(`App ${PACKAGE_VERSION}`)).toBeInTheDocument();
+    expect(screen.getByText(`App v${PACKAGE_VERSION}`)).toBeInTheDocument();
     expect(screen.queryByText(/Node /)).not.toBeInTheDocument();
   });
 });

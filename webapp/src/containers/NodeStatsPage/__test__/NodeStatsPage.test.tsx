@@ -138,14 +138,16 @@ describe('NodeStatsPage component', () => {
     expect(screen.getByTestId('kpi-peers')).toHaveTextContent('2');
     expect(screen.getByTestId('kpi-mempool')).toHaveTextContent('12 tx');
     expect(screen.getByTestId('peer-version-distribution')).toHaveTextContent(
-      '/DeFiChain:4.2.7/'
+      'v4.2.7'
     );
     expect(screen.getByTestId('peer-version-distribution')).toHaveTextContent(
-      '/DeFiChain:4.2.5/'
+      'v4.2.5'
     );
     expect(screen.getByTestId('active-peers-table')).toHaveTextContent(
       '10.0.0.1:8555'
     );
+    expect(screen.getByTestId('active-peers-table')).toHaveTextContent('v4.2.7');
+    expect(screen.getByTestId('active-peers-table')).toHaveTextContent('v4.2.5');
 
     // Switch to Recent Blocks tab and verify SVG charts render
     fireEvent.click(screen.getByTestId('nodestats-tab-blocks'));

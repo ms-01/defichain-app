@@ -4,6 +4,7 @@ import axios from 'axios';
 import { EXPLORER_TX_URL } from '@defi_types/settings';
 
 import * as log from './electronLogger';
+import { assertSolvableWalletAddress } from './walletAddress';
 import moment from 'moment';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
@@ -1407,6 +1408,7 @@ export const handleUtxoToAccountConversion = async (
   maxAmount: BigNumber
 ) => {
   const rpcClient = new RpcClient();
+  await assertSolvableWalletAddress(rpcClient, address);
   const dfiUtxos = await getDfiUTXOS();
   if (amount.gt(maxAmount.plus(dfiUtxos))) {
     throw new Error(`Insufficent DFI in account`);

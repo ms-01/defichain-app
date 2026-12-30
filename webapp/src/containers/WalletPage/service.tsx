@@ -56,6 +56,10 @@ import {
 import { IPCResponseModel } from '@defi_types/common';
 import { PaymentRequestModel } from '@defi_types/rpcConfig';
 import { readHiddenWalletAddresses } from './hiddenAddressStore';
+import {
+  assertSolvableWalletAddress,
+  filterSolvableAddresses,
+} from '../../utils/walletAddress';
 import lruCache from '../../utils/lruCache';
 import store from '../../app/rootStore';
 import { uid } from 'uid';
@@ -694,6 +698,7 @@ export const getMixWords = (mnemonicObject: any, randomWordObject: any) => {
 
 export const getListAccountHistory = async (query: {
   limit: number;
+  offset?: number;
   token: string;
   no_rewards?: boolean;
   cancelToken?: string;
@@ -713,6 +718,7 @@ export const getListAccountHistory = async (query: {
     rpcClient,
     {
       limit: query.limit,
+      offset: query.offset,
       token: query.token,
       no_rewards: query.no_rewards,
       blockHeight: query.blockHeight,
@@ -1112,14 +1118,17 @@ export const resolveExistingWalletAddress = async (
   try {
     const received = await rpcClient.getListreceivedAddress(0, true);
     if (Array.isArray(received)) {
-      const visible = received.find(
-        (item) =>
-          typeof item?.address === 'string' &&
-          item.address.trim() &&
-          !hiddenSet.has(item.address.trim())
+      const visibleCandidates = received
+        .map((item) =>
+          typeof item?.address === 'string' ? item.address.trim() : ''
+        )
+        .filter((addr) => addr && !hiddenSet.has(addr));
+      const solvable = await filterSolvableAddresses(
+        rpcClient,
+        visibleCandidates
       );
-      if (visible?.address) {
-        return visible.address.trim();
+      if (solvable.length > 0) {
+        return solvable[0];
       }
     }
   } catch {
@@ -1129,11 +1138,15 @@ export const resolveExistingWalletAddress = async (
   try {
     const accounts = await rpcClient.listMineAccountsBySymbol(100);
     if (Array.isArray(accounts)) {
-      const first = accounts.find(
-        (acc) => typeof acc?.owner === 'string' && acc.owner.trim()
+      const accountCandidates = accounts
+        .map((acc) => (typeof acc?.owner === 'string' ? acc.owner.trim() : ''))
+        .filter(Boolean);
+      const solvable = await filterSolvableAddresses(
+        rpcClient,
+        accountCandidates
       );
-      if (first?.owner) {
-        return first.owner.trim();
+      if (solvable.length > 0) {
+        return solvable[0];
       }
     }
   } catch {
@@ -1183,6 +1196,7 @@ export const convertUtxosToAccount = async (
       'A wallet address is required to convert UTXO DFI to Token DFI. Please create an address in Address Book or Receive first.'
     );
   }
+  await assertSolvableWalletAddress(rpcClient, toAddress);
   const txId = await rpcClient.utxosToAccount(
     toAddress,
     `${amount.toFixed(8)}@DFI`

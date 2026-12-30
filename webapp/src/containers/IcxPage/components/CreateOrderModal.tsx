@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Button,
@@ -48,14 +48,28 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
   const [orderPrice, setOrderPrice] = useState('');
   const [expiry, setExpiry] = useState('');
 
+  useEffect(() => {
+    if (isOpen) {
+      setDirection('INTERNAL');
+      setTokenSymbol(availableTokens[0] || 'DFI');
+      setOwnerAddress('');
+      setReceivePubkey('');
+      setAmountFrom('');
+      setOrderPrice('');
+      setExpiry('');
+    }
+  }, [isOpen, availableTokens]);
+
   const estimatedCounter = useMemo(
     () => computeEstimatedCounterAmount(amountFrom, orderPrice),
     [amountFrom, orderPrice]
   );
 
+  const hasSubmitted = Boolean(actionTxId);
   const canSubmit =
     icxEnabled &&
     !isSubmitting &&
+    !hasSubmitted &&
     ownerAddress.trim().length > 0 &&
     Number(amountFrom) > 0 &&
     Number(orderPrice) > 0 &&
@@ -63,7 +77,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!icxEnabled || !canSubmit) return;
+    if (!icxEnabled || !canSubmit || hasSubmitted) return;
     onSubmit({
       direction,
       tokenSymbol,
@@ -108,6 +122,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
                   type='button'
                   color={direction === 'INTERNAL' ? 'primary' : 'outline-secondary'}
                   onClick={() => setDirection('INTERNAL')}
+                  disabled={isSubmitting || hasSubmitted}
                   data-testid='icx-dir-internal'
                 >
                   DVM → BTC
@@ -116,6 +131,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
                   type='button'
                   color={direction === 'EXTERNAL' ? 'primary' : 'outline-secondary'}
                   onClick={() => setDirection('EXTERNAL')}
+                  disabled={isSubmitting || hasSubmitted}
                   data-testid='icx-dir-external'
                 >
                   BTC → DVM
@@ -133,6 +149,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
               type='select'
               value={tokenSymbol}
               onChange={(e) => setTokenSymbol(e.target.value)}
+              disabled={isSubmitting || hasSubmitted}
               data-testid='icx-token-select'
             >
               {availableTokens.map((sym) => (
@@ -153,6 +170,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
               value={ownerAddress}
               onChange={(e) => setOwnerAddress(e.target.value)}
               placeholder='df1q...'
+              disabled={isSubmitting || hasSubmitted}
               data-testid='icx-owner-address-input'
             />
           </FormGroup>
@@ -168,6 +186,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
                 value={receivePubkey}
                 onChange={(e) => setReceivePubkey(e.target.value)}
                 placeholder='02... / 03...'
+                disabled={isSubmitting || hasSubmitted}
                 data-testid='icx-receive-pubkey-input'
               />
             </FormGroup>
@@ -186,6 +205,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
               min='0'
               value={amountFrom}
               onChange={(e) => setAmountFrom(e.target.value)}
+              disabled={isSubmitting || hasSubmitted}
               data-testid='icx-amount-input'
             />
           </FormGroup>
@@ -201,6 +221,7 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
               min='0'
               value={orderPrice}
               onChange={(e) => setOrderPrice(e.target.value)}
+              disabled={isSubmitting || hasSubmitted}
               data-testid='icx-price-input'
             />
           </FormGroup>
@@ -223,22 +244,41 @@ const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
               min='1'
               value={expiry}
               onChange={(e) => setExpiry(e.target.value)}
+              disabled={isSubmitting || hasSubmitted}
               placeholder='2880'
             />
           </FormGroup>
         </ModalBody>
         <ModalFooter>
-          <Button color='secondary' type='button' onClick={onClose}>
-            {I18n.t('containers.icx.modals.cancel')}
-          </Button>
-          <Button
-            color='primary'
-            type='submit'
-            disabled={!canSubmit}
-            data-testid='icx-create-order-submit'
-          >
-            {I18n.t('containers.icx.createOrder')}
-          </Button>
+          {hasSubmitted ? (
+            <Button
+              color='primary'
+              type='button'
+              onClick={onClose}
+              data-testid='icx-create-order-close'
+            >
+              {I18n.t('containers.icx.modals.close')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                color='secondary'
+                type='button'
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                {I18n.t('containers.icx.modals.cancel')}
+              </Button>
+              <Button
+                color='primary'
+                type='submit'
+                disabled={!canSubmit}
+                data-testid='icx-create-order-submit'
+              >
+                {I18n.t('containers.icx.createOrder')}
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </Form>
     </Modal>

@@ -1,17 +1,20 @@
 import BigNumber from 'bignumber.js';
 import { LIST_ACCOUNTS_PAGE_SIZE } from '../constants';
+import lruCache from './lruCache';
 import { fetchAccountsDataWithPagination } from './utility';
 
 export const HISTORY_QUERY_CANCELLED_ERROR = 'Account history query cancelled';
 
-const LIST_WALLET_TXNS_BATCH_SIZE = 500;
-const LIST_WALLET_TXNS_MAX_SCAN = 5000;
+export const LIST_WALLET_TXNS_BATCH_SIZE = 1000;
+export const LIST_WALLET_TXNS_MAX_SCAN = 500000;
 
 export interface AccountHistoryQuery {
   blockHeight?: number;
   limit?: number;
+  offset?: number;
   no_rewards?: boolean;
   token: string;
+  maxWalletScan?: number;
 }
 
 export interface AccountHistoryRpcClient {
@@ -50,6 +53,7 @@ const pendingQueue: QueuedTask[] = [];
 const inFlightByKey = new Map<string, Promise<any>>();
 let activeTaskCount = 0;
 let shutdownRequested = false;
+let lastExternalScanTruncated = false;
 
 const createCancelledError = () => {
   const err: any = new Error(HISTORY_QUERY_CANCELLED_ERROR);
@@ -65,7 +69,11 @@ export const resetHistoryQueueForTests = () => {
   inFlightByKey.clear();
   activeTaskCount = 0;
   shutdownRequested = false;
+  lastExternalScanTruncated = false;
 };
+
+export const wasExternalSendScanTruncated = (): boolean =>
+  lastExternalScanTruncated;
 
 export const getHistoryQueueStats = () => ({
   active: activeTaskCount,
@@ -243,33 +251,72 @@ const baseHistoryItemKey = (item: any): string => {
     : String(item?.amounts ?? '');
   const voutKey =
     item?.vout !== undefined && item?.vout !== null ? `|vout:${item.vout}` : '';
+  const pendingKey = item?.isPending ? '|pending' : '';
   return `${item?.txid ?? ''}|${item?.owner ?? ''}|${item?.blockHeight ?? ''}|${
     item?.type ?? ''
-  }|${item?.txn ?? ''}|${amountsKey}${voutKey}`;
+  }|${item?.txn ?? ''}|${amountsKey}${voutKey}${pendingKey}`;
 };
 
+const compareHistoryItemsDesc = (a: any, b: any): number => {
+  const aPending = a?.isPending ? 1 : 0;
+  const bPending = b?.isPending ? 1 : 0;
+  if (aPending !== bPending) {
+    return bPending - aPending;
+  }
+  if (aPending && bPending) {
+    const timeDiff = Number(b?.blockTime ?? 0) - Number(a?.blockTime ?? 0);
+    if (timeDiff !== 0) return timeDiff;
+  }
+  const heightDiff = Number(b?.blockHeight ?? 0) - Number(a?.blockHeight ?? 0);
+  if (heightDiff !== 0) return heightDiff;
+  const txnDiff = Number(b?.txn ?? 0) - Number(a?.txn ?? 0);
+  if (txnDiff !== 0) return txnDiff;
+  const voutDiff = Number(b?.vout ?? 0) - Number(a?.vout ?? 0);
+  if (voutDiff !== 0) return voutDiff;
+  const txidDiff = String(b?.txid ?? '').localeCompare(String(a?.txid ?? ''));
+  if (txidDiff !== 0) return txidDiff;
+  const ownerDiff = String(a?.owner ?? '').localeCompare(String(b?.owner ?? ''));
+  if (ownerDiff !== 0) return ownerDiff;
+  return String(a?.type ?? '').localeCompare(String(b?.type ?? ''));
+};
+
+interface ExternalSendScanResult {
+  entries: any[];
+  bestBlockHeight: number | null;
+  truncated: boolean;
+}
+
 /**
- * Fetches confirmed outgoing UTXO payments to external (non-wallet) addresses
+ * Fetches outgoing UTXO payments (both confirmed and 0-confirmation pending)
+ * and addressless fee/burn outputs (such as masternode/vault creation fees)
  * using wallet-local `listtransactions`.
  *
- * Per-address `listaccounthistory <ownAddr>` only returns wallet `sent` rows
- * when `<ownAddr>` is the output destination, so payments sent to other
- * people's addresses are omitted by per-address queries. Augmenting with
- * wallet-local `listtransactions` restores those entries without triggering
- * an unbounded `listaccounthistory "mine"` scan.
+ * Scans through the full wallet transaction list in batches so wallets with
+ * >5,000 entries (e.g. masternode block rewards) never silently lose older
+ * outgoing payments. Results are cached per bestBlockHash and invalidated on
+ * wallet-mutating RPCs.
  */
 const fetchExternalOutgoingSends = async (
   rpcClient: AccountHistoryRpcClient,
   blockHash: string,
   ownedAddressSet: Set<string>,
   token: string,
-  isCancelled: () => boolean
-): Promise<any[]> => {
+  isCancelled: () => boolean,
+  maxScan: number = LIST_WALLET_TXNS_MAX_SCAN
+): Promise<ExternalSendScanResult> => {
   if (
     !isDfiTokenFilter(token) ||
     typeof rpcClient.listWalletTransactions !== 'function'
   ) {
-    return [];
+    return { entries: [], bestBlockHeight: null, truncated: false };
+  }
+
+  const ownedKey = Array.from(ownedAddressSet).sort().join(',');
+  const scanCacheKey = `history.externalOutgoingSends.${blockHash}.${ownedKey}.${maxScan}`;
+  const cached: ExternalSendScanResult | undefined = lruCache.get(scanCacheKey);
+  if (cached !== undefined) {
+    lastExternalScanTruncated = cached.truncated;
+    return cached;
   }
 
   let bestBlockHeight: number | null = null;
@@ -297,21 +344,21 @@ const fetchExternalOutgoingSends = async (
   }
 
   const results: any[] = [];
-  for (
-    let skip = 0;
-    skip < LIST_WALLET_TXNS_MAX_SCAN;
-    skip += LIST_WALLET_TXNS_BATCH_SIZE
-  ) {
+  let truncated = false;
+  let scanned = 0;
+
+  while (scanned < maxScan) {
     if (shutdownRequested || isCancelled()) {
       throw createCancelledError();
     }
 
+    const batchSize = Math.min(LIST_WALLET_TXNS_BATCH_SIZE, maxScan - scanned);
+    const skip = scanned;
     let batch: any[];
     try {
       batch = await enqueueHistoryRpc(
-        `listwallettransactions.${blockHash}.${LIST_WALLET_TXNS_BATCH_SIZE}.${skip}`,
-        () =>
-          rpcClient.listWalletTransactions!(LIST_WALLET_TXNS_BATCH_SIZE, skip),
+        `listwallettransactions.${blockHash}.${batchSize}.${skip}`,
+        () => rpcClient.listWalletTransactions!(batchSize, skip),
         isCancelled
       );
     } catch (err) {
@@ -329,15 +376,46 @@ const fetchExternalOutgoingSends = async (
       if (!tx || tx.category !== 'send' || tx.abandoned) {
         continue;
       }
+
+      const amountBn = new BigNumber(String(tx.amount ?? 0));
+      if (!amountBn.isFinite() || amountBn.abs().lte(0)) {
+        continue;
+      }
+
+      const confirmations = Number(tx.confirmations ?? 0);
+      if (!Number.isFinite(confirmations) || confirmations < 0) {
+        continue;
+      }
+
       const recipient =
         typeof tx.address === 'string' ? tx.address.trim() : '';
-      if (!recipient || ownedAddressSet.has(recipient)) {
+
+      // Confirmed sends to owned addresses are already returned by per-address
+      // listaccounthistory; skip them to avoid duplicates. Keep:
+      //  1) sends to external addresses,
+      //  2) non-zero addressless burn/fee outputs (e.g. 10 DFI masternode fee),
+      //  3) 0-confirmation pending sends (not yet in listaccounthistory).
+      if (confirmations > 0 && recipient && ownedAddressSet.has(recipient)) {
         continue;
       }
-      const confirmations = Number(tx.confirmations ?? 0);
-      if (!Number.isFinite(confirmations) || confirmations <= 0) {
+
+      if (confirmations === 0) {
+        results.push({
+          owner: recipient,
+          blockHeight: 0,
+          blockHash: '',
+          blockTime: tx.time ?? tx.timereceived ?? tx.blocktime ?? 0,
+          type: 'sent',
+          txn: 0,
+          txid: tx.txid ?? '',
+          vout: tx.vout,
+          confirmations: 0,
+          isPending: true,
+          amounts: [formatNegativeDfiAmount(tx.amount)],
+        });
         continue;
       }
+
       let blockHeight: number;
       if (typeof tx.blockheight === 'number' && tx.blockheight > 0) {
         blockHeight = tx.blockheight;
@@ -363,19 +441,34 @@ const fetchExternalOutgoingSends = async (
       });
     }
 
-    if (batch.length < LIST_WALLET_TXNS_BATCH_SIZE) {
+    scanned += batch.length;
+
+    if (batch.length < batchSize) {
       break;
+    }
+
+    if (scanned >= maxScan) {
+      truncated = true;
     }
   }
 
-  return results;
+  lastExternalScanTruncated = truncated;
+  const scanResult: ExternalSendScanResult = {
+    entries: results,
+    bestBlockHeight,
+    truncated,
+  };
+  if (blockHash !== 'unknown') {
+    lruCache.put(scanCacheKey, scanResult);
+  }
+  return scanResult;
 };
 
 /**
  * Queries account history serially for each owned address (single address
- * string per RPC call), augments with external outgoing UTXO sends from
- * `listtransactions`, and deduplicates/sorts the merged result without
- * collapsing multiple outputs of the same transaction.
+ * string per RPC call), augments with external/pending/fee outgoing UTXO sends
+ * from `listtransactions`, and deduplicates/sorts/slices the merged result
+ * without collapsing multiple outputs or dropping same-block rows across pages.
  */
 export const getMergedAccountHistory = async (
   rpcClient: AccountHistoryRpcClient,
@@ -399,6 +492,17 @@ export const getMergedAccountHistory = async (
     return [];
   }
 
+  const offset =
+    typeof query.offset === 'number' && query.offset > 0
+      ? Math.floor(query.offset)
+      : 0;
+  const pageLimit =
+    typeof query.limit === 'number' && query.limit > 0
+      ? Math.floor(query.limit)
+      : undefined;
+  const rpcFetchLimit =
+    pageLimit !== undefined ? offset + pageLimit : undefined;
+
   const blockHash = await getBestBlockHashSafe(rpcClient);
   const merged = new Map<string, any>();
 
@@ -409,13 +513,16 @@ export const getMergedAccountHistory = async (
 
     const key = `listaccounthistory.${blockHash}.${owner}.${
       query.blockHeight ?? ''
-    }.${query.limit ?? ''}.${Boolean(query.no_rewards)}.${query.token ?? ''}`;
+    }.${rpcFetchLimit ?? ''}.${Boolean(query.no_rewards)}.${query.token ?? ''}`;
 
     const rows = await enqueueHistoryRpc(
       key,
       () =>
         rpcClient.getListAccountHistory({
-          ...query,
+          blockHeight: query.blockHeight,
+          limit: rpcFetchLimit,
+          no_rewards: query.no_rewards,
+          token: query.token,
           owner,
         }),
       isCancelled
@@ -432,21 +539,27 @@ export const getMergedAccountHistory = async (
     }
   }
 
-  const externalSends = await fetchExternalOutgoingSends(
+  const externalScan = await fetchExternalOutgoingSends(
     rpcClient,
     blockHash,
     ownedAddressSet,
     query.token,
-    isCancelled
+    isCancelled,
+    query.maxWalletScan
   );
   const seenExternal = new Map<string, number>();
-  for (const row of externalSends) {
-    if (
-      typeof query.blockHeight === 'number' &&
-      query.blockHeight > 0 &&
-      row.blockHeight > query.blockHeight
-    ) {
-      continue;
+  for (const row of externalScan.entries) {
+    if (typeof query.blockHeight === 'number' && query.blockHeight > 0) {
+      if (row.isPending) {
+        if (
+          externalScan.bestBlockHeight !== null &&
+          query.blockHeight < externalScan.bestBlockHeight
+        ) {
+          continue;
+        }
+      } else if (row.blockHeight > query.blockHeight) {
+        continue;
+      }
     }
     const baseKey = baseHistoryItemKey(row);
     const occurrence = seenExternal.get(baseKey) ?? 0;
@@ -454,31 +567,29 @@ export const getMergedAccountHistory = async (
     merged.set(`${baseKey}#${occurrence}`, row);
   }
 
-  const sorted = Array.from(merged.values()).sort((a, b) => {
-    const heightDiff = Number(b?.blockHeight ?? 0) - Number(a?.blockHeight ?? 0);
-    if (heightDiff !== 0) return heightDiff;
-    const txnDiff = Number(b?.txn ?? 0) - Number(a?.txn ?? 0);
-    if (txnDiff !== 0) return txnDiff;
-    return Number(b?.vout ?? 0) - Number(a?.vout ?? 0);
-  });
+  const sorted = Array.from(merged.values()).sort(compareHistoryItemsDesc);
 
-  if (typeof query.limit === 'number' && query.limit > 0) {
-    return sorted.slice(0, query.limit);
+  if (pageLimit !== undefined) {
+    return sorted.slice(offset, offset + pageLimit);
+  }
+  if (offset > 0) {
+    return sorted.slice(offset);
   }
   return sorted;
 };
 
 /**
  * Queries account history count serially for each owned address (single
- * address string per RPC call), sums the counts, and adds external outgoing
- * UTXO sends when querying DFI / all tokens.
+ * address string per RPC call), sums the counts, and adds external/pending/fee
+ * outgoing UTXO sends when querying DFI / all tokens.
  */
 export const getMergedAccountHistoryCount = async (
   rpcClient: AccountHistoryRpcClient,
   no_rewards: boolean,
   token: string,
   ownedAddresses: string[],
-  isCancelled: () => boolean = () => false
+  isCancelled: () => boolean = () => false,
+  maxWalletScan?: number
 ): Promise<number> => {
   const uniqueAddresses = Array.from(
     new Set(
@@ -517,14 +628,15 @@ export const getMergedAccountHistoryCount = async (
     total += Number(count) || 0;
   }
 
-  const externalSends = await fetchExternalOutgoingSends(
+  const externalScan = await fetchExternalOutgoingSends(
     rpcClient,
     blockHash,
     ownedAddressSet,
     token,
-    isCancelled
+    isCancelled,
+    maxWalletScan
   );
-  total += externalSends.length;
+  total += externalScan.entries.length;
 
   return total;
 };

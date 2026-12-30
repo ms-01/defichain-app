@@ -17,6 +17,7 @@ import auctionsReducer, {
   fetchAuctionsFailure,
   fetchAuctionsSuccess,
   initialState as auctionsInitialState,
+  placeAuctionBidSuccess,
 } from '../reducer';
 import { parseAuctionHistoryItem, parseAuctionItem } from '../service';
 import AuctionsPage from '../index';
@@ -270,5 +271,45 @@ describe('AuctionsPage', () => {
     expect(
       screen.getByText('Aktuell gibt es keine laufenden Liquidationsauktionen.')
     ).toBeInTheDocument();
+  });
+
+  it('prevents double submission in BidAuctionModal once bidTxId is present (V1)', () => {
+    const vaultId = 'e'.repeat(64);
+    const auction = parseAuctionItem({
+      vaultId,
+      loanSchemeId: 'MIN150',
+      ownerAddress: 'dOwner',
+      state: 'inLiquidation',
+      liquidationHeight: 2050,
+      batchCount: 1,
+      liquidationPenalty: 5,
+      batches: [
+        {
+          index: 0,
+          collaterals: ['100.00000000@DFI'],
+          loan: '200.00000000@DUSD',
+        },
+      ],
+    });
+
+    const { store } = renderPage({
+      auctions: [auction],
+      currentBlockHeight: 2000,
+      tokenBalances: { DUSD: '500.00000000' },
+    });
+
+    fireEvent.click(screen.getByTestId(`auction-bid-btn-${vaultId}-0`));
+    expect(screen.getByTestId('auction-bid-submit')).not.toBeDisabled();
+
+    act(() => {
+      store.dispatch(placeAuctionBidSuccess('tx-bid-1'));
+    });
+
+    expect(screen.getByTestId('auction-bid-success')).toHaveTextContent(
+      'tx-bid-1'
+    );
+    expect(screen.queryByTestId('auction-bid-submit')).not.toBeInTheDocument();
+    expect(screen.getByTestId('auction-bid-close')).toBeInTheDocument();
+    expect(screen.getByTestId('auction-bid-amount')).toBeDisabled();
   });
 });

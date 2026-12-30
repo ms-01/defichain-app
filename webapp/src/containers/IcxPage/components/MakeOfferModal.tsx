@@ -44,16 +44,18 @@ const MakeOfferModal: React.FC<MakeOfferModalProps> = ({
   }, [order]);
 
   const needsPubkey = order?.type === 'EXTERNAL';
+  const hasSubmitted = Boolean(actionTxId);
   const canSubmit =
     Boolean(order) &&
     !isSubmitting &&
+    !hasSubmitted &&
     ownerAddress.trim().length > 0 &&
     Number(amount) > 0 &&
     (!needsPubkey || receivePubkey.trim().length > 0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!order || !canSubmit) return;
+    if (!order || !canSubmit || hasSubmitted) return;
     onSubmit({
       orderTx: order.txId,
       amount: amount.trim(),
@@ -90,6 +92,7 @@ const MakeOfferModal: React.FC<MakeOfferModalProps> = ({
               type='text'
               value={ownerAddress}
               onChange={(e) => setOwnerAddress(e.target.value)}
+              disabled={isSubmitting || hasSubmitted}
               placeholder='df1q...'
             />
           </FormGroup>
@@ -104,6 +107,7 @@ const MakeOfferModal: React.FC<MakeOfferModalProps> = ({
               min='0'
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              disabled={isSubmitting || hasSubmitted}
             />
           </FormGroup>
           {needsPubkey && (
@@ -116,18 +120,42 @@ const MakeOfferModal: React.FC<MakeOfferModalProps> = ({
                 type='text'
                 value={receivePubkey}
                 onChange={(e) => setReceivePubkey(e.target.value)}
+                disabled={isSubmitting || hasSubmitted}
                 placeholder='02... / 03...'
               />
             </FormGroup>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color='secondary' type='button' onClick={onClose}>
-            {I18n.t('containers.icx.modals.cancel')}
-          </Button>
-          <Button color='primary' type='submit' disabled={!canSubmit}>
-            {I18n.t('containers.icx.makeOffer')}
-          </Button>
+          {hasSubmitted ? (
+            <Button
+              color='primary'
+              type='button'
+              onClick={onClose}
+              data-testid='icx-make-offer-close'
+            >
+              {I18n.t('containers.icx.modals.close')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                color='secondary'
+                type='button'
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                {I18n.t('containers.icx.modals.cancel')}
+              </Button>
+              <Button
+                color='primary'
+                type='submit'
+                disabled={!canSubmit}
+                data-testid='icx-make-offer-submit'
+              >
+                {I18n.t('containers.icx.makeOffer')}
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </Form>
     </Modal>

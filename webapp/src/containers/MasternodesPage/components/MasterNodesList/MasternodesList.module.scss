@@ -40,3 +40,28 @@
   height: 24px;
   color: $secondary;
 }
+
+.tabPaneFill {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  &:global(.active) {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+.mono {
+  font-family: monospace;
+  font-size: 0.82rem;
+}
+
+.address {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
