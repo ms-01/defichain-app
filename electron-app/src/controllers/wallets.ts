@@ -124,6 +124,16 @@ export const writeToConfigFile = (
     if (!data[sectionKey] || typeof data[sectionKey] !== 'object') {
       data[sectionKey] = {};
     }
+    if (sectionKey === REGTEST_SECTION_ALIAS || sectionKey === NetworkTypes.TEST) {
+      for (const netOnlyKey of ['rpcbind', 'rpcport', 'addnode', 'masternode_operator']) {
+        if (data[netOnlyKey] !== undefined) {
+          if (data[sectionKey][netOnlyKey] === undefined) {
+            data[sectionKey][netOnlyKey] = data[netOnlyKey];
+          }
+          delete data[netOnlyKey];
+        }
+      }
+    }
     if (parsedPath != null) {
       data[sectionKey].wallet = parsedPath.base;
       data[sectionKey].walletdir = parsedPath.dir;
