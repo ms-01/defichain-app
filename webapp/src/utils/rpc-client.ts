@@ -461,6 +461,27 @@ export default class RpcClient {
     return result;
   };
 
+  listWalletTransactions = async (
+    count = 500,
+    skip = 0
+  ): Promise<any[]> => {
+    const bestBlockHash = await this.getBestBlockHash();
+    const cacheKey = `rpc.listWalletTransactions.${bestBlockHash}.${count}.${skip}`;
+    const result = lruCache.get(cacheKey);
+    if (result === undefined) {
+      const { data } = await this.call('/', methodNames.LIST_TRANSACTIONS, [
+        '*',
+        count,
+        skip,
+        false,
+      ]);
+      const entries = Array.isArray(data?.result) ? data.result : [];
+      lruCache.put(cacheKey, entries);
+      return entries;
+    }
+    return result;
+  };
+
   listUnspent = async (
     maximumAmount: BigNumber,
     maximumCount?: BigNumber
