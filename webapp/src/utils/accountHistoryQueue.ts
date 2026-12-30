@@ -67,9 +67,14 @@ export const getHistoryQueueStats = () => ({
   shutdownRequested,
 });
 
+export const resetHistoryShutdownState = () => {
+  shutdownRequested = false;
+};
+
 /**
  * Cancels all queued (not-yet-dispatched) account history RPC requests and
- * prevents new requests from being dispatched once shutdown has started.
+ * optionally prevents new requests from being dispatched once app shutdown
+ * has started.
  */
 export const cancelPendingHistoryQueries = (markShutdown = true) => {
   if (markShutdown) {

@@ -8,6 +8,7 @@ import {
   getMergedAccountHistoryCount,
   isHistoryCancelledError,
   resetHistoryQueueForTests,
+  resetHistoryShutdownState,
   AccountHistoryRpcClient,
 } from '../accountHistoryQueue';
 
@@ -84,6 +85,23 @@ describe('accountHistoryQueue', () => {
     expect(thirdFn).not.toHaveBeenCalled();
 
     await expect(first).resolves.toBe('first');
+  });
+
+  it('allows new queries after cancelPendingHistoryQueries(false) and after resetHistoryShutdownState()', async () => {
+    cancelPendingHistoryQueries(false);
+    expect(getHistoryQueueStats().shutdownRequested).toBe(false);
+    await expect(
+      enqueueHistoryRpc('restart-ok', async () => 'restarted')
+    ).resolves.toBe('restarted');
+
+    cancelPendingHistoryQueries(true);
+    expect(getHistoryQueueStats().shutdownRequested).toBe(true);
+
+    resetHistoryShutdownState();
+    expect(getHistoryQueueStats().shutdownRequested).toBe(false);
+    await expect(
+      enqueueHistoryRpc('after-reset', async () => 'recovered')
+    ).resolves.toBe('recovered');
   });
 
   it('returns empty array and zero count immediately for empty wallet without calling history RPCs', async () => {

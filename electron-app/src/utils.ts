@@ -131,6 +131,8 @@ export const formatRPCAuth = (rpcuser: string, rpcpassword: string) => {
   return `${rpcuser}:${salt}$${hash}`;
 };
 
+export { isProcessAlive } from './utils/processAlive';
+
 export const getProcesses = (args: any): Promise<any> => {
   return new Promise((resolve, reject) => {
     ps.lookup(args, (err: any, result: unknown) => {
