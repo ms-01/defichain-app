@@ -5,7 +5,7 @@ import * as net from 'net';
 import * as path from 'path';
 import { spawn } from 'child_process';
 import {
-  APP_DIR,
+  BASE_FILE_PATH,
   NODE_FILE_NAME,
   NODE_FILE_PATH,
   NODE_LOG_FILE_NAME,
@@ -51,6 +51,7 @@ import {
 import { CONFIG_ENABLED, RPCConfigItem } from '../../../typings/rpcConfig';
 import { isCompatibleNodeVersion } from '../utils/nodeVersion';
 import { REGTEST_SECTION_ALIAS } from '../configFormat';
+import { resolveNodeLogDir } from '../utils/nodeLogDir';
 
 export { isCompatibleNodeVersion };
 
@@ -480,6 +481,14 @@ export default class DefiProcessManager {
     }
   }
 
+  static getNodeLogDir(): string {
+    try {
+      return resolveNodeLogDir(BASE_FILE_PATH, this.getConfiguration());
+    } catch {
+      return BASE_FILE_PATH;
+    }
+  }
+
   static startStartupProgressMonitor(event?: Electron.IpcMainEvent) {
     this.stopStartupProgressMonitor();
     if (!event?.sender) return;
@@ -490,7 +499,7 @@ export default class DefiProcessManager {
         this.stopStartupProgressMonitor();
         return;
       }
-      const status = readStartupProgress(APP_DIR);
+      const status = readStartupProgress(this.getNodeLogDir());
       const serialized = JSON.stringify(status);
       if (serialized !== lastPayload && Object.keys(status).length > 0) {
         lastPayload = serialized;
@@ -904,7 +913,7 @@ export default class DefiProcessManager {
           this.isStartedNode = false;
         }
         this.logger(`Node is closed with code ${code}`, METHOD_NAME, false);
-        const debugLogErr = readLastDebugLogError(APP_DIR);
+        const debugLogErr = readLastDebugLogError(this.getNodeLogDir());
         const shouldReport = code !== 0 || Boolean(debugLogErr && !nodeStarted);
         if (shouldReport && event) {
           const raw = lastStderrMessage || debugLogErr;
@@ -1036,7 +1045,7 @@ export default class DefiProcessManager {
               });
             } catch (err: any) {
               const now = Date.now();
-              const progress = readShutdownProgress(APP_DIR);
+              const progress = readShutdownProgress(this.getNodeLogDir());
               if (err?.code === -28) {
                 const detail = err.message || progress.detail || 'Loading block index...';
                 if (

@@ -25,6 +25,21 @@ import {
 import * as log from '../utils/electronLogger';
 import { I18n } from '../utils/i18n';
 import { triggerNodeShutdown } from '../worker/queue';
+import store from './rootStore';
+
+let isUserInitiatedUpdateDownload = false;
+
+export const shouldDisplayUpdateErrorModal = (params: {
+  isRunning: boolean;
+  isAppClosing: boolean;
+  isUpdateStarted: boolean;
+  isUserInitiatedDownload: boolean;
+}): boolean => {
+  if (!params.isRunning || params.isAppClosing) {
+    return false;
+  }
+  return params.isUpdateStarted || params.isUserInitiatedDownload;
+};
 
 const initUpdateAppIpcRenderers = () => {
   const ipcRenderer = ipcRendererFunc();
@@ -38,11 +53,27 @@ const initUpdateAppIpcRenderers = () => {
   });
 
   ipcRenderer.on(UPDATE_PROGRESS_COMPLETED, async (event: any) => {
+    isUserInitiatedUpdateDownload = false;
     updateComplete();
   });
 
   ipcRenderer.on(UPDATE_PROGRESS_FAILURE, async (event: any, args: any) => {
     log.error(args, 'Update failed');
+    const state = store.getState();
+    const showModal = shouldDisplayUpdateErrorModal({
+      isRunning: Boolean(state?.app?.isRunning),
+      isAppClosing: Boolean(state?.app?.isAppClosing),
+      isUpdateStarted: Boolean(state?.popover?.isUpdateStarted),
+      isUserInitiatedDownload: isUserInitiatedUpdateDownload,
+    });
+    isUserInitiatedUpdateDownload = false;
+    if (!showModal) {
+      log.info(
+        'Suppressing update error dialog during startup or background update check',
+        'Update failed'
+      );
+      return;
+    }
     handleUpdateError(I18n.t('general.updateFailed'));
   });
 };
@@ -61,6 +92,7 @@ export const sendUpdateResponse = async () => {
 
 export const showAvailableUpdateResponse = () => {
   if (isElectron()) {
+    isUserInitiatedUpdateDownload = true;
     const ipcRenderer = ipcRendererFunc();
     ipcRenderer.send(START_DOWNLOAD_UPDATE);
   }

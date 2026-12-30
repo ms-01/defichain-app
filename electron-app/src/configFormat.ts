@@ -2,6 +2,19 @@ import { ADDNODE, MASTERNODE_OPERATOR } from '../../typings/rpcConfig';
 
 export const REGTEST_SECTION_ALIAS = '__defi_section_regtest__';
 
+/**
+ * Maps a network name ("main", "test"/"testnet", "regtest") to the parsed INI
+ * object key used for its section in defi.conf. Regtest sections are stored
+ * under REGTEST_SECTION_ALIAS so they never collide with top-level `regtest=1`.
+ */
+export const getConfigSectionKey = (network?: string): string => {
+  if (!network) return 'main';
+  const normalized = network.toLowerCase();
+  if (normalized === 'regtest') return REGTEST_SECTION_ALIAS;
+  if (normalized === 'testnet' || normalized === 'test') return 'test';
+  return normalized;
+};
+
 const REGTEST_SECTION_HEADER_RE = /^([ \t]*)\[regtest\]([ \t]*\r?)$/gim;
 const REGTEST_ALIAS_HEADER_RE = new RegExp(
   `^([ \\t]*)\\[${REGTEST_SECTION_ALIAS}\\]([ \\t]*\\r?)$`,
