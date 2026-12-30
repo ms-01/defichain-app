@@ -7,10 +7,12 @@ import {
   writeFile,
   getRpcAuth,
   createDir,
+  formatConfigFileRead,
   formatConfigFileWrite,
   formatRPCAuth,
   getPlatform,
 } from '../utils';
+import { REGTEST_SECTION_ALIAS } from '../configFormat';
 import {
   APP_DIR,
   CONFIG_FILE_NAME,
@@ -74,7 +76,7 @@ export default class UiConfig {
 
   getExistingConfig(path: string): RPCConfigItem {
     const fileData = getFileData(path);
-    const configData = ini.parse(fileData) as RPCConfigItem;
+    const configData = ini.parse(formatConfigFileRead(fileData)) as RPCConfigItem;
     // check for required data in default config
     const missing = (['rpcauth', 'rpcuser', 'rpcpassword'] as const).filter(
       (key) => !configData[key]
@@ -138,6 +140,36 @@ export default class UiConfig {
         remapConfigIfExisting(uiConfigData[n], existingConfigData, 'gen');
       }
     });
+
+    const isRegtestEnabled =
+      uiConfigData.regtest === '1' ||
+      uiConfigData.regtest === true ||
+      uiConfigData.regtest === 1;
+    if (isRegtestEnabled || uiConfigData[REGTEST_SECTION_ALIAS]) {
+      const regtestSection =
+        uiConfigData[REGTEST_SECTION_ALIAS] &&
+        typeof uiConfigData[REGTEST_SECTION_ALIAS] === 'object'
+          ? uiConfigData[REGTEST_SECTION_ALIAS]
+          : {};
+      regtestSection.rpcbind =
+        regtestSection.rpcbind ??
+        existingConfigData.rpcbind ??
+        DEFAULT_RPC_BIND;
+      regtestSection.rpcport =
+        regtestSection.rpcport ??
+        existingConfigData.rpcport ??
+        '19554';
+      remapConfigIfExisting(regtestSection, existingConfigData, 'addnode');
+      remapConfigIfExisting(
+        regtestSection,
+        existingConfigData,
+        'masternode_operator'
+      );
+      remapConfigIfExisting(regtestSection, existingConfigData, 'spv');
+      remapConfigIfExisting(regtestSection, existingConfigData, 'gen');
+      uiConfigData[REGTEST_SECTION_ALIAS] = regtestSection;
+    }
+
     const defaultConfigData = ini.encode(uiConfigData);
     const newData = formatConfigFileWrite(defaultConfigData);
     writeFile(CONFIG_FILE_NAME, newData);
