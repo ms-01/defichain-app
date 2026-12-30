@@ -1,7 +1,7 @@
 {
   "name": "defi-wallet",
   "desktopName": "DeFi Wallet",
-  "version": "4.2.7-beta13",
+  "version": "4.2.7-beta.14",
   "description": "DeFi Wallet",
   "main": "./electron-app/build/electron-app/index.js",
   "author": {
@@ -109,19 +109,25 @@
       {
         "from": "./webapp/build/release/",
         "to": "./webapp",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "extraResources": [
       {
         "from": "./bin",
         "to": "./bin",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       },
       {
         "from": "./DO_NOT_SAVE_WALLETS_HERE",
         "to": "../DO_NOT_SAVE_WALLETS_HERE",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "icon": "electron-app/assets/icon/icon-512.png",
@@ -143,7 +149,9 @@
     },
     "linux": {
       "icon": "electron-app/assets/icon/linux/512x512.png",
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "syncDesktopName": true
     },
     "appImage": {
@@ -153,7 +161,9 @@
       "target": "NSIS",
       "artifactName": "DeFi-Wallet-Setup-${version}.${ext}",
       "signtoolOptions": {
-        "signingHashAlgorithms": ["sha256"],
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
         "rfc3161TimeStampServer": "http://timestamp.digicert.com"
       }
     },
@@ -162,7 +172,11 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["x64", "arm64", "universal"]
+          "arch": [
+            "x64",
+            "arm64",
+            "universal"
+          ]
         }
       ],
       "mergeASARs": true,
