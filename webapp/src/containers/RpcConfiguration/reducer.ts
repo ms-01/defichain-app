@@ -20,12 +20,24 @@ export const initialState: AppState = {
   stats: {}
 };
 
+const REGTEST_SECTION_ALIAS = '__defi_section_regtest__';
+
 const updateConfiguration = (state, config) => {
   state.rpcConfig = {
     ...config,
   };
-  const { testnet } = state.rpcConfig;
-  state.activeNetwork = testnet === CONFIG_ENABLED ? TEST : MAIN;
+  const { testnet, regtest } = state.rpcConfig;
+  const isRegtest =
+    regtest === CONFIG_ENABLED || regtest === true || regtest === 1;
+  if (
+    isRegtest &&
+    state.rpcConfig[REGTEST_SECTION_ALIAS] &&
+    typeof state.rpcConfig[REGTEST_SECTION_ALIAS] === 'object'
+  ) {
+    state.activeNetwork = REGTEST_SECTION_ALIAS;
+  } else {
+    state.activeNetwork = testnet === CONFIG_ENABLED ? TEST : MAIN;
+  }
 };
 
 const configSlice = createSlice({

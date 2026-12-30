@@ -572,4 +572,90 @@ describe('VaultsPage service', () => {
       )
     ).rejects.toThrow(/Loan scheme is required/i);
   });
+
+  it('filters out unsolvable addresses (ismine:true, solvable:false) from vault creation options and blocks utxostoaccount on them', async () => {
+    const rpcWithAddrInfo = {
+      ...mockRpc,
+      getaddressInfo: vi.fn(async (addr: string) => {
+        if (addr === 'dUnsolvableP2PKH') {
+          return { ismine: true, solvable: false, iswatchonly: false };
+        }
+        return { ismine: true, solvable: true, iswatchonly: false };
+      }),
+    };
+    rpcWithAddrInfo.getListreceivedAddress.mockResolvedValue([
+      { address: 'dUnsolvableP2PKH', label: 'imported', amount: 0 },
+      { address: 'dSolvableBech32', label: 'imported', amount: 0 },
+    ]);
+    rpcWithAddrInfo.listMineAccountsBySymbol.mockResolvedValue([]);
+    rpcWithAddrInfo.listVaults.mockResolvedValue([]);
+    rpcWithAddrInfo.listLoanSchemes.mockResolvedValue([
+      { id: 'MIN150', mincolratio: 150, interestrate: 5, default: true },
+    ]);
+    rpcWithAddrInfo.listCollateralTokens.mockResolvedValue([]);
+    rpcWithAddrInfo.listLoanTokens.mockResolvedValue([]);
+
+    // 1. handleFetchVaultsData only offers solvable addresses for CreateVaultModal
+    const data = await handleFetchVaultsData(rpcWithAddrInfo as any);
+    expect(data.walletAddresses).toEqual(['dSolvableBech32']);
+
+    // 2. handleCreateVault rejects unsolvable ownerAddress before calling createVault
+    await expect(
+      handleCreateVault(
+        { ownerAddress: 'dUnsolvableP2PKH', loanSchemeId: 'MIN150' },
+        rpcWithAddrInfo as any
+      )
+    ).rejects.toThrow(/solvable=false/i);
+    expect(rpcWithAddrInfo.createVault).not.toHaveBeenCalled();
+
+    // 3. Deposit auto-selection skips unsolvable account and picks solvable address
+    rpcWithAddrInfo.listMineAccountsBySymbol.mockResolvedValue([
+      { owner: 'dUnsolvableP2PKH', amount: '50.00000000@DFI' },
+      { owner: 'dSolvableBech32', amount: '5.00000000@DFI' },
+    ]);
+    mockUtxoToAccount.mockResolvedValue('txConvertSolvable');
+    rpcWithAddrInfo.depositToVault.mockResolvedValue('txDepositSolvable');
+
+    const depositTx = await handleExecuteVaultAction(
+      {
+        kind: 'deposit',
+        vaultId: 'v1',
+        symbol: 'DFI',
+        amount: '20',
+      },
+      rpcWithAddrInfo as any,
+      { handleUtxoToAccountConversion: mockUtxoToAccount }
+    );
+    expect(depositTx).toBe('txDepositSolvable');
+    expect(mockUtxoToAccount).toHaveBeenCalledWith(
+      '0',
+      'dSolvableBech32',
+      expect.anything(),
+      expect.anything()
+    );
+    expect(rpcWithAddrInfo.depositToVault).toHaveBeenCalledWith(
+      'v1',
+      'dSolvableBech32',
+      '20@DFI'
+    );
+
+    // 4. Explicit unsolvable address fails BEFORE calling utxostoaccount (DFI never stranded)
+    mockUtxoToAccount.mockClear();
+    rpcWithAddrInfo.depositToVault.mockClear();
+    await expect(
+      handleExecuteVaultAction(
+        {
+          kind: 'deposit',
+          vaultId: 'v1',
+          symbol: 'DFI',
+          amount: '10',
+          address: 'dUnsolvableP2PKH',
+        },
+        rpcWithAddrInfo as any,
+        { handleUtxoToAccountConversion: mockUtxoToAccount }
+      )
+    ).rejects.toThrow(/solvable=false/i);
+    expect(mockUtxoToAccount).not.toHaveBeenCalled();
+    expect(rpcWithAddrInfo.depositToVault).not.toHaveBeenCalled();
+  });
 });

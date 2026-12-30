@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import axios from 'axios';
-import RpcClient from '../rpc-client';
+import RpcClient, { invalidateWalletCaches } from '../rpc-client';
 import lruCache from '../lruCache';
 import {
   cancelPendingHistoryQueries,
@@ -12,6 +12,7 @@ import {
   isHistoryCancelledError,
   resetHistoryQueueForTests,
   resetHistoryShutdownState,
+  wasExternalSendScanTruncated,
   AccountHistoryRpcClient,
 } from '../accountHistoryQueue';
 
@@ -294,14 +295,24 @@ describe('accountHistoryQueue', () => {
           blocktime: 1700000100,
           txid: 'tx-self-send',
         },
-        // Unconfirmed external send (confirmations = 0 -> skipped)
+        // Unconfirmed external send (confirmations = 0 -> included as pending at top)
         {
           address: 'ext-addr-unconf',
           category: 'send',
           amount: -2,
           vout: 0,
           confirmations: 0,
+          time: 1700000300,
           txid: 'tx-unconf',
+        },
+        // Conflicted send (confirmations < 0 -> skipped)
+        {
+          address: 'ext-addr-conflict',
+          category: 'send',
+          amount: -4,
+          vout: 0,
+          confirmations: -1,
+          txid: 'tx-conflict',
         },
         // Abandoned external send (skipped)
         {
@@ -340,9 +351,22 @@ describe('accountHistoryQueue', () => {
       ['own-addr-1']
     );
 
-    expect(count).toBe(2);
-    expect(history).toHaveLength(2);
+    expect(count).toBe(3);
+    expect(history).toHaveLength(3);
     expect(history[0]).toEqual({
+      owner: 'ext-addr-unconf',
+      blockHeight: 0,
+      blockHash: '',
+      blockTime: 1700000300,
+      type: 'sent',
+      txn: 0,
+      txid: 'tx-unconf',
+      vout: 0,
+      confirmations: 0,
+      isPending: true,
+      amounts: ['-2.00000000@DFI'],
+    });
+    expect(history[1]).toEqual({
       owner: 'ext-addr-1',
       blockHeight: 199,
       blockHash: 'hash-199',
@@ -353,7 +377,7 @@ describe('accountHistoryQueue', () => {
       vout: 0,
       amounts: ['-5.25000000@DFI'],
     });
-    expect(history[1].txid).toBe('tx-self-send');
+    expect(history[2].txid).toBe('tx-self-send');
   });
 
   it('respects token filter (non-DFI skips listtransactions) and blockHeight pagination for external sends', async () => {
@@ -557,5 +581,260 @@ describe('accountHistoryQueue', () => {
     expect(history[0].blockHeight).toBe(500);
     expect(history[0].amounts).toEqual(['-0.00000001@DFI']);
     expect(history[0].type).toBe('sent');
+  });
+
+  it('scans past 5,000 wallet entries so older external sends are not lost behind masternode rewards (H1)', async () => {
+    const totalEntries = 5204;
+    const allWalletTxns: any[] = [];
+    // 5,201 masternode reward entries first (newest), then 3 older external sends
+    for (let i = 0; i < totalEntries - 3; i++) {
+      allWalletTxns.push({
+        address: 'own-mn-addr',
+        category: 'generate',
+        amount: 50,
+        vout: 0,
+        confirmations: i + 1,
+        blockhash: `h-mn-${i}`,
+        blockindex: 0,
+        blocktime: 1700100000 - i * 30,
+        txid: `tx-mn-${i}`,
+      });
+    }
+    for (let i = 0; i < 3; i++) {
+      allWalletTxns.push({
+        address: `ext-old-${i}`,
+        category: 'send',
+        amount: -(1 + i),
+        vout: 0,
+        confirmations: totalEntries - 2 + i,
+        blockhash: `h-ext-${i}`,
+        blockindex: 1,
+        blocktime: 1700000000 - i * 60,
+        txid: `tx-old-ext-${i}`,
+      });
+    }
+
+    const rpcClient: AccountHistoryRpcClient = {
+      getBestBlockHash: vi.fn(async () => 'tip-5204'),
+      getLatestSyncedBlock: vi.fn(async () => 10000),
+      getListAccountHistory: vi.fn(async () => []),
+      accountHistoryCount: vi.fn(async () => '0'),
+      listWalletTransactions: vi.fn(async (count: number, skip: number) =>
+        allWalletTxns.slice(skip, skip + count)
+      ),
+    };
+
+    const history = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 100, no_rewards: true, token: 'DFI' },
+      ['own-mn-addr']
+    );
+    const count = await getMergedAccountHistoryCount(
+      rpcClient,
+      true,
+      'DFI',
+      ['own-mn-addr']
+    );
+
+    expect(wasExternalSendScanTruncated()).toBe(false);
+    expect(count).toBe(3);
+    expect(history.map((h) => h.txid)).toEqual([
+      'tx-old-ext-0',
+      'tx-old-ext-1',
+      'tx-old-ext-2',
+    ]);
+  });
+
+  it('paginates with offset across same-block entries without dropping or duplicating rows (H2)', async () => {
+    // 23 total entries in descending (blockHeight, txn) order as returned by defid:
+    // 8 at height 600, 10 at height 500 (split across page 1 and page 2!), 5 at height 400
+    const rows: any[] = [];
+    for (let i = 0; i < 8; i++) {
+      rows.push({
+        txid: `tx-600-${i}`,
+        owner: 'own-addr',
+        blockHeight: 600,
+        txn: 8 - i,
+        type: 'receive',
+        amounts: ['1.00000000@DFI'],
+      });
+    }
+    for (let i = 0; i < 10; i++) {
+      rows.push({
+        txid: `tx-500-${i}`,
+        owner: 'own-addr',
+        blockHeight: 500,
+        txn: 10 - i,
+        type: 'receive',
+        amounts: ['2.00000000@DFI'],
+      });
+    }
+    for (let i = 0; i < 5; i++) {
+      rows.push({
+        txid: `tx-400-${i}`,
+        owner: 'own-addr',
+        blockHeight: 400,
+        txn: 5 - i,
+        type: 'receive',
+        amounts: ['3.00000000@DFI'],
+      });
+    }
+
+    const rpcClient: AccountHistoryRpcClient = {
+      getBestBlockHash: vi.fn(async () => 'tip-paging'),
+      getListAccountHistory: vi.fn(async ({ limit }) =>
+        rows.slice(0, limit ?? rows.length)
+      ),
+      accountHistoryCount: vi.fn(async () => String(rows.length)),
+    };
+
+    const page1 = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, offset: 0, no_rewards: true, token: 'DFI' },
+      ['own-addr']
+    );
+    const page2 = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, offset: 10, no_rewards: true, token: 'DFI' },
+      ['own-addr']
+    );
+    const page3 = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, offset: 20, no_rewards: true, token: 'DFI' },
+      ['own-addr']
+    );
+
+    expect(page1).toHaveLength(10);
+    expect(page2).toHaveLength(10);
+    expect(page3).toHaveLength(3);
+
+    const allIds = [...page1, ...page2, ...page3].map((r) => r.txid);
+    expect(new Set(allIds).size).toBe(23);
+  });
+
+  it('includes addressless non-zero send fees (e.g. 10 DFI masternode creation fee) while skipping 0-DFI metadata outputs (H3)', async () => {
+    const rpcClient: AccountHistoryRpcClient = {
+      getBestBlockHash: vi.fn(async () => 'tip-mn-fee'),
+      getLatestSyncedBlock: vi.fn(async () => 400),
+      getListAccountHistory: vi.fn(async () => []),
+      accountHistoryCount: vi.fn(async () => '0'),
+      listWalletTransactions: vi.fn(async () => [
+        // 10 DFI masternode creation fee OP_RETURN output (no address field)
+        {
+          category: 'send',
+          amount: -10,
+          vout: 0,
+          confirmations: 5,
+          blockhash: 'h-396',
+          blockindex: 1,
+          blocktime: 1700002000,
+          txid: 'tx-create-mn-fee',
+        },
+        // 0-DFI OP_RETURN metadata output (e.g. vote / updatevault -> must be skipped)
+        {
+          category: 'send',
+          amount: 0,
+          vout: 0,
+          confirmations: 3,
+          blockhash: 'h-398',
+          blockindex: 1,
+          blocktime: 1700002060,
+          txid: 'tx-zero-opreturn',
+        },
+      ]),
+    };
+
+    const history = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, no_rewards: true, token: '' },
+      ['own-addr-1']
+    );
+    const count = await getMergedAccountHistoryCount(
+      rpcClient,
+      true,
+      '',
+      ['own-addr-1']
+    );
+
+    expect(count).toBe(1);
+    expect(history).toHaveLength(1);
+    expect(history[0]).toEqual({
+      owner: '',
+      blockHeight: 396,
+      blockHash: 'h-396',
+      blockTime: 1700002000,
+      type: 'sent',
+      txn: 1,
+      txid: 'tx-create-mn-fee',
+      vout: 0,
+      amounts: ['-10.00000000@DFI'],
+    });
+  });
+
+  it('invalidates cached balance, pending balance, and outgoing tx history after sendToAddress without waiting for next block (S1)', async () => {
+    let balance = 100;
+    let pending = 0;
+    let listTxns: any[] = [];
+
+    const mockPost = vi.fn(async (_path: string, body: any) => {
+      switch (body.method) {
+        case 'getbestblockhash':
+          return { data: { result: 'same-block-hash' } };
+        case 'getblockcount':
+          return { data: { result: 500 } };
+        case 'getbalance':
+          return { data: { result: balance } };
+        case 'getbalances':
+          return { data: { result: { mine: { untrusted_pending: pending, trusted: balance, immature: 0 } } } };
+        case 'listunspent':
+          return { data: { result: [] } };
+        case 'sendtoaddress':
+          balance = 89.9999;
+          pending = 0;
+          listTxns = [
+            {
+              address: 'bcrt1qrecipient',
+              category: 'send',
+              amount: -10,
+              vout: 0,
+              confirmations: 0,
+              time: 1700003000,
+              txid: 'tx-pending-send',
+            },
+          ];
+          return { data: { result: 'tx-pending-send' } };
+        case 'listaccounthistory':
+          return { data: { result: [] } };
+        case 'listtransactions':
+          return { data: { result: listTxns } };
+        default:
+          throw new Error(`Unexpected RPC method: ${body.method}`);
+      }
+    });
+    vi.spyOn(axios, 'create').mockReturnValue({ post: mockPost } as any);
+
+    const rpcClient = new RpcClient();
+    expect(await rpcClient.getBalance()).toBe(100);
+    expect(
+      await getMergedAccountHistory(
+        rpcClient,
+        { limit: 10, no_rewards: true, token: '' },
+        ['bcrt1qown']
+      )
+    ).toHaveLength(0);
+
+    // Send on the SAME bestBlockHash — cache must be invalidated immediately
+    await rpcClient.sendToAddress('bcrt1qrecipient', new (await import('bignumber.js')).default('10'));
+    invalidateWalletCaches();
+
+    expect(await rpcClient.getBalance()).toBe(89.9999);
+    const updatedHistory = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, no_rewards: true, token: '' },
+      ['bcrt1qown']
+    );
+    expect(updatedHistory).toHaveLength(1);
+    expect(updatedHistory[0].txid).toBe('tx-pending-send');
+    expect(updatedHistory[0].isPending).toBe(true);
   });
 });

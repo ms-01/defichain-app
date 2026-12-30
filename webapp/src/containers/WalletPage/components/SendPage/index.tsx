@@ -17,7 +17,13 @@ import QrReader from '../../../../components/QrScanner';
 import classnames from 'classnames';
 import { I18n } from '../../../../utils/i18n';
 import BigNumber from 'bignumber.js';
-import { fetchSendDataRequest } from '../../reducer';
+import {
+  fetchAccountTokensRequest,
+  fetchInstantBalanceRequest,
+  fetchInstantPendingBalanceRequest,
+  fetchSendDataRequest,
+} from '../../reducer';
+import { invalidateWalletCaches } from '../../../../utils/rpc-client';
 import {
   estimateSendFee,
   getWalletPathAddress,
@@ -69,6 +75,9 @@ interface SendPageProps {
     waitToSend: number;
   };
   fetchSendDataRequest: () => void;
+  fetchInstantBalanceRequest?: () => void;
+  fetchInstantPendingBalanceRequest?: () => void;
+  fetchAccountTokensRequest?: () => void;
 }
 
 interface SendPageState {
@@ -269,6 +278,11 @@ class SendPage extends Component<SendPageProps, SendPageState> {
   };
 
   handleSuccess = (txHash) => {
+    invalidateWalletCaches();
+    this.props.fetchInstantBalanceRequest?.();
+    this.props.fetchInstantPendingBalanceRequest?.();
+    this.props.fetchAccountTokensRequest?.();
+    this.props.fetchSendDataRequest?.();
     this.setState({
       sendStep: 'success',
       showBackdrop: 'show-backdrop',
@@ -944,6 +958,9 @@ const mapStateToProps = (state) => {
 
 const mapDispatchToProps = {
   fetchSendDataRequest,
+  fetchInstantBalanceRequest,
+  fetchInstantPendingBalanceRequest,
+  fetchAccountTokensRequest,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(SendPage);

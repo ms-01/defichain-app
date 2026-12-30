@@ -67,15 +67,17 @@ const BidAuctionModal: React.FC<BidAuctionModalProps> = ({
   const minBidBn = new BigNumber(batch.minNextBid || '0');
   const isBelowMin =
     amount.trim().length > 0 && amountBn.isFinite() && amountBn.lt(minBidBn);
+  const hasSubmitted = Boolean(txId);
   const canSubmit =
     !isSubmitting &&
+    !hasSubmitted &&
     amountBn.isFinite() &&
     amountBn.gte(minBidBn) &&
     Boolean(symbol);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || hasSubmitted) return;
     onSubmit({
       vaultId: auction.vaultId,
       batchIndex: batch.index,
@@ -135,7 +137,7 @@ const BidAuctionModal: React.FC<BidAuctionModalProps> = ({
                 min={batch.minNextBid}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || hasSubmitted}
                 data-testid='auction-bid-amount'
               />
               <Button
@@ -143,7 +145,7 @@ const BidAuctionModal: React.FC<BidAuctionModalProps> = ({
                 outline
                 type='button'
                 onClick={() => setAmount(batch.minNextBid)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || hasSubmitted}
                 data-testid='auction-bid-min-btn'
               >
                 MIN
@@ -167,27 +169,40 @@ const BidAuctionModal: React.FC<BidAuctionModalProps> = ({
           </small>
         </ModalBody>
         <ModalFooter>
-          <Button
-            color='secondary'
-            outline
-            type='button'
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
-            {I18n.t('containers.auctions.cancel')}
-          </Button>
-          <Button
-            color='primary'
-            type='submit'
-            disabled={!canSubmit}
-            data-testid='auction-bid-submit'
-          >
-            {isSubmitting ? (
-              <Spinner size='sm' />
-            ) : (
-              I18n.t('containers.auctions.placeBid')
-            )}
-          </Button>
+          {hasSubmitted ? (
+            <Button
+              color='primary'
+              type='button'
+              onClick={onClose}
+              data-testid='auction-bid-close'
+            >
+              {I18n.t('containers.auctions.close')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                color='secondary'
+                outline
+                type='button'
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                {I18n.t('containers.auctions.cancel')}
+              </Button>
+              <Button
+                color='primary'
+                type='submit'
+                disabled={!canSubmit}
+                data-testid='auction-bid-submit'
+              >
+                {isSubmitting ? (
+                  <Spinner size='sm' />
+                ) : (
+                  I18n.t('containers.auctions.placeBid')
+                )}
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </Form>
     </Modal>

@@ -1,8 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { connect } from 'react-redux';
 import { withRouter, RouteComponentProps } from '../utils/routerCompat';
-import { TransitionGroup, CSSTransition } from 'react-transition-group';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
@@ -70,22 +69,6 @@ interface AppProps extends RouteComponentProps {
   displayMode?: string;
 }
 
-const getPathDepth = (location: any): number => {
-  return (location || {}).pathname.split('/').length;
-};
-
-const determineTransition = (location, prevDepth) => {
-  const depth = getPathDepth(location) - prevDepth;
-
-  if (depth < 0) {
-    return ['transit-pop', 300];
-  } else if (depth > 0) {
-    return ['transit-push', 300];
-  } else {
-    return ['transit-fade', 30];
-  }
-};
-
 const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
   const {
     location,
@@ -123,8 +106,6 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
     return undefined;
   }, [displayMode]);
 
-  const prevDepth = useRef(getPathDepth(location));
-
   useEffect(() => {
     logger.info(
       `[Starting App] App is running with version ${PACKAGE_VERSION}`
@@ -149,12 +130,6 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
     };
   }, [setShutdownStatus, setStartupStatus]);
 
-  useEffect(() => {
-    prevDepth.current = getPathDepth(location);
-  });
-
-  const transition = determineTransition(location, prevDepth.current);
-
   return (
     <>
       {displayMode === MATRIX_DISPLAY && <MatrixRain />}
@@ -164,21 +139,7 @@ const App: React.FunctionComponent<AppProps> = (props: AppProps) => {
             <title>{getPageTitle()}</title>
           </Helmet>
           <Sidebar />
-          <main>
-            <TransitionGroup
-              className='transition-group'
-              childFactory={(child) =>
-                React.cloneElement(child, {
-                  classNames: transition[0],
-                  timeout: transition[1],
-                })
-              }
-            >
-              <CSSTransition timeout={300} key={location.key}>
-                {routes(location)}
-              </CSSTransition>
-            </TransitionGroup>
-          </main>
+          <main>{routes(location)}</main>
           <ErrorModal />
         </div>
       ) : (

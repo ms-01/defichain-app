@@ -7,6 +7,10 @@ import {
 } from '../../utils/utility';
 import { readHiddenWalletAddresses } from '../WalletPage/hiddenAddressStore';
 import {
+  assertSolvableWalletAddress,
+  filterSolvableAddresses,
+} from '../../utils/walletAddress';
+import {
   CollateralTokenItem,
   CreateVaultPayload,
   LoanSchemeItem,
@@ -436,13 +440,17 @@ export const handleFetchVaultsData = async (
   const visibleWalletAddresses = ownerAddrList.filter(
     (addr) => !hiddenSet.has(addr)
   );
+  const solvableWalletAddresses = await filterSolvableAddresses(
+    rpcClient,
+    visibleWalletAddresses
+  );
 
   return {
     vaults,
     loanSchemes,
     collateralTokens,
     loanTokens,
-    walletAddresses: visibleWalletAddresses,
+    walletAddresses: solvableWalletAddresses,
     tokenBalances: walletInfo.tokenBalances,
     networkVaultCount,
     networkCollateralValue,
@@ -461,6 +469,7 @@ export const handleCreateVault = async (
       'Owner address is required. Please create a wallet address in Address Book first.'
     );
   }
+  await assertSolvableWalletAddress(rpcClient, ownerAddress);
   return rpcClient.createVault(ownerAddress, payload.loanSchemeId || undefined);
 };
 
@@ -506,7 +515,19 @@ export const handleExecuteVaultAction = async (
       const accountList = await rpcClient.listMineAccountsBySymbol(1000);
 
       if (!fromAddress) {
-        const best = findBestAccountForSymbol(accountList, symbol);
+        const accountOwners = accountList
+          .map((a) => (typeof a?.owner === 'string' ? a.owner.trim() : ''))
+          .filter(Boolean);
+        const solvableAccountOwnerSet = new Set(
+          await filterSolvableAddresses(rpcClient, accountOwners)
+        );
+        const solvableAccounts = accountList.filter(
+          (a) =>
+            typeof a?.owner === 'string' &&
+            solvableAccountOwnerSet.has(a.owner.trim())
+        );
+
+        const best = findBestAccountForSymbol(solvableAccounts, symbol);
         fromAddress = best.address;
 
         if (symbol === 'DFI' && requestedBn.gt(best.amount)) {
@@ -514,31 +535,32 @@ export const handleExecuteVaultAction = async (
             try {
               const received = await rpcClient.getListreceivedAddress(0, true);
               if (Array.isArray(received)) {
-                const first = received.find(
-                  (item) =>
-                    typeof item?.address === 'string' && item.address.trim()
+                const candidateReceived = received
+                  .map((item) =>
+                    typeof item?.address === 'string' ? item.address.trim() : ''
+                  )
+                  .filter(Boolean);
+                const solvableReceived = await filterSolvableAddresses(
+                  rpcClient,
+                  candidateReceived
                 );
-                if (first?.address) {
-                  fromAddress = first.address.trim();
+                if (solvableReceived.length > 0) {
+                  fromAddress = solvableReceived[0];
                 }
               }
             } catch {
               // Fall through to accountList fallback
             }
-            if (!fromAddress) {
-              const firstAccount = accountList.find(
-                (a) => typeof a?.owner === 'string' && a.owner.trim()
-              );
-              if (firstAccount?.owner) {
-                fromAddress = firstAccount.owner.trim();
-              }
+            if (!fromAddress && solvableAccounts.length > 0) {
+              fromAddress = solvableAccounts[0].owner.trim();
             }
             if (!fromAddress) {
               throw new Error(
-                'No wallet address found. Please create a wallet address in Address Book or Receive before depositing DFI collateral.'
+                'No wallet address found that can be signed by this wallet. Please create a wallet address in Address Book or Receive before depositing DFI collateral.'
               );
             }
           }
+          await assertSolvableWalletAddress(rpcClient, fromAddress);
           await convertUtxoToAccount(
             DFI_SYMBOL,
             fromAddress,
@@ -547,10 +569,11 @@ export const handleExecuteVaultAction = async (
           );
         } else if (!fromAddress) {
           throw new Error(
-            `No wallet account address holds ${symbol} for collateral deposit`
+            `No wallet account address holds ${symbol} that can be signed by this wallet for collateral deposit`
           );
         }
       } else if (symbol === 'DFI') {
+        await assertSolvableWalletAddress(rpcClient, fromAddress);
         const matching = accountList.find((a) => {
           if (a.owner !== fromAddress) return false;
           const parsed = parseAmountSymbol(a.amount);
@@ -567,6 +590,8 @@ export const handleExecuteVaultAction = async (
             currentAcct
           );
         }
+      } else {
+        await assertSolvableWalletAddress(rpcClient, fromAddress);
       }
 
       return rpcClient.depositToVault(

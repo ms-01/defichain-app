@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   i18nReducer,
   loadTranslations,
@@ -198,5 +198,31 @@ describe('DataTable standard component', () => {
       target: { value: '25' },
     });
     expect(screen.getByTestId('test-dt-row-r15')).toBeInTheDocument();
+  });
+
+  it('supports serverPagination mode with custom rangeLabel and page/size callbacks', () => {
+    const onPageChange = vi.fn();
+    const onPageSizeChange = vi.fn();
+
+    renderTable({
+      data: sampleRows,
+      pageSizeOptions: [10, 25, 50],
+      serverPagination: {
+        totalRows: 6564034,
+        currentPage: 1,
+        pageSize: 10,
+        onPageChange,
+        onPageSizeChange,
+        rangeLabel: '6,564,025 – 6,564,034 of 6,564,034 blocks',
+      },
+    });
+
+    expect(screen.getByTestId('test-dt-footer')).toHaveTextContent(
+      '6,564,025 – 6,564,034 of 6,564,034 blocks'
+    );
+    fireEvent.change(screen.getByTestId('test-dt-page-size'), {
+      target: { value: '25' },
+    });
+    expect(onPageSizeChange).toHaveBeenCalledWith(25);
   });
 });

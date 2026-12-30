@@ -15,6 +15,7 @@ import en from '../../../translations/languages/en.json';
 import de from '../../../translations/languages/de.json';
 import icxReducer, {
   fetchIcxSuccess,
+  icxActionSuccess,
   initialState as icxInitialState,
 } from '../reducer';
 import { buildEmptySpvStatus, DEFAULT_ICX_TOKENS } from '../service';
@@ -223,5 +224,57 @@ describe('IcxPage', () => {
     expect(deKeys).toEqual(enKeys);
     expect((en as any).containers.sideBar.icx).toBeTruthy();
     expect((de as any).containers.sideBar.icx).toBeTruthy();
+  });
+
+  it('prevents double submission in ICX CreateOrderModal and MakeOfferModal once actionTxId is present (V1)', () => {
+    const openOrder = {
+      txId: 'order1234567890abcdef',
+      status: 'OPEN',
+      type: 'INTERNAL' as const,
+      tokenSymbol: 'DFI',
+      tokenFrom: 'DFI',
+      chainTo: 'BTC',
+      pairKey: 'DFI/BTC',
+      pairLabel: 'DFI → BTC',
+      ownerAddress: 'df1qowner',
+      amountFrom: '100',
+      amountToFill: '100',
+      orderPrice: '0.0001',
+      amountToFillInToAsset: '0.01',
+      height: 100,
+      expireHeight: 2980,
+      expired: false,
+    };
+
+    const { store } = renderPage({
+      icxEnabled: true,
+      statusSource: 'governance',
+      availableTokens: ['DFI', 'DUSD'],
+      orders: [openOrder],
+    });
+
+    // 1. CreateOrderModal
+    fireEvent.click(screen.getByTestId('icx-create-order-btn'));
+    expect(screen.getByTestId('icx-create-order-submit')).toBeInTheDocument();
+    act(() => {
+      store.dispatch(icxActionSuccess('tx-icx-order-1'));
+    });
+    expect(
+      screen.queryByTestId('icx-create-order-submit')
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('icx-create-order-close')).toBeInTheDocument();
+    expect(screen.getByTestId('icx-amount-input')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('icx-create-order-close'));
+
+    // 2. MakeOfferModal
+    fireEvent.click(screen.getByTestId(`icx-make-offer-btn-${openOrder.txId}`));
+    expect(screen.getByTestId('icx-make-offer-submit')).toBeInTheDocument();
+    act(() => {
+      store.dispatch(icxActionSuccess('tx-icx-offer-1'));
+    });
+    expect(
+      screen.queryByTestId('icx-make-offer-submit')
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('icx-make-offer-close')).toBeInTheDocument();
   });
 });

@@ -481,6 +481,7 @@ export const getMixWords = (mnemonicObject: any, randomWordObject: any) => {
 
 export const getListAccountHistory = async (query: {
   limit: number;
+  offset?: number;
   token: string;
   no_rewards?: boolean;
   cancelToken?: string;
@@ -500,6 +501,7 @@ export const getListAccountHistory = async (query: {
     rpcClient,
     {
       limit: query.limit,
+      offset: query.offset,
       token: query.token,
       no_rewards: query.no_rewards,
       blockHeight: query.blockHeight,

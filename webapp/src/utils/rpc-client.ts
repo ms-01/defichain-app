@@ -49,6 +49,33 @@ import { TimeoutLockEnum } from '../containers/SettingsPage/types';
 import { PaymentRequestModel } from '@defi_types/rpcConfig';
 import lruCache from './lruCache';
 
+export const WALLET_CACHE_PREFIXES = [
+  'rpc.getBalance.',
+  'rpc.getPendingBalance.',
+  'rpc.getWalletInfo.',
+  'rpc.getWalletTxnCount.',
+  'rpc.getWalletTxns.',
+  'rpc.listWalletTransactions.',
+  'rpc.listUnspent.',
+  'rpc.getTokenBalances.',
+  'rpc.getAccount.',
+  'rpc.listAccounts.',
+  'rpc.getListAccountHistory.',
+  'rpc.accountHistoryCount.',
+  'history.externalOutgoingSends.',
+];
+
+/**
+ * Clears tip-keyed wallet balance, UTXO, account, and history cache entries so
+ * newly broadcast unconfirmed transactions are reflected immediately without
+ * waiting for the next block hash.
+ */
+export const invalidateWalletCaches = (): void => {
+  for (const prefix of WALLET_CACHE_PREFIXES) {
+    lruCache.deleteByPrefix(prefix);
+  }
+};
+
 export default class RpcClient {
   client: any;
 
@@ -281,6 +308,7 @@ export default class RpcClient {
       },
       [],
     ]);
+    invalidateWalletCaches();
     return data.result;
   };
 
@@ -290,6 +318,7 @@ export default class RpcClient {
         [toAddress]: amount,
       },
     ]);
+    invalidateWalletCaches();
     return data.result;
   };
 
@@ -342,11 +371,13 @@ export default class RpcClient {
       '',
       subtractfeefromamount,
     ]);
+    invalidateWalletCaches();
     return data.result;
   };
 
   sendMany = async (amounts: any) => {
     const { data } = await this.call('/', methodNames.SEND_MANY, ['', amounts]);
+    invalidateWalletCaches();
     return data.result;
   };
 
@@ -362,6 +393,7 @@ export default class RpcClient {
       },
       [],
     ]);
+    invalidateWalletCaches();
     return data.result;
   };
 
@@ -375,6 +407,7 @@ export default class RpcClient {
         [toAddress]: amount,
       },
     ]);
+    invalidateWalletCaches();
     return data.result;
   };
 
@@ -1409,6 +1442,7 @@ export default class RpcClient {
       params.push(loanSchemeId);
     }
     const { data } = await this.call('/', methodNames.CREATE_VAULT, params);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1420,6 +1454,7 @@ export default class RpcClient {
       vaultId,
       parameters,
     ]);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1431,6 +1466,7 @@ export default class RpcClient {
       vaultId,
       returnAddress,
     ]);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1444,6 +1480,7 @@ export default class RpcClient {
       from,
       amount,
     ]);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1457,6 +1494,7 @@ export default class RpcClient {
       to,
       amount,
     ]);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1466,6 +1504,7 @@ export default class RpcClient {
     to?: string;
   }): Promise<string> => {
     const { data } = await this.call('/', methodNames.TAKE_LOAN, [metadata]);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1475,6 +1514,7 @@ export default class RpcClient {
     amounts: string;
   }): Promise<string> => {
     const { data } = await this.call('/', methodNames.PAYBACK_LOAN, [metadata]);
+    invalidateWalletCaches();
     return data?.result;
   };
 
@@ -1524,6 +1564,7 @@ export default class RpcClient {
       from,
       amount,
     ]);
+    invalidateWalletCaches();
     return data?.result;
   };
 

@@ -35,8 +35,8 @@ const BlockchainPage = () => {
           </Button>
         </ButtonGroup>
       </Header>
-      <div className='content'>
-        <section className='mb-0'>
+      <div className='content content-fill'>
+        <section>
           <BlockchainTable />
         </section>
       </div>

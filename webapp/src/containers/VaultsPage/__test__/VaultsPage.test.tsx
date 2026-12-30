@@ -17,6 +17,7 @@ import vaultsReducer, {
   fetchVaultsFailure,
   fetchVaultsSuccess,
   initialState as vaultsInitialState,
+  vaultActionSuccess,
 } from '../reducer';
 import { parseVaultItem } from '../service';
 import VaultsPage from '../index';
@@ -402,5 +403,74 @@ describe('VaultsPage', () => {
     expect(
       screen.queryByTestId(`vaults-table-row-${'7'.repeat(64)}`)
     ).not.toBeInTheDocument();
+  });
+
+  it('prevents double submission in CreateVaultModal and VaultActionModal once txId is present (V1)', () => {
+    const owned = new Set(['dMine']);
+    const myVault = parseVaultItem(
+      {
+        vaultId: '8'.repeat(64),
+        loanSchemeId: 'MIN150',
+        ownerAddress: 'dMine',
+        state: 'active',
+        collateralAmounts: ['100.00000000@DFI'],
+        loanAmounts: [],
+        collateralValue: 300,
+        loanValue: 0,
+        collateralRatio: -1,
+      },
+      owned
+    );
+
+    const { store } = renderPage({
+      vaults: [myVault],
+      loanSchemes: [
+        { id: 'MIN150', mincolratio: 150, interestrate: 5, isDefault: true },
+      ],
+      collateralTokens: [
+        { token: 'DFI', tokenId: '0', factor: 1, fixedIntervalPriceId: 'DFI/USD' },
+      ],
+      loanTokens: [
+        {
+          symbol: 'DUSD',
+          tokenId: '15',
+          name: 'DUSD',
+          fixedIntervalPriceId: 'DUSD/USD',
+          interest: 0,
+          mintable: true,
+        },
+      ],
+      walletAddresses: ['dMine'],
+      tokenBalances: { DFI: '50.00000000' },
+    });
+
+    // 1. CreateVaultModal hides Submit and shows only Close after txId
+    fireEvent.click(screen.getByTestId('vaults-create-btn'));
+    expect(screen.getByTestId('vault-create-submit')).toBeInTheDocument();
+    act(() => {
+      store.dispatch(vaultActionSuccess('tx-create-vault-1'));
+    });
+    expect(screen.getByTestId('vault-create-success')).toHaveTextContent(
+      'tx-create-vault-1'
+    );
+    expect(screen.queryByTestId('vault-create-submit')).not.toBeInTheDocument();
+    expect(screen.getByTestId('vault-create-close')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('vault-create-close'));
+
+    // 2. VaultActionModal (Take Loan) hides Submit and shows only Close after txId
+    fireEvent.click(screen.getByTestId(`vault-takeloan-${'8'.repeat(64)}`));
+    fireEvent.change(screen.getByTestId('vault-action-amount'), {
+      target: { value: '50' },
+    });
+    expect(screen.getByTestId('vault-action-submit')).not.toBeDisabled();
+    act(() => {
+      store.dispatch(vaultActionSuccess('tx-take-loan-1'));
+    });
+    expect(screen.getByTestId('vault-action-success')).toHaveTextContent(
+      'tx-take-loan-1'
+    );
+    expect(screen.queryByTestId('vault-action-submit')).not.toBeInTheDocument();
+    expect(screen.getByTestId('vault-action-close')).toBeInTheDocument();
+    expect(screen.getByTestId('vault-action-amount')).toBeDisabled();
   });
 });

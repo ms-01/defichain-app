@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Table, CardBody, FormGroup, Row, Col } from 'reactstrap';
+import { Badge, Card, Table, CardBody, FormGroup, Row, Col } from 'reactstrap';
 import { CustomInput } from '../../../../components/BootstrapCompat';
 import styles from './TransactionTable.module.scss';
 import { I18n } from '../../../../utils/i18n';
@@ -159,7 +159,10 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
         txns = txns.map((txn) => {
           return {
             ...txn,
-            blockTime: moment.unix(txn.blockTime).format(DATE_FORMAT_CSV),
+            blockHeight: txn.isPending ? 'Pending' : txn.blockHeight,
+            blockTime: txn.blockTime
+              ? moment.unix(txn.blockTime).format(DATE_FORMAT_CSV)
+              : '',
           };
         });
         setTransationData(txns);
@@ -283,7 +286,7 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
   useEffect(() => {
     source = axios.CancelToken.source();
     sourceArray.current.push(source);
-    fetchData(currentPage, source.token);
+    fetchData(1, source.token);
   }, [includeRewards, tokenSymbol]);
 
   useEffect(() => {
@@ -414,7 +417,14 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
                 <tr key={`${currentPage}-${id}`}>
                   <td>{getTxnsTypeIcon(item.type)}</td>
                   <td>
-                    <div>{getTxnsType(item.type)}</div>
+                    <div className='d-flex align-items-center gap-2'>
+                      <span>{getTxnsType(item.type)}</span>
+                      {item.isPending && (
+                        <Badge color='warning' data-testid='tx-pending-badge'>
+                          {I18n.t('containers.wallet.walletPage.pending')}
+                        </Badge>
+                      )}
+                    </div>
                     <div className={styles.unit}>{item.blockTime}</div>
                   </td>
                   <td>

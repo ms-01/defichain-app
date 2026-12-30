@@ -227,55 +227,19 @@ const VaultsPage: React.FC = () => {
         key: 'vaultId',
         header: I18n.t('containers.vaults.columns.vaultId'),
         filterType: 'text',
-        filterValue: (v) => v.vaultId,
+        filterValue: (v) => `${v.vaultId} ${v.ownerAddress} ${v.loanSchemeId}`,
         render: (v) => {
           const copyKey = `vault-${v.vaultId}`;
+          const scheme = schemeById.get(v.loanSchemeId);
           return (
-            <span className='d-inline-flex align-items-center gap-1 text-nowrap'>
-              <span
-                className={styles.mono}
-                title={hideBalances && v.isMine ? undefined : v.vaultId}
-              >
-                {hideBalances && v.isMine ? '••••••••' : shortenId(v.vaultId)}
-              </span>
-              <button
-                type='button'
-                className={styles.copyBtn}
-                title={
-                  copiedKey === copyKey
-                    ? I18n.t('containers.vaults.copied')
-                    : I18n.t('containers.vaults.copy')
-                }
-                onClick={() => handleCopy(copyKey, v.vaultId)}
-              >
-                {copiedKey === copyKey ? (
-                  <MdCheck size={14} />
-                ) : (
-                  <MdContentCopy size={14} />
-                )}
-              </button>
-            </span>
-          );
-        },
-      },
-      {
-        key: 'owner',
-        header: I18n.t('containers.vaults.columns.owner'),
-        filterType: 'text',
-        filterValue: (v) => v.ownerAddress,
-        render: (v) => {
-          const copyKey = `owner-${v.vaultId}`;
-          return (
-            <span className='d-inline-flex align-items-center gap-1 text-nowrap'>
-              <span
-                className={styles.mono}
-                title={hideBalances && v.isMine ? undefined : v.ownerAddress}
-              >
-                {hideBalances && v.isMine
-                  ? '••••••••'
-                  : shortenId(v.ownerAddress, 7, 5)}
-              </span>
-              {v.ownerAddress && (
+            <div className='d-flex flex-column gap-1'>
+              <span className='d-inline-flex align-items-center gap-1 text-nowrap'>
+                <span
+                  className={styles.mono}
+                  title={hideBalances && v.isMine ? undefined : v.vaultId}
+                >
+                  {hideBalances && v.isMine ? '••••••••' : shortenId(v.vaultId)}
+                </span>
                 <button
                   type='button'
                   className={styles.copyBtn}
@@ -284,7 +248,7 @@ const VaultsPage: React.FC = () => {
                       ? I18n.t('containers.vaults.copied')
                       : I18n.t('containers.vaults.copy')
                   }
-                  onClick={() => handleCopy(copyKey, v.ownerAddress)}
+                  onClick={() => handleCopy(copyKey, v.vaultId)}
                 >
                   {copiedKey === copyKey ? (
                     <MdCheck size={14} />
@@ -292,137 +256,118 @@ const VaultsPage: React.FC = () => {
                     <MdContentCopy size={14} />
                   )}
                 </button>
-              )}
-            </span>
-          );
-        },
-      },
-      {
-        key: 'scheme',
-        header: I18n.t('containers.vaults.columns.scheme'),
-        sortable: true,
-        sortValue: (v) => v.loanSchemeId,
-        filterType: 'select',
-        filterValue: (v) => v.loanSchemeId,
-        render: (v) => {
-          const scheme = schemeById.get(v.loanSchemeId);
-          return (
-            <Badge
-              pill
-              className={styles.schemeBadge}
-              title={
-                scheme
-                  ? `${scheme.mincolratio}% min · ${scheme.interestrate}% APR`
-                  : v.loanSchemeId
-              }
-            >
-              {v.loanSchemeId}
-            </Badge>
+              </span>
+              <div className='d-flex flex-wrap align-items-center gap-1'>
+                <Badge
+                  pill
+                  className={styles.schemeBadge}
+                  title={
+                    scheme
+                      ? `${scheme.mincolratio}% min · ${scheme.interestrate}% APR`
+                      : v.loanSchemeId
+                  }
+                >
+                  {v.loanSchemeId}
+                </Badge>
+                {v.ownerAddress && (
+                  <span
+                    className={`${styles.mono} text-muted small`}
+                    title={hideBalances && v.isMine ? undefined : v.ownerAddress}
+                  >
+                    {hideBalances && v.isMine
+                      ? '••••••'
+                      : shortenId(v.ownerAddress, 6, 4)}
+                  </span>
+                )}
+              </div>
+            </div>
           );
         },
       },
       {
         key: 'collateral',
         header: I18n.t('containers.vaults.columns.collateral'),
+        sortable: true,
+        sortValue: (v) => v.collateralValue,
         filterType: 'text',
         filterValue: (v) =>
           v.collateralAmounts.map((c) => c.raw).join(' '),
         render: (v) => (
-          <TokenChipList>
-            {v.collateralAmounts.length > 0 ? (
-              v.collateralAmounts.map((c) => (
-                <TokenChip
-                  key={c.raw}
-                  title={hideBalances && v.isMine ? undefined : c.raw}
-                >
-                  {hideBalances && v.isMine
-                    ? '••••••'
-                    : formatTokenAmount(c, appLocale)}
-                </TokenChip>
-              ))
-            ) : (
-              <span className='text-muted'>—</span>
-            )}
-          </TokenChipList>
-        ),
-      },
-      {
-        key: 'collateralUsd',
-        header: I18n.t('containers.vaults.columns.collateralUsd'),
-        align: 'right',
-        sortable: true,
-        sortValue: (v) => v.collateralValue,
-        filterType: 'numberRange',
-        filterValue: (v) => v.collateralValue,
-        render: (v) => (
-          <span className='text-nowrap'>
-            {hideBalances && v.isMine
-              ? '••••••'
-              : formatUsd(v.collateralValue, appLocale)}
-          </span>
+          <div className='d-flex flex-column gap-1'>
+            <TokenChipList>
+              {v.collateralAmounts.length > 0 ? (
+                v.collateralAmounts.map((c) => (
+                  <TokenChip
+                    key={c.raw}
+                    title={hideBalances && v.isMine ? undefined : c.raw}
+                  >
+                    {hideBalances && v.isMine
+                      ? '••••••'
+                      : formatTokenAmount(c, appLocale)}
+                  </TokenChip>
+                ))
+              ) : (
+                <span className='text-muted'>—</span>
+              )}
+            </TokenChipList>
+            <div className='small text-muted text-nowrap'>
+              {hideBalances && v.isMine
+                ? '••••••'
+                : formatUsd(v.collateralValue, appLocale)}
+            </div>
+          </div>
         ),
       },
       {
         key: 'loans',
         header: I18n.t('containers.vaults.columns.loans'),
-        filterType: 'text',
-        filterValue: (v) => v.loanAmounts.map((l) => l.raw).join(' '),
-        render: (v) => (
-          <TokenChipList>
-            {v.loanAmounts.length > 0 ? (
-              v.loanAmounts.map((l) => (
-                <TokenChip
-                  key={l.raw}
-                  title={hideBalances && v.isMine ? undefined : l.raw}
-                >
-                  {hideBalances && v.isMine
-                    ? '••••••'
-                    : formatTokenAmount(l, appLocale)}
-                </TokenChip>
-              ))
-            ) : (
-              <span className='text-muted'>—</span>
-            )}
-          </TokenChipList>
-        ),
-      },
-      {
-        key: 'loanUsd',
-        header: I18n.t('containers.vaults.columns.loanUsd'),
-        align: 'right',
         sortable: true,
         sortValue: (v) => v.loanValue,
-        filterType: 'numberRange',
-        filterValue: (v) => v.loanValue,
-        render: (v) => (
-          <span className='text-nowrap'>
-            {hideBalances && v.isMine
-              ? '••••••'
-              : formatUsd(v.loanValue, appLocale)}
-          </span>
-        ),
-      },
-      {
-        key: 'interestUsd',
-        header: I18n.t('containers.vaults.columns.interestUsd'),
-        align: 'right',
-        sortable: true,
-        sortValue: (v) => v.interestValue,
+        filterType: 'text',
+        filterValue: (v) => v.loanAmounts.map((l) => l.raw).join(' '),
         render: (v) => {
           const isTokenLocked = v.collateralValue === -1 && v.loanValue === -1;
           return (
-            <span
-              className={`text-nowrap ${
-                !isTokenLocked && v.interestValue < 0 && !(hideBalances && v.isMine)
-                  ? 'text-success fw-semibold'
-                  : ''
-              }`}
-              data-testid={`vault-interest-${v.vaultId}`}
-            >
-              {hideBalances && v.isMine
-                ? '••••••'
-                : formatSignedUsd(v.interestValue, isTokenLocked, appLocale)}
-            </span>
+            <div className='d-flex flex-column gap-1'>
+              <TokenChipList>
+                {v.loanAmounts.length > 0 ? (
+                  v.loanAmounts.map((l) => (
+                    <TokenChip
+                      key={l.raw}
+                      title={hideBalances && v.isMine ? undefined : l.raw}
+                    >
+                      {hideBalances && v.isMine
+                        ? '••••••'
+                        : formatTokenAmount(l, appLocale)}
+                    </TokenChip>
+                  ))
+                ) : (
+                  <span className='text-muted'>—</span>
+                )}
+              </TokenChipList>
+              <div className='small text-muted d-flex flex-wrap align-items-center gap-1 text-nowrap'>
+                <span>
+                  {hideBalances && v.isMine
+                    ? '••••••'
+                    : formatUsd(v.loanValue, appLocale)}
+                </span>
+                <span>·</span>
+                <span
+                  className={
+                    !isTokenLocked &&
+                    v.interestValue < 0 &&
+                    !(hideBalances && v.isMine)
+                      ? 'text-success fw-semibold'
+                      : ''
+                  }
+                  data-testid={`vault-interest-${v.vaultId}`}
+                >
+                  {hideBalances && v.isMine
+                    ? '••••••'
+                    : formatSignedUsd(v.interestValue, isTokenLocked, appLocale)}
+                </span>
+              </div>
+            </div>
           );
         },
       },
@@ -489,11 +434,12 @@ const VaultsPage: React.FC = () => {
             return <span className='text-muted'>—</span>;
           }
           return (
-            <div className='d-flex flex-wrap justify-content-end gap-1'>
+            <div className={styles.actionsGrid}>
               <Button
                 size='sm'
                 color='primary'
                 outline
+                className={styles.actionBtn}
                 onClick={() => handleOpenAction('deposit', v)}
                 data-testid={`vault-deposit-${v.vaultId}`}
               >
@@ -503,6 +449,7 @@ const VaultsPage: React.FC = () => {
                 size='sm'
                 color='secondary'
                 outline
+                className={styles.actionBtn}
                 disabled={v.collateralAmounts.length === 0}
                 onClick={() => handleOpenAction('withdraw', v)}
                 data-testid={`vault-withdraw-${v.vaultId}`}
@@ -513,6 +460,7 @@ const VaultsPage: React.FC = () => {
                 size='sm'
                 color='success'
                 outline
+                className={styles.actionBtn}
                 disabled={v.collateralAmounts.length === 0}
                 onClick={() => handleOpenAction('takeLoan', v)}
                 data-testid={`vault-takeloan-${v.vaultId}`}
@@ -523,6 +471,7 @@ const VaultsPage: React.FC = () => {
                 size='sm'
                 color='info'
                 outline
+                className={styles.actionBtn}
                 disabled={v.loanAmounts.length === 0}
                 onClick={() => handleOpenAction('paybackLoan', v)}
                 data-testid={`vault-payback-${v.vaultId}`}
@@ -533,6 +482,7 @@ const VaultsPage: React.FC = () => {
                 size='sm'
                 color='secondary'
                 outline
+                className={styles.actionBtn}
                 onClick={() => handleOpenAction('updateScheme', v)}
                 data-testid={`vault-scheme-${v.vaultId}`}
               >
@@ -542,6 +492,7 @@ const VaultsPage: React.FC = () => {
                 size='sm'
                 color='danger'
                 outline
+                className={styles.actionBtn}
                 disabled={!canClose}
                 onClick={() => handleOpenAction('closeVault', v)}
                 data-testid={`vault-close-${v.vaultId}`}
@@ -646,7 +597,7 @@ const VaultsPage: React.FC = () => {
             data={scopedVaults}
             columns={columns}
             rowKey={(v) => v.vaultId}
-            defaultSort={{ key: 'collateralUsd', direction: 'desc' }}
+            defaultSort={{ key: 'collateral', direction: 'desc' }}
             defaultPageSize={25}
             isLoading={isLoadingVaults}
             locale={appLocale}

@@ -51,6 +51,7 @@
       "createVault": "Create Vault",
       "refresh": "Refresh",
       "cancel": "Cancel",
+      "close": "Close",
       "vaultId": "Vault ID",
       "ownerAddress": "Owner address",
       "collateralRatio": "Collateral ratio",
@@ -206,6 +207,7 @@
         "expiryOptional": "Expiry (blocks, optional)",
         "txSubmitted": "Transaction submitted",
         "cancel": "Cancel",
+        "close": "Close",
         "previewDisabledBanner": "ICX is currently disabled on this network. You can explore all order settings and preview prices here, but submitting orders is disabled.",
         "offerTxPlaceholder": "Enter Offer TX ID to load HTLCs...",
         "loadHtlcs": "Load HTLCs"
@@ -215,6 +217,7 @@
       "title": "Auctions",
       "refresh": "Refresh",
       "cancel": "Cancel",
+      "close": "Close",
       "vaultId": "Vault ID",
       "inLiquidation": "In Liquidation",
       "penalty": "Penalty",
@@ -310,7 +313,7 @@
         "masternodesLabel": "Select Masternodes",
         "mintedCount": "%{count} minted",
         "noMintedBlocksBadge": "0 minted blocks",
-        "unmintedWarning": "One or more selected masternodes have not minted a block yet; the vote can be broadcast but will not be counted as valid until at least one block has been minted.",
+        "unmintedWarning": "Masternodes that have not minted at least one block yet cannot vote. The node rejects votes until at least one block has been minted.",
         "confirmSummary": "Confirm casting '%{decision}' vote from %{count} masternode(s).",
         "voteSuccess": "Vote broadcast successfully (txid: %{txid}).",
         "voteFailure": "Vote failed: %{error}",
@@ -525,6 +528,8 @@
         "banned": "Banned"
       },
       "masterNodesList": {
+        "status": "Status",
+        "hash": "Masternode ID",
         "ownerAddress": "Owner address",
         "operatorAddress": "Operator address",
         "registered": "Registered",

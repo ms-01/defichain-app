@@ -32,7 +32,6 @@ import { I18n } from '../../utils/i18n';
 import uniqBy from 'lodash/uniqBy';
 import { AMOUNT_SEPARATOR, MAX_WALLET_TXN_PAGE_SIZE } from '../../constants';
 import minBy from 'lodash/minBy';
-import orderBy from 'lodash/orderBy';
 import { isHistoryCancelledError } from '../../utils/accountHistoryQueue';
 
 export function* getNetwork() {
@@ -121,46 +120,38 @@ export function* fetchWalletTokenTransactionsList(action) {
       limit,
       includeRewards,
       pageNum,
-      minBlockHeight,
       cancelToken,
     } = action.payload;
 
-    let blockHeight = minBlockHeight;
+    const safePage = Math.max(1, Number(pageNum) || 1);
+    const safeLimit = Math.max(1, Number(limit) || 10);
+    const offset = (safePage - 1) * safeLimit;
+
     const tempData = {};
     const { maxBlockData } = yield select((state) => state.transaction);
-    const currentData = maxBlockData[symbol];
-
-    if (pageNum === 1 || !currentData) {
-      tempData[symbol] = [];
-    } else if (
-      currentData.length > 0 &&
-      pageNum < currentData[currentData.length - 1].page
-    ) {
-      blockHeight = currentData[currentData.length - 2]?.maxBlockHeight;
-      tempData[symbol] = currentData.filter(
-        (val, index) => index < currentData.length - 1
-      );
-    } else {
-      const currentBlockData = {
-        page: pageNum,
-        token: symbol,
-        maxBlockHeight: minBlockHeight,
-      };
-      tempData[symbol] = [...currentData, currentBlockData];
-    }
+    tempData[symbol] = Array.isArray(maxBlockData?.[symbol])
+      ? maxBlockData[symbol]
+      : [];
 
     const data: any[] = yield call(getListAccountHistory, {
-      limit,
+      limit: safeLimit,
+      offset,
       token: symbol,
       no_rewards: !includeRewards,
       cancelToken: cancelToken,
-      blockHeight,
     });
 
-    const minHeightData = data.length ? minBy(data, 'blockHeight') : null;
+    const minHeightData = data.length
+      ? minBy(
+          data.filter(
+            (d) => typeof d?.blockHeight === 'number' && d.blockHeight > 0
+          ),
+          'blockHeight'
+        )
+      : null;
     const minBlockHeightData =
       minHeightData && typeof minHeightData.blockHeight === 'number'
-        ? minHeightData.blockHeight - 1
+        ? minHeightData.blockHeight
         : 0;
 
     const parsedData = data.map((d) => {
@@ -169,10 +160,11 @@ export function* fetchWalletTokenTransactionsList(action) {
         owner: d.owner,
         blockHeight: d.blockHeight,
         blockHash: d.blockHash,
-        blockTime: convertEpochToDate(d.blockTime),
+        blockTime: d.blockTime ? convertEpochToDate(d.blockTime) : '',
         type: d.type,
         txn: d.txn,
         txid: d.txid,
+        isPending: Boolean(d.isPending),
         amountData: amounts.map((amount) => {
           return {
             unit: amount.split(AMOUNT_SEPARATOR)[1],
@@ -184,7 +176,7 @@ export function* fetchWalletTokenTransactionsList(action) {
 
     yield put(
       fetchWalletTokenTransactionsListRequestSuccess({
-        data: orderBy(parsedData, 'blockHeight', 'desc'),
+        data: parsedData,
         minBlockHeight: minBlockHeightData,
         maxBlockData: tempData,
       })

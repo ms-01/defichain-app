@@ -21,6 +21,7 @@ import { getPageTitle } from '../../utils/utility';
 import { RootState } from '../../app/rootTypes';
 import RpcClient from '../../utils/rpc-client';
 import {
+  computeBlockchainSyncPct,
   computeBlockTelemetry,
   computeNetworkRates,
   computePeerSummary,
@@ -29,6 +30,7 @@ import {
   fetchNodeStatsTick,
   formatBytes,
   formatDurationShort,
+  formatNodeSubversion,
   formatRateKBps,
   MAX_LIVE_SAMPLES,
   RECENT_BLOCKS_WINDOW,
@@ -61,7 +63,7 @@ const NodeStatsPage: React.FC<NodeStatsPageProps> = ({
   );
   const { isRestart } = useSelector((state: RootState) => state.popover);
   // Subscribe to locale changes so translations update live
-  useSelector((state: RootState) => state.i18n?.locale);
+  useSelector((state: RootState) => (state.i18n as any)?.locale);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'blocks'>('overview');
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -198,9 +200,7 @@ const NodeStatsPage: React.FC<NodeStatsPageProps> = ({
   );
 
   const latestSample = samples.length > 0 ? samples[samples.length - 1] : null;
-  const syncPct = latest?.blockchain
-    ? Math.min(100, (latest.blockchain.verificationprogress || 0) * 100)
-    : 0;
+  const syncPct = computeBlockchainSyncPct(latest?.blockchain);
 
   const nowSec = Math.floor((latest?.capturedAtMs ?? Date.now()) / 1000);
 
@@ -430,8 +430,13 @@ const NodeStatsPage: React.FC<NodeStatsPageProps> = ({
                     <tbody>
                       <tr>
                         <td>{I18n.t('containers.nodeStats.subversion')}</td>
-                        <td className={styles.mono}>
-                          {latest?.network?.subversion || '–'}
+                        <td
+                          className={styles.mono}
+                          title={latest?.network?.subversion || undefined}
+                        >
+                          {latest?.network?.subversion
+                            ? formatNodeSubversion(latest.network.subversion)
+                            : '–'}
                         </td>
                       </tr>
                       <tr>
@@ -491,8 +496,13 @@ const NodeStatsPage: React.FC<NodeStatsPageProps> = ({
                         {latest.peers.map((peer) => (
                           <tr key={`${peer.id}-${peer.addr}`}>
                             <td className={styles.mono}>{peer.addr}</td>
-                            <td className={styles.mono}>
-                              {peer.subver || '–'}
+                            <td
+                              className={styles.mono}
+                              title={peer.subver || undefined}
+                            >
+                              {peer.subver
+                                ? formatNodeSubversion(peer.subver)
+                                : '–'}
                             </td>
                             <td>
                               <Badge

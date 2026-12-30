@@ -1,38 +1,44 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Card, Table, CardBody, TabPane, Spinner } from 'reactstrap';
-import styles from './MasternodesList.module.scss';
+import React, { useMemo } from 'react';
+import { Badge, TabPane } from 'reactstrap';
+import { Link } from 'react-router-dom';
+import { connect } from 'react-redux';
+import DataTable, { DataTableColumn } from '../../../../components/DataTable';
 import { I18n } from '../../../../utils/i18n';
 import { filterByValue } from '../../../../utils/utility';
-import {
-  MASTER_NODES_PATH,
-  MASTERNODE_LIST_PAGE_SIZE,
-  ALL,
-} from '../../../../constants';
+import { ALL, MASTER_NODES_PATH } from '../../../../constants';
 import { MasterNodeObject } from '../../masterNodeInterface';
-import { Link } from 'react-router-dom';
-import Pagination from '../../../../components/Pagination';
-import { connect } from 'react-redux';
+import styles from './MasternodesList.module.scss';
 
 interface MasternodesListProps {
   searchQuery: string;
   enabledMasternodes: MasterNodeObject[];
   isLoadingMasternodes: boolean;
   isMasternodesLoaded: boolean;
+  locale?: string;
 }
 
-const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
-  props: MasternodesListProps
-) => {
-  const defaultPage = 1;
-  const {
-    searchQuery,
-    enabledMasternodes,
-    isLoadingMasternodes,
-    isMasternodesLoaded,
-  } = props;
-  const [currentPage, setCurrentPage] = useState<number>(defaultPage);
+const getStateBadgeColor = (state: string): string => {
+  switch ((state || '').toUpperCase()) {
+    case 'ENABLED':
+      return 'success';
+    case 'PRE_ENABLED':
+      return 'info';
+    case 'PRE_RESIGNED':
+      return 'warning';
+    case 'RESIGNED':
+      return 'secondary';
+    default:
+      return 'secondary';
+  }
+};
 
-  const pageSize = MASTERNODE_LIST_PAGE_SIZE;
+const MasternodesList: React.FunctionComponent<MasternodesListProps> = ({
+  searchQuery,
+  enabledMasternodes,
+  isLoadingMasternodes,
+  isMasternodesLoaded,
+  locale = 'en',
+}) => {
   const filteredMasternodes = useMemo(() => {
     if (!searchQuery) {
       return enabledMasternodes;
@@ -40,145 +46,142 @@ const MasternodesList: React.FunctionComponent<MasternodesListProps> = (
     return filterByValue(enabledMasternodes, searchQuery);
   }, [enabledMasternodes, searchQuery]);
 
-  const total = filteredMasternodes.length;
-  const pagesCount = Math.max(1, Math.ceil(total / pageSize));
-  const safePage = Math.min(currentPage, pagesCount);
-  const from = (safePage - 1) * pageSize;
-  const to = Math.min(total, safePage * pageSize);
+  const localeTag = locale === 'de' ? 'de-DE' : 'en-US';
 
-  const tableData = useMemo(
-    () => filteredMasternodes.slice(from, from + pageSize),
-    [filteredMasternodes, from, pageSize]
+  const columns = useMemo<DataTableColumn<MasterNodeObject>[]>(
+    () => [
+      {
+        key: 'state',
+        header: I18n.t('containers.masterNodes.masterNodesList.status'),
+        sortable: true,
+        sortValue: (mn) => mn.state || '',
+        filterType: 'select',
+        filterValue: (mn) => mn.state || '',
+        render: (mn) => (
+          <Badge color={getStateBadgeColor(mn.state)} pill>
+            {mn.state}
+          </Badge>
+        ),
+      },
+      {
+        key: 'ownerAuthAddress',
+        header: I18n.t('containers.masterNodes.masterNodesList.ownerAddress'),
+        sortable: true,
+        sortValue: (mn) => mn.ownerAuthAddress || '',
+        filterType: 'text',
+        filterValue: (mn) => mn.ownerAuthAddress || '',
+        render: (mn) => (
+          <Link
+            className={`${styles.address} ${styles.mono}`}
+            to={`${MASTER_NODES_PATH}/${mn.hash}`}
+          >
+            {mn.ownerAuthAddress}
+          </Link>
+        ),
+      },
+      {
+        key: 'operatorAuthAddress',
+        header: I18n.t(
+          'containers.masterNodes.masterNodesList.operatorAddress'
+        ),
+        sortable: true,
+        sortValue: (mn) => mn.operatorAuthAddress || '',
+        filterType: 'text',
+        filterValue: (mn) => mn.operatorAuthAddress || '',
+        render: (mn) => (
+          <span className={styles.mono}>{mn.operatorAuthAddress}</span>
+        ),
+      },
+      {
+        key: 'creationHeight',
+        header: I18n.t('containers.masterNodes.masterNodesList.registered'),
+        align: 'right',
+        sortable: true,
+        sortValue: (mn) => Number(mn.creationHeight ?? 0),
+        filterType: 'numberRange',
+        filterValue: (mn) => Number(mn.creationHeight ?? 0),
+        render: (mn) => (
+          <span className='text-nowrap'>
+            {Number(mn.creationHeight ?? 0).toLocaleString(localeTag)}
+          </span>
+        ),
+      },
+      {
+        key: 'mintedBlocks',
+        header: I18n.t('containers.masterNodes.masterNodesList.mintedBlocks'),
+        align: 'right',
+        sortable: true,
+        sortValue: (mn) => Number(mn.mintedBlocks ?? 0),
+        filterType: 'numberRange',
+        filterValue: (mn) => Number(mn.mintedBlocks ?? 0),
+        render: (mn) => (
+          <span className='text-nowrap'>
+            {Number(mn.mintedBlocks ?? 0).toLocaleString(localeTag)}
+          </span>
+        ),
+      },
+    ],
+    [localeTag]
   );
 
-  function paginate(pageNumber: number) {
-    setCurrentPage(pageNumber);
-  }
-
-  useEffect(() => {
-    if (searchQuery) {
-      setCurrentPage(defaultPage);
-    }
-  }, [searchQuery]);
-
-  const loadHtml = () => {
-    if (isLoadingMasternodes || !isMasternodesLoaded) {
-      return (
-        <TabPane tabId={ALL}>
-          <Card className='table-responsive-md'>
-            <CardBody className='d-flex align-items-center'>
-              <Spinner size='sm' className='me-2'>
-                {I18n.t('containers.masterNodes.masterNodesList.loading')}
-              </Spinner>
-              <span aria-hidden='true'>
-                {I18n.t('containers.masterNodes.masterNodesList.loading')}
-              </span>
-            </CardBody>
-          </Card>
-        </TabPane>
-      );
-    }
-    if (!tableData.length) {
-      return (
-        <TabPane tabId={ALL}>
-          <Card className='table-responsive-md'>
-            <CardBody>
-              {I18n.t('containers.masterNodes.masterNodesList.noMasterNodes')}
-            </CardBody>
-          </Card>
-        </TabPane>
-      );
-    }
-    return (
-      <TabPane tabId={ALL}>
-        <Card className={styles.card}>
-          <div className={`${styles.tableResponsive} table-responsive-xl`}>
-            <Table className={styles.table}>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>
-                    {I18n.t(
-                      'containers.masterNodes.masterNodesList.ownerAddress'
-                    )}
-                  </th>
-                  <th>
-                    {I18n.t(
-                      'containers.masterNodes.masterNodesList.operatorAddress'
-                    )}
-                  </th>
-                  <th>
-                    {I18n.t(
-                      'containers.masterNodes.masterNodesList.registered'
-                    )}
-                  </th>
-                  <th>
-                    {I18n.t(
-                      'containers.masterNodes.masterNodesList.mintedBlocks'
-                    )}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableData.map((masternode) => (
-                  <tr key={masternode.hash} className={styles.masternodeRow}>
-                    <td className={styles.status}>
-                      <span
-                        className={`txn-status-${masternode.state.toLowerCase()}`}
-                      >
-                        {masternode.state}
-                      </span>
-                    </td>
-                    <td>
-                      <Link
-                        className={styles.address}
-                        to={`${MASTER_NODES_PATH}/${masternode.hash}`}
-                      >
-                        {masternode.ownerAuthAddress}
-                      </Link>
-                    </td>
-                    <td>
-                      <div>{masternode.operatorAuthAddress}</div>
-                    </td>
-                    <td>
-                      <div>{masternode.creationHeight}</div>
-                    </td>
-                    <td>
-                      <div>{masternode.mintedBlocks}</div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+  return (
+    <TabPane tabId={ALL} className={styles.tabPaneFill}>
+      <DataTable<MasterNodeObject>
+        data={filteredMasternodes}
+        columns={columns}
+        rowKey={(mn) => mn.hash}
+        defaultSort={{ key: 'mintedBlocks', direction: 'desc' }}
+        defaultPageSize={25}
+        isLoading={isLoadingMasternodes || !isMasternodesLoaded}
+        locale={locale}
+        testIdPrefix='masternodes-table'
+        searchPlaceholder={I18n.t(
+          'containers.masterNodes.masterNodesPage.searchBar'
+        )}
+        searchableText={(mn) =>
+          [
+            mn.hash,
+            mn.ownerAuthAddress,
+            mn.operatorAuthAddress,
+            mn.state,
+            String(mn.creationHeight ?? ''),
+          ].join(' ')
+        }
+        emptyMessage={I18n.t(
+          'containers.masterNodes.masterNodesList.noMasterNodes'
+        )}
+        renderExpandedRow={(mn) => (
+          <div className='small d-flex flex-column gap-1'>
+            <div>
+              <strong>
+                {`${I18n.t('containers.masterNodes.masterNodesList.hash')}: `}
+              </strong>
+              <span className={styles.mono}>{mn.hash}</span>
+            </div>
+            {mn.resignHeight != null && Number(mn.resignHeight) >= 0 && (
+              <div>
+                <strong>Resign height: </strong>
+                <span className={styles.mono}>
+                  {Number(mn.resignHeight).toLocaleString(localeTag)}
+                </span>
+              </div>
+            )}
           </div>
-        </Card>
-        <Pagination
-          label={I18n.t(
-            'containers.masterNodes.masterNodesList.paginationRange',
-            {
-              to,
-              total,
-              from: from + 1,
-            }
-          )}
-          currentPage={safePage}
-          pagesCount={pagesCount}
-          handlePageClick={paginate}
-        />
-      </TabPane>
-    );
-  };
-
-  return <>{loadHtml()}</>;
+        )}
+      />
+    </TabPane>
+  );
 };
 
 const mapStateToProps = (state) => {
   const {
     masterNodes: { isLoadingMasternodes, isMasternodesLoaded },
+    i18n,
   } = state;
   return {
     isLoadingMasternodes,
     isMasternodesLoaded,
+    locale: i18n?.locale || 'en',
   };
 };
 

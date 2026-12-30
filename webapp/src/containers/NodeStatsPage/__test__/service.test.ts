@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  computeBlockchainSyncPct,
   computeBlockTelemetry,
   computeNetworkRates,
   computePeerSummary,
@@ -8,6 +9,7 @@ import {
   fetchNodeStatsTick,
   formatBytes,
   formatDurationShort,
+  formatNodeSubversion,
   formatRateKBps,
   isModernPeerSubver,
 } from '../service';
@@ -18,12 +20,25 @@ import {
 } from '../types';
 
 describe('NodeStatsPage service analytics', () => {
+  it('formats BIP-14 subversion strings into compact vX.Y.Z[.W][-pre] display format', () => {
+    expect(formatNodeSubversion('/DeFiChain:4.2.7/')).toBe('v4.2.7');
+    expect(formatNodeSubversion('/DeFiChain:4.2.6.1/')).toBe('v4.2.6.1');
+    expect(formatNodeSubversion('/DeFiChain:4.2.7-beta9/')).toBe('v4.2.7-beta9');
+    expect(formatNodeSubversion('/DeFiChain:4.2.7(custom)/')).toBe('v4.2.7');
+    expect(formatNodeSubversion('4.2.7')).toBe('v4.2.7');
+    expect(formatNodeSubversion('v4.2.7.1')).toBe('v4.2.7.1');
+    expect(formatNodeSubversion('/OtherClient:1.0.0/')).toBe('OtherClient:1.0.0');
+    expect(formatNodeSubversion('')).toBe('unknown');
+  });
+
   it('detects modern v4.2.7+ vs legacy peer subversions accurately', () => {
     expect(isModernPeerSubver('/DeFiChain:4.2.7/')).toBe(true);
+    expect(isModernPeerSubver('v4.2.7')).toBe(true);
     expect(isModernPeerSubver('/DeFiChain:4.2.8/')).toBe(true);
     expect(isModernPeerSubver('/DeFiChain:4.3.0/')).toBe(true);
     expect(isModernPeerSubver('/DeFiChain:5.0.0/')).toBe(true);
     expect(isModernPeerSubver('/DeFiChain:4.2.6.1/')).toBe(false);
+    expect(isModernPeerSubver('v4.2.6.1')).toBe(false);
     expect(isModernPeerSubver('/DeFiChain:4.2.5/')).toBe(false);
     expect(isModernPeerSubver('/DeFiChain:3.2.10/')).toBe(false);
     expect(isModernPeerSubver('')).toBe(false);
@@ -59,6 +74,35 @@ describe('NodeStatsPage service analytics', () => {
     expect(computeSyncBlocksPerMin(100, 0, 130, 30000)).toBe(60);
     expect(computeSyncBlocksPerMin(100, 0, 100, 30000)).toBe(0);
     expect(computeSyncBlocksPerMin(null, null, 100, 30000)).toBe(0);
+  });
+
+  it('reports 100% sync when tip is reached even if verificationprogress lags below 100% (Minor #3)', () => {
+    expect(
+      computeBlockchainSyncPct({
+        chain: 'main',
+        blocks: 6699067,
+        headers: 6699067,
+        verificationprogress: 0.9784,
+        size_on_disk: 100,
+        pruned: false,
+        initialblockdownload: false,
+      })
+    ).toBe(100);
+
+    // During IBD while behind headers, reports accurate block height percentage capped at 99.99%
+    expect(
+      computeBlockchainSyncPct({
+        chain: 'main',
+        blocks: 5000000,
+        headers: 6699067,
+        verificationprogress: 0.72,
+        size_on_disk: 100,
+        pruned: false,
+        initialblockdownload: true,
+      })
+    ).toBeCloseTo((5000000 / 6699067) * 100, 4);
+
+    expect(computeBlockchainSyncPct(null)).toBe(0);
   });
 
   it('aggregates peer version buckets and summary stats (median ping, inbound/outbound)', () => {
@@ -107,13 +151,13 @@ describe('NodeStatsPage service analytics', () => {
     const buckets = computePeerVersionBuckets(peers);
     expect(buckets).toHaveLength(2);
     expect(buckets[0]).toMatchObject({
-      subver: '/DeFiChain:4.2.7/',
+      subver: 'v4.2.7',
       count: 2,
       isModern: true,
     });
     expect(buckets[0].sharePct).toBeCloseTo(66.666, 2);
     expect(buckets[1]).toMatchObject({
-      subver: '/DeFiChain:4.2.5/',
+      subver: 'v4.2.5',
       count: 1,
       isModern: false,
     });

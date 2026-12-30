@@ -53,7 +53,11 @@ const VoteConfirmModal: React.FC<VoteConfirmModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setDecision('yes');
-      setSelectedMnIds(eligibleMasternodes.map((mn) => mn.hash));
+      setSelectedMnIds(
+        eligibleMasternodes
+          .filter((mn) => mn.hasMintedBlocks)
+          .map((mn) => mn.hash)
+      );
       setConfirmStep(false);
     }
   }, [isOpen, proposal?.proposalId, eligibleMasternodes]);
@@ -63,13 +67,17 @@ const VoteConfirmModal: React.FC<VoteConfirmModalProps> = ({
   }
 
   const toggleMasternode = (hash: string) => {
+    const mn = eligibleMasternodes.find((item) => item.hash === hash);
+    if (!mn?.hasMintedBlocks) {
+      return;
+    }
     setSelectedMnIds((prev) =>
       prev.includes(hash) ? prev.filter((id) => id !== hash) : [...prev, hash]
     );
   };
 
-  const hasSelectedUnminted = eligibleMasternodes.some(
-    (mn) => selectedMnIds.includes(mn.hash) && !mn.hasMintedBlocks
+  const hasAnyUnminted = eligibleMasternodes.some(
+    (mn) => !mn.hasMintedBlocks
   );
 
   const hasSubmitted = voteResults.length > 0 || Boolean(voteError);
@@ -138,7 +146,9 @@ const VoteConfirmModal: React.FC<VoteConfirmModalProps> = ({
                       <Input
                         type='checkbox'
                         checked={checked}
-                        disabled={confirmStep || isSubmitting}
+                        disabled={
+                          confirmStep || isSubmitting || !mn.hasMintedBlocks
+                        }
                         onChange={() => toggleMasternode(mn.hash)}
                         id={`gov-mn-${mn.hash}`}
                       />
@@ -167,7 +177,7 @@ const VoteConfirmModal: React.FC<VoteConfirmModalProps> = ({
               })}
             </FormGroup>
 
-            {hasSelectedUnminted && (
+            {hasAnyUnminted && (
               <Alert color='warning' data-testid='gov-unminted-warning'>
                 {I18n.t('containers.governance.voteModal.unmintedWarning')}
               </Alert>

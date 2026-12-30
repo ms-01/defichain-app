@@ -234,6 +234,7 @@ export const REFRESH_TESTPOOLSWAP_COUNTER = 30000;
 export const PRICE_IMPACT_WARNING_FACTOR = 0.2;
 
 export const TXN_CSV_HEADERS = [
+  { label: 'Transaction ID', key: 'txid' },
   { label: 'Block Height', key: 'blockHeight' },
   { label: 'Block Hash', key: 'blockHash' },
   { label: 'DD/MM/YYYY (Date) / Time', key: 'blockTime' },

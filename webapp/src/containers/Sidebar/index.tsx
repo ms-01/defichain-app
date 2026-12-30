@@ -432,12 +432,12 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
       </div>
       <div
         className={`${styles.currentNodeVersion} text-center pb-3`}
-        title={`App ${PACKAGE_VERSION}${
-          nodeVersion ? ` · Node ${nodeVersion}` : ''
+        title={`App v${PACKAGE_VERSION.replace(/^v/i, '')}${
+          nodeVersion ? ` · Node v${nodeVersion.replace(/^v/i, '')}` : ''
         }`}
       >
-        {`App ${PACKAGE_VERSION}`}
-        {nodeVersion ? ` · Node ${nodeVersion}` : ''}
+        {`App v${PACKAGE_VERSION.replace(/^v/i, '')}`}
+        {nodeVersion ? ` · Node v${nodeVersion.replace(/^v/i, '')}` : ''}
       </div>
     </div>
   );

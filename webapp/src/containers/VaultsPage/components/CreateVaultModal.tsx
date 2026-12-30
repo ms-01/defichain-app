@@ -53,10 +53,17 @@ const CreateVaultModal: React.FC<CreateVaultModalProps> = ({
   }, [isOpen, defaultScheme, defaultOwnerAddress]);
 
   const hasWalletAddresses = walletAddresses.length > 0;
+  const hasSubmitted = Boolean(txId);
+  const canSubmit =
+    !isSubmitting &&
+    !hasSubmitted &&
+    Boolean(loanSchemeId) &&
+    hasWalletAddresses &&
+    Boolean(ownerAddress.trim());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loanSchemeId || !ownerAddress.trim()) return;
+    if (!canSubmit || hasSubmitted) return;
     onSubmit({
       loanSchemeId,
       ownerAddress: ownerAddress.trim(),
@@ -112,7 +119,7 @@ const CreateVaultModal: React.FC<CreateVaultModalProps> = ({
               type='select'
               value={loanSchemeId}
               onChange={(e) => setLoanSchemeId(e.target.value)}
-              disabled={isSubmitting || loanSchemes.length === 0}
+              disabled={isSubmitting || hasSubmitted || loanSchemes.length === 0}
               data-testid='vault-scheme-select'
             >
               {loanSchemes.map((scheme) => (
@@ -135,7 +142,7 @@ const CreateVaultModal: React.FC<CreateVaultModalProps> = ({
                 type='select'
                 value={ownerAddress}
                 onChange={(e) => setOwnerAddress(e.target.value)}
-                disabled={isSubmitting}
+                disabled={isSubmitting || hasSubmitted}
                 data-testid='vault-owner-select'
               >
                 {walletAddresses.map((addr) => (
@@ -152,25 +159,36 @@ const CreateVaultModal: React.FC<CreateVaultModalProps> = ({
           </small>
         </ModalBody>
         <ModalFooter>
-          <Button
-            color='secondary'
-            outline
-            type='button'
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
-            {I18n.t('containers.vaults.cancel')}
-          </Button>
-          <Button
-            color='primary'
-            type='submit'
-            disabled={
-              isSubmitting || !loanSchemeId || !hasWalletAddresses || !ownerAddress.trim()
-            }
-            data-testid='vault-create-submit'
-          >
-            {isSubmitting ? <Spinner size='sm' /> : I18n.t('containers.vaults.createVault')}
-          </Button>
+          {hasSubmitted ? (
+            <Button
+              color='primary'
+              type='button'
+              onClick={onClose}
+              data-testid='vault-create-close'
+            >
+              {I18n.t('containers.vaults.close')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                color='secondary'
+                outline
+                type='button'
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                {I18n.t('containers.vaults.cancel')}
+              </Button>
+              <Button
+                color='primary'
+                type='submit'
+                disabled={!canSubmit}
+                data-testid='vault-create-submit'
+              >
+                {isSubmitting ? <Spinner size='sm' /> : I18n.t('containers.vaults.createVault')}
+              </Button>
+            </>
+          )}
         </ModalFooter>
       </Form>
     </Modal>

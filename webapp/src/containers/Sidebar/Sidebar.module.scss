@@ -2,12 +2,12 @@
 @import '../../scss/bootstrap/common';
 
 .sidebar {
-  width: 240px;
+  width: 260px;
   background-color: var(--bg-surface);
   color: var(--text-primary);
   display: flex;
   flex-direction: column;
-  flex: 0 0 240px;
+  flex: 0 0 260px;
   z-index: 2;
 }
 
@@ -97,31 +97,34 @@ div[disabled] {
 
 .navs {
   flex-grow: 1;
-  padding: 16px;
+  padding: 12px;
   min-height: 384px;
   display: flex;
   flex-wrap: nowrap;
   flex-direction: column;
   justify-content: space-between;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .navMain,
 .navSub {
-  margin-top: 12px;
-  margin-bottom: 16px;
+  margin-top: 8px;
+  margin-bottom: 12px;
   flex-wrap: nowrap;
 
   .navItem {
-    margin: 0.25rem 0;
+    margin: 0.18rem 0;
   }
 
   .navLink {
     color: var(--text-muted);
     display: flex;
     align-items: center;
-    padding: 0.75rem 1rem;
+    padding: 0.58rem 0.75rem;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     text-transform: none;
     font-weight: $font-weight-normal;
@@ -136,9 +139,9 @@ div[disabled] {
     }
 
     svg {
-      width: 24px;
-      height: 24px;
-      margin-right: 12px;
+      width: 22px;
+      height: 22px;
+      margin-right: 10px;
       flex-shrink: 0;
     }
   }
