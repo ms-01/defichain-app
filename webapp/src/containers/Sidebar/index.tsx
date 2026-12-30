@@ -25,6 +25,7 @@ import {
   MdSwapHoriz,
   MdSwapCalls,
   MdContacts,
+  MdShowChart,
 } from 'react-icons/md';
 import { HiTerminal } from 'react-icons/hi';
 import {
@@ -42,6 +43,7 @@ import {
   VAULTS_PATH,
   AUCTIONS_PATH,
   ICX_PATH,
+  NODE_STATS_PATH,
   TOKENS_PATH,
   SWAP_PATH,
   WALLET_TOKENS_PATH,
@@ -347,6 +349,16 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
             </NavItem>
             <NavItem className={styles.navItem}>
               <NavLink
+                to={NODE_STATS_PATH}
+                tag={RRNavLink}
+                className={navLinkClassName(NODE_STATS_PATH)}
+              >
+                <MdShowChart />
+                {I18n.t('containers.sideBar.nodeStats')}
+              </NavLink>
+            </NavItem>
+            <NavItem className={styles.navItem}>
+              <NavLink
                 to={MASTER_NODES_PATH}
                 tag={RRNavLink}
                 className={navLinkClassName(MASTER_NODES_PATH)}
@@ -373,6 +385,17 @@ const Sidebar: React.FunctionComponent<SidebarProps> = (props) => {
           </Nav>
         )}
         <Nav className={`${styles.navSub} ${styles.navSubIcon}`}>
+          <NavItem>
+            <NavLink
+              to={NODE_STATS_PATH}
+              tag={RRNavLink}
+              className={navLinkClassName(NODE_STATS_PATH)}
+              title={I18n.t('containers.sideBar.nodeStats')}
+            >
+              <MdShowChart />
+            </NavLink>
+          </NavItem>
+
           <NavItem>
             <NavLink
               to={CONSOLE_RPC_CALL_BASE_PATH}

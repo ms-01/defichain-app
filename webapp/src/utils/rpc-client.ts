@@ -1258,6 +1258,56 @@ export default class RpcClient {
     return result;
   };
 
+  getNetworkInfo = async (): Promise<any> => {
+    const { data } = await this.call('/', methodNames.GET_NETWORK_INFO, []);
+    return data?.result ?? null;
+  };
+
+  getNetTotals = async (): Promise<any> => {
+    const { data } = await this.call('/', methodNames.GET_NET_TOTALS, []);
+    return data?.result ?? null;
+  };
+
+  getMempoolInfo = async (): Promise<any> => {
+    const { data } = await this.call('/', methodNames.GET_MEMPOOL_INFO, []);
+    return data?.result ?? null;
+  };
+
+  getRawPeerInfo = async (): Promise<any[]> => {
+    const { data } = await this.call('/', methodNames.GET_PEER_INFO, []);
+    return Array.isArray(data?.result) ? data.result : [];
+  };
+
+  getBlockSummary = async (
+    blockHash: string
+  ): Promise<{
+    height: number;
+    hash: string;
+    time: number;
+    size: number;
+    nTx: number;
+  } | null> => {
+    const cacheKey = `rpc.getBlockSummary.${blockHash}`;
+    const cached = lruCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const { data } = await this.call('/', methodNames.GET_BLOCK, [blockHash, 1]);
+    const raw = data?.result;
+    if (!raw || typeof raw.height !== 'number') {
+      return null;
+    }
+    const summary = {
+      height: raw.height,
+      hash: String(raw.hash ?? blockHash),
+      time: Number(raw.time ?? 0),
+      size: Number(raw.size ?? 0),
+      nTx: Number(raw.nTx ?? (Array.isArray(raw.tx) ? raw.tx.length : 0)),
+    };
+    lruCache.put(cacheKey, summary);
+    return summary;
+  };
+
   listGovProposals = async (
     type: string = 'all',
     status: string = 'all',
