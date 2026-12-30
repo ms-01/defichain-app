@@ -63,6 +63,18 @@ describe('configFormat [regtest] alias & wallet section writes', () => {
     expect(decoded).toBe(raw);
   });
 
+  it('is idempotent on addnode and masternode_operator without double-bracketing', () => {
+    const raw =
+      'regtest=1\naddnode=defi-node-0:19555\nmasternode_operator=abc\n[regtest]\nrpcport=19554\n';
+    const once = formatConfigFileRead(raw);
+    const twice = formatConfigFileRead(once);
+    expect(twice).toBe(once);
+    const parsed: any = ini.parse(twice);
+    expect(parsed.addnode).toEqual(['defi-node-0:19555']);
+    expect(parsed.masternode_operator).toEqual(['abc']);
+    expect(parsed['addnode[]']).toBeUndefined();
+  });
+
   it('maps network names to safe INI section keys and persists restored wallet under [regtest]', () => {
     expect(getConfigSectionKey('main')).toBe('main');
     expect(getConfigSectionKey('test')).toBe('test');

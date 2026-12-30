@@ -23,11 +23,15 @@ const REGTEST_ALIAS_HEADER_RE = new RegExp(
 
 // Add squarebrackets masternode_operator/addnode in config file and alias [regtest]
 // section headers so ini.parse does not collide with the root-level regtest=0/1 option.
+// Idempotent: calling formatConfigFileRead more than once never double-brackets keys.
 export const formatConfigFileRead = (fileData: string) => {
   return fileData
     .replace(REGTEST_SECTION_HEADER_RE, `$1[${REGTEST_SECTION_ALIAS}]$2`)
-    .replace(new RegExp(MASTERNODE_OPERATOR, 'gi'), `${MASTERNODE_OPERATOR}[]`)
-    .replace(new RegExp(ADDNODE, 'gi'), `${ADDNODE}[]`);
+    .replace(
+      new RegExp(`${MASTERNODE_OPERATOR}(?!\\[\\])`, 'gi'),
+      `${MASTERNODE_OPERATOR}[]`
+    )
+    .replace(new RegExp(`${ADDNODE}(?!\\[\\])`, 'gi'), `${ADDNODE}[]`);
 };
 
 // Remove squarebrackets masternode_operator/addnode in config file and restore

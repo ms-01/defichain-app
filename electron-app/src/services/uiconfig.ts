@@ -7,7 +7,6 @@ import {
   writeFile,
   getRpcAuth,
   createDir,
-  formatConfigFileRead,
   formatConfigFileWrite,
   formatRPCAuth,
   getPlatform,
@@ -75,8 +74,9 @@ export default class UiConfig {
   }
 
   getExistingConfig(path: string): RPCConfigItem {
+    // getFileData already applies formatConfigFileRead
     const fileData = getFileData(path);
-    const configData = ini.parse(formatConfigFileRead(fileData)) as RPCConfigItem;
+    const configData = ini.parse(fileData) as RPCConfigItem;
     // check for required data in default config
     const missing = (['rpcauth', 'rpcuser', 'rpcpassword'] as const).filter(
       (key) => !configData[key]
