@@ -88,7 +88,7 @@ describe('MasterNodesList loading and empty states', () => {
     expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 
-  it('renders masternode rows after fetch completes with results', async () => {
+  it('renders masternode rows synchronously without flashing empty state and shows masternodes pagination', () => {
     const sample = testData.fetchMasternodesSuccess[0] as MasterNodeObject;
 
     renderMasternodesList({
@@ -97,10 +97,9 @@ describe('MasterNodesList loading and empty states', () => {
       enabledMasternodes: [sample],
     });
 
-    expect(
-      await screen.findByText(sample.ownerAuthAddress)
-    ).toBeInTheDocument();
+    expect(screen.getByText(sample.ownerAuthAddress)).toBeInTheDocument();
     expect(screen.getByText(sample.operatorAuthAddress)).toBeInTheDocument();
+    expect(screen.getByText(/1 – 1 of 1 masternodes/i)).toBeInTheDocument();
     expect(
       screen.queryByText('No masternodes available')
     ).not.toBeInTheDocument();

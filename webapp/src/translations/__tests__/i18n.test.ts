@@ -44,6 +44,7 @@ describe('i18n locale resolution and moment synchronization', () => {
     expect(syncMomentLocale('de')).toBe('de');
     expect(moment.locale()).toBe('de');
     expect(moment().subtract(5, 'minutes').fromNow()).toBe('vor 5 Minuten');
+    expect(moment().subtract(2, 'months').fromNow()).toBe('vor 2 Monaten');
     expect(getDateFormat()).toBe(DATE_FORMAT_DE);
 
     expect(syncMomentLocale('ua')).toBe('uk');
@@ -56,7 +57,7 @@ describe('i18n locale resolution and moment synchronization', () => {
     expect(getDateFormat()).toBe(DATE_FORMAT);
   });
 
-  it('resolves all paginationRange keys in German with "von"', () => {
+  it('resolves pagination, history loading, and masternodes keys in German', () => {
     let state = i18nReducer(undefined, loadTranslations({ de: deMessages }));
     state = i18nReducer(state, setLocale('de'));
     syncTranslationWithStore({ getState: () => ({ i18n: state }) });
@@ -66,6 +67,7 @@ describe('i18n locale resolution and moment synchronization', () => {
       'containers.blockChainPage.blockTxn.paginationRange',
       'containers.tokens.tokensPage.paginationRange',
       'containers.liquidity.liquidityPage.paginationRange',
+      'containers.masterNodes.masterNodesList.paginationRange',
       'containers.wallet.walletPage.paginationRange',
       'containers.wallet.walletPage.walletPaginationRange',
       'containers.wallet.walletPage.txPaginationRange',
@@ -78,5 +80,16 @@ describe('i18n locale resolution and moment synchronization', () => {
       expect(rendered).not.toContain(' of ');
       expect(rendered).not.toBe(key);
     }
+
+    expect(I18n.t('components.pagination.first')).toBe('Erste');
+    expect(I18n.t('components.pagination.previous')).toBe('Zurück');
+    expect(I18n.t('components.pagination.next')).toBe('Weiter');
+    expect(I18n.t('components.pagination.last')).toBe('Letzte');
+    expect(I18n.t('containers.wallet.walletPage.loadingHistory')).toBe(
+      'Transaktionsverlauf wird geladen...'
+    );
+    expect(I18n.t('containers.wallet.walletPage.loadingHistoryHint')).toContain(
+      'Wallet-Adressen'
+    );
   });
 });

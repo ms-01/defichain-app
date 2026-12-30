@@ -20,6 +20,15 @@ export default defineConfig(({ mode }) => {
         { find: 'buffer', replacement: 'buffer/' },
         { find: 'stream', replacement: 'stream-browserify' },
         { find: 'process/browser', replacement: 'process/browser.js' },
+        // Force a single moment instance so `moment/locale/*` UMD registrations
+        // attach to the exact same `moment` imported by application code.
+        {
+          find: /^moment$/,
+          replacement: resolve(
+            import.meta.dirname,
+            './node_modules/moment/moment.js'
+          ),
+        },
       ],
     },
     css: {
