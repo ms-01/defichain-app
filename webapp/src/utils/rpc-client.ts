@@ -62,6 +62,7 @@ export const WALLET_CACHE_PREFIXES = [
   'rpc.listAccounts.',
   'rpc.getListAccountHistory.',
   'rpc.accountHistoryCount.',
+  'rpc.getMempoolEntry.',
   'history.externalOutgoingSends.',
 ];
 
@@ -513,6 +514,61 @@ export default class RpcClient {
       return entries;
     }
     return result;
+  };
+
+  getMempoolEntry = async (txId: string): Promise<any | null> => {
+    const trimmed = (txId || '').trim();
+    if (!trimmed) {
+      return null;
+    }
+    const bestBlockHash = await this.getBestBlockHash();
+    const cacheKey = `rpc.getMempoolEntry.${bestBlockHash}.${trimmed}`;
+    const cached = lruCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+    try {
+      const { data } = await this.call('/', methodNames.GET_MEMPOOL_ENTRY, [
+        trimmed,
+      ]);
+      if (data?.error) {
+        if (
+          data.error.code === -5 ||
+          /not in mempool/i.test(String(data.error.message || ''))
+        ) {
+          lruCache.put(cacheKey, null);
+          return null;
+        }
+        throw new Error(String(data.error.message || 'getmempoolentry failed'));
+      }
+      const entry = data?.result ?? null;
+      lruCache.put(cacheKey, entry);
+      return entry;
+    } catch (err: any) {
+      const rpcErr = err?.response?.data?.error;
+      const errMsg = String(rpcErr?.message || err?.message || '');
+      if (rpcErr?.code === -5 || /not in mempool/i.test(errMsg)) {
+        lruCache.put(cacheKey, null);
+        return null;
+      }
+      throw err;
+    }
+  };
+
+  abandonTransaction = async (txId: string): Promise<void> => {
+    const trimmed = (txId || '').trim();
+    if (!trimmed) {
+      throw new Error('Transaction ID is required');
+    }
+    const { data } = await this.call('/', methodNames.ABANDON_TRANSACTION, [
+      trimmed,
+    ]);
+    if (data?.error) {
+      throw new Error(
+        String(data.error.message || 'abandontransaction failed')
+      );
+    }
+    invalidateWalletCaches();
   };
 
   listUnspent = async (

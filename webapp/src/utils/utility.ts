@@ -4,7 +4,10 @@ import axios from 'axios';
 import { EXPLORER_TX_URL } from '@defi_types/settings';
 
 import * as log from './electronLogger';
-import { assertSolvableWalletAddress } from './walletAddress';
+import {
+  assertSolvableWalletAddress,
+  filterSolvableAddresses,
+} from './walletAddress';
 import moment from 'moment';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
@@ -792,11 +795,33 @@ export const fetchPoolPairDataWithPagination = async (
 ) => {
   const rpcClient = new RpcClient();
   const govResult = await rpcClient.getGov();
-  const lpDailyDfiReward = govResult[LP_DAILY_DFI_REWARD];
-  const poolStats = await getPoolStatsFromAPI(lpDailyDfiReward);
-  const coinPriceObj = await parsedCoinPriceData(poolStats);
+  const lpDailyDfiReward = govResult?.[LP_DAILY_DFI_REWARD] ?? 0;
+  let poolStats: Record<string, any> = {};
+  let coinPriceObj: Record<string, any> = {};
+  try {
+    poolStats = (await getPoolStatsFromAPI(lpDailyDfiReward)) || {};
+    coinPriceObj = (await parsedCoinPriceData(poolStats)) || {};
+  } catch (err) {
+    log.error(
+      `Failed to fetch online pool stats; continuing with local node pool pairs: ${getErrorMessage(
+        err
+      )}`
+    );
+    poolStats = {};
+    coinPriceObj = {};
+  }
 
-  const poolShares = await handleFetchPoolshares();
+  let poolShares: any[] = [];
+  try {
+    poolShares = (await handleFetchPoolshares()) || [];
+  } catch (err) {
+    log.error(
+      `Failed to fetch local pool shares while loading pool pairs: ${getErrorMessage(
+        err
+      )}`
+    );
+    poolShares = [];
+  }
 
   const list: any[] = [];
   const result = await fetchList(start, true, limit);
@@ -805,10 +830,10 @@ export const fetchPoolPairDataWithPagination = async (
     const tokenAData = await handleFetchToken(idTokenA);
     const tokenBData = await handleFetchToken(idTokenB);
 
-    const yearlyPoolReward = new BigNumber(lpDailyDfiReward)
-      .times(rewardPct)
+    const yearlyPoolReward = new BigNumber(lpDailyDfiReward || 0)
+      .times(rewardPct || 0)
       .times(365)
-      .times(coinPriceObj[DFI_SYMBOL]);
+      .times(coinPriceObj[DFI_SYMBOL] || 0);
 
     const poolShare = poolShares.find((poolshare) => {
       return poolshare.poolID === item;
@@ -857,10 +882,10 @@ export const fetchPoolPairDataWithPagination = async (
       const tokenAData = await handleFetchToken(idTokenA);
       const tokenBData = await handleFetchToken(idTokenB);
 
-      const yearlyPoolReward = new BigNumber(lpDailyDfiReward)
-        .times(rewardPct)
+      const yearlyPoolReward = new BigNumber(lpDailyDfiReward || 0)
+        .times(rewardPct || 0)
         .times(365)
-        .times(coinPriceObj[DFI_SYMBOL]);
+        .times(coinPriceObj[DFI_SYMBOL] || 0);
 
       const poolShare = poolShares.find((poolshare) => {
         return poolshare.poolID === item;
@@ -1024,6 +1049,9 @@ export const getStatsYieldFarming = async (lpDailyDfiReward: number) => {
     const state = store.getState();
     const block = state.syncstatus.latestSyncedBlock;
     const network = getNetworkType();
+    if (network === 'regtest') {
+      return { pools: [] };
+    }
     const result: any = await api.get(
       `listyieldfarming?network=${network}net&block=${block}`,
       {
@@ -1048,6 +1076,9 @@ export const getPoolStatsFromAPI = async (lpDailyDfiReward: number) => {
 const oceanAPI = createCachedClient(`${STATS_API_BLOCK_URL}`, 30 * 1000);
 export const getStatsFromOcean = async () => {
   const network = getNetworkType();
+  if (network === 'regtest') {
+    throw new Error('Ocean stats API is not available on regtest');
+  }
   const result: any = await oceanAPI.get(`${network}net/poolpairs?size=200`, {
     timeout: API_REQUEST_TIMEOUT,
   });
@@ -1285,13 +1316,43 @@ export const getHighestAmountAddressForSymbol = async (
 ): Promise<HighestAmountItem> => {
   let maxAmount = new BigNumber(0);
   let address = '';
+  let rpcClient: RpcClient | undefined;
+  try {
+    rpcClient = new RpcClient();
+  } catch {
+    rpcClient = undefined;
+  }
+
+  let candidateList = list;
+  if (rpcClient && Array.isArray(list) && list.length > 0) {
+    const uniqueAddresses = Array.from(
+      new Set(
+        list
+          .map((item) =>
+            typeof item?.address === 'string' ? item.address.trim() : ''
+          )
+          .filter(Boolean)
+      )
+    );
+    if (uniqueAddresses.length > 0) {
+      const solvableSet = new Set(
+        await filterSolvableAddresses(rpcClient, uniqueAddresses)
+      );
+      candidateList = list.filter(
+        (item) =>
+          typeof item?.address === 'string' &&
+          solvableSet.has(item.address.trim())
+      );
+    }
+  }
+
   const hasSendAmountValidation = (
     sendAmount: BigNumber,
     tokenAmount: BigNumber
   ) => {
     return sendAmount.lte(tokenAmount);
   };
-  for (const obj of list) {
+  for (const obj of candidateList) {
     const tokenSymbol = Object.keys(obj.amount)[0];
     const tokenAmount = new BigNumber(obj.amount[tokenSymbol]);
     const tokenAddress = obj.address;
@@ -1308,7 +1369,20 @@ export const getHighestAmountAddressForSymbol = async (
   }
   if (!address) {
     const paymentRequests = await handleGetPaymentRequest();
-    address = (paymentRequests ?? [])[0]?.address;
+    const requestAddresses = (paymentRequests ?? [])
+      .map((req: any) =>
+        typeof req?.address === 'string' ? req.address.trim() : ''
+      )
+      .filter(Boolean);
+    if (rpcClient && requestAddresses.length > 0) {
+      const solvableRequests = await filterSolvableAddresses(
+        rpcClient,
+        requestAddresses
+      );
+      address = solvableRequests[0] || '';
+    } else {
+      address = requestAddresses[0] || '';
+    }
   }
   return { address, amount: maxAmount };
 };

@@ -137,8 +137,14 @@
         "amountLabel": "Amount",
         "walletBalance": "Wallet balance",
         "destinationLabel": "Destination address",
-        "closeWarning": "Closing this vault returns all remaining collateral and refundable vault fee to the destination address. All loans must be repaid first."
-      }
+        "closeWarning": "Closing this vault returns all remaining collateral and refundable vault fee to the destination address. All loans must be repaid first.",
+        "pendingActionTitle": "Pending action waiting for next block",
+        "pendingActionHint": "The vault table updates once the next block confirms. Submitting again before then will broadcast a second transaction.",
+        "confirmDuplicateAction": "I understand a matching action is already pending and want to submit another"
+      },
+      "pendingActionBadge": "Pending: %{action} (%{detail})",
+      "pendingActionBadgeShort": "Pending: %{action}",
+      "loanPendingBadge": "Loan pending"
     },
     "icx": {
       "title": "Atomic Swap (ICX)",
@@ -492,7 +498,7 @@
         "title": "Masternodes",
         "createMasterNode": "Create",
         "masterNodes": "Masternodes",
-      "governance": "Governance",
+        "governance": "Governance",
         "statistics": "Statistics",
         "list": "List",
         "weeklyIncome": "Weekly income",
@@ -525,7 +531,11 @@
         "tooltipMasternode": "If you have a masternode, your app needs to be open with an unlocked wallet to be able to mint.",
         "preenabled": "Pre-enabled",
         "prebanned": "Pre-banned",
-        "banned": "Banned"
+        "banned": "Banned",
+        "emptyMineTitle": "No masternodes found for this wallet",
+        "emptyMineHint": "This tab shows masternodes owned or operated by keys in this wallet. If your masternode keys are stored in another wallet, switch to the All tab to inspect the network list.",
+        "showAllMasternodes": "Show all masternodes",
+        "operatorOnly": "Operator only"
       },
       "masterNodesList": {
         "status": "Status",
@@ -1233,7 +1243,15 @@
         "utxoVsToken": "UTXO vs Token",
         "twoForms": "DFI exists in two forms – UTXO and Token, which are interchangeable depending on the usage. You can easily convert between the two forms within the app.",
         "mainForm": "UTXO DFI is the main form DFI and is used for core cryptocurrency purposes like send, receive and fees. Token DFI are used for DeFi functions such as swaps and liquidity mining.",
-        "dfiBalance": "Your DFI balance includes both UTXO and Token form."
+        "dfiBalance": "Your DFI balance includes both UTXO and Token form.",
+        "notInMempool": "Not confirmed, not in mempool",
+        "notInMempoolNotice": "One or more unconfirmed transactions are no longer in the mempool (for example after a chain reset). Their inputs, including change, are excluded from your available balance until you abandon them. No funds are lost.",
+        "abandonTx": "Abandon",
+        "abandonTxModalTitle": "Abandon unconfirmed transaction",
+        "abandonTxModalWarning": "Abandoning marks this unconfirmed transaction as cancelled in your local wallet and immediately restores its locked inputs (including change) to your available balance. Only abandon transactions that are not in the mempool and will not be confirmed (such as payments from a previous chain after a reset).",
+        "abandonTxConfirm": "Abandon transaction",
+        "transactionId": "Transaction ID",
+        "cancel": "Cancel"
       },
       "walletWalletsPage": {
         "walletWallets": "Wallets",
@@ -1300,7 +1318,8 @@
         "noWalletAddressTitle": "Wallet address required",
         "noWalletAddressMessage": "To convert UTXO DFI to Token DFI, your wallet needs at least one own wallet address. Please create one in Address Book or Receive first.",
         "openAddressBook": "Open Address Book",
-        "genericError": "Conversion failed. Please try again."
+        "genericError": "Conversion failed. Please try again.",
+        "unsolvableTokenBalanceNotice": "%{amount} DFI (Token) is on an address this wallet cannot sign for and is excluded from the convertible balance above."
       },
       "encryptWalletPage": {
         "title": "Encrypt wallet",

@@ -2,6 +2,7 @@ import {
   CollateralTokenItem,
   LoanSchemeItem,
   LoanTokenItem,
+  PendingVaultAction,
   VaultItem,
   VaultScopeFilter,
   VaultStateFilter,
@@ -14,6 +15,8 @@ export interface VaultsState {
   loanTokens: LoanTokenItem[];
   walletAddresses: string[];
   tokenBalances: Record<string, string>;
+  currentBlockHeight: number;
+  pendingActions: Record<string, PendingVaultAction[]>;
   networkVaultCount: number;
   networkCollateralValue: number;
   networkLoanValue: number;

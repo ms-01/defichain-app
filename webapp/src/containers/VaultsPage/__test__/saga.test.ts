@@ -7,6 +7,7 @@ import {
   fetchVaultsFailure,
   fetchVaultsRequest,
   fetchVaultsSuccess,
+  recordPendingVaultAction,
   vaultActionFailure,
   vaultActionSuccess,
 } from '../reducer';
@@ -66,7 +67,7 @@ describe('VaultsPage sagas', () => {
     expect(gen.next().done).toBe(true);
   });
 
-  it('executeVaultAction dispatches txid and triggers vaults refresh', () => {
+  it('executeVaultAction records pending action, dispatches txid and triggers vaults refresh', () => {
     const action = executeVaultActionRequest({
       kind: 'takeLoan',
       vaultId: 'v1',
@@ -77,9 +78,22 @@ describe('VaultsPage sagas', () => {
     expect(gen.next().value).toEqual(
       call(handleExecuteVaultAction, action.payload)
     );
-    expect(gen.next('txLoan99').value).toEqual(
-      put(vaultActionSuccess('txLoan99'))
+    const selectEffect: any = gen.next('txLoan99').value;
+    expect(selectEffect?.type).toBe('SELECT');
+    const pendingEffect: any = gen.next(1050).value;
+    expect(pendingEffect?.type).toBe('PUT');
+    expect(pendingEffect?.payload?.action?.type).toBe(
+      recordPendingVaultAction.type
     );
+    expect(pendingEffect?.payload?.action?.payload).toMatchObject({
+      vaultId: 'v1',
+      kind: 'takeLoan',
+      symbol: 'DUSD',
+      amount: '100',
+      txId: 'txLoan99',
+      blockHeight: 1050,
+    });
+    expect(gen.next().value).toEqual(put(vaultActionSuccess('txLoan99')));
     expect(gen.next().value).toEqual(put(fetchVaultsRequest()));
     expect(gen.next().done).toBe(true);
   });

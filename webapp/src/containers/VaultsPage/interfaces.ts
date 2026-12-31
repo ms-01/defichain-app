@@ -78,10 +78,22 @@ export interface VaultsBootstrapData {
   loanTokens: LoanTokenItem[];
   walletAddresses: string[];
   tokenBalances: Record<string, string>;
+  currentBlockHeight?: number;
   networkVaultCount?: number;
   networkCollateralValue?: number;
   networkLoanValue?: number;
   hasMoreNetworkVaults?: boolean;
+}
+
+export interface PendingVaultAction {
+  vaultId: string;
+  kind: VaultActionKind;
+  symbol?: string;
+  amount?: string;
+  loanSchemeId?: string;
+  txId: string;
+  blockHeight: number;
+  createdAt: number;
 }
 
 export interface CreateVaultPayload {

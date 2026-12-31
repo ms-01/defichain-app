@@ -731,6 +731,7 @@ export function* fetchWalletTokenTransactionsList(action) {
         txn: d.txn,
         txid: d.txid,
         isPending: Boolean(d.isPending),
+        notInMempool: Boolean(d.notInMempool),
         amountData: amounts.map((amount) => {
           return {
             unit: amount.split(AMOUNT_SEPARATOR)[1],

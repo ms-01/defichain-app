@@ -1,7 +1,7 @@
 import React from 'react';
 import { MdKeyboardArrowRight } from 'react-icons/md';
 import { I18n } from '../../../../../../utils/i18n';
-import { Card, CardBody, Row, Col, CardTitle, CardText } from 'reactstrap';
+import { Badge, Card, CardBody, Row, Col, CardTitle, CardText } from 'reactstrap';
 import {
   MASTER_NODES_PATH,
   MINIMUM_DFI_AMOUNT_FOR_MASTERNODE,
@@ -17,12 +17,16 @@ interface MineNodeCardProps {
   owner: string;
   operator: string;
   isEnabled?: boolean;
+  ownerIsMine?: boolean;
+  operatorIsMine?: boolean;
 }
 
 const MineNodeCard: React.FunctionComponent<MineNodeCardProps> = (
   props: MineNodeCardProps
 ) => {
-  const { owner, operator, hash, isEnabled } = props;
+  const { owner, operator, hash, isEnabled, ownerIsMine, operatorIsMine } =
+    props;
+  const isOperatorOnly = Boolean(operatorIsMine && !ownerIsMine);
 
   return (
     <Card
@@ -36,10 +40,19 @@ const MineNodeCard: React.FunctionComponent<MineNodeCardProps> = (
               className={`txn-status-${isEnabled ? `enabled` : `disable`} mt-1`}
             ></span>
           </Col>
-          <Col xs='8' className='pl-0'>
-            <CardTitle tag='h5'>
+          <Col xs='8' className='pl-0 d-flex align-items-center gap-2'>
+            <CardTitle tag='h5' className='mb-0'>
               {operator.substring(operator.length - 4)}
             </CardTitle>
+            {isOperatorOnly && (
+              <Badge
+                color='info'
+                pill
+                data-testid={`mn-operator-only-badge-${hash}`}
+              >
+                {I18n.t('containers.masterNodes.masterNodesPage.operatorOnly')}
+              </Badge>
+            )}
           </Col>
           <Col xs='1'>
             <div className={styles.arrow}>

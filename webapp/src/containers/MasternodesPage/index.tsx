@@ -298,7 +298,11 @@ const MasternodesPage: React.FunctionComponent = () => {
           })}
           style={activeTab === ALL ? { minHeight: 0 } : undefined}
         >
-          <MineNodeList enabledMasternodes={enabledMasternodes} />
+          <MineNodeList
+            enabledMasternodes={enabledMasternodes}
+            isLoading={isLoadingMasternodes}
+            onShowAll={() => setActiveTab(ALL)}
+          />
           <MasternodesList
             searchQuery={searchQuery}
             enabledMasternodes={enabledMasternodes}

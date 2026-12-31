@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   CreateVaultPayload,
+  PendingVaultAction,
   VaultActionPayload,
   VaultScopeFilter,
   VaultStateFilter,
@@ -15,6 +16,8 @@ export const initialState: VaultsState = {
   loanTokens: [],
   walletAddresses: [],
   tokenBalances: {},
+  currentBlockHeight: 0,
+  pendingActions: {},
   networkVaultCount: 0,
   networkCollateralValue: 0,
   networkLoanValue: 0,
@@ -28,6 +31,25 @@ export const initialState: VaultsState = {
   isSubmittingAction: false,
   actionTxId: '',
   actionError: '',
+};
+
+const prunePendingActionsMap = (
+  pendingActions: Record<string, PendingVaultAction[]>,
+  blockHeight: number
+): Record<string, PendingVaultAction[]> => {
+  if (!Number.isFinite(blockHeight) || blockHeight <= 0) {
+    return pendingActions;
+  }
+  const next: Record<string, PendingVaultAction[]> = {};
+  for (const [vaultId, actions] of Object.entries(pendingActions)) {
+    const remaining = actions.filter(
+      (entry) => entry.blockHeight >= blockHeight
+    );
+    if (remaining.length > 0) {
+      next[vaultId] = remaining;
+    }
+  }
+  return next;
 };
 
 const vaultsSlice = createSlice({
@@ -45,6 +67,19 @@ const vaultsSlice = createSlice({
       state.loanTokens = action.payload.loanTokens;
       state.walletAddresses = action.payload.walletAddresses;
       state.tokenBalances = action.payload.tokenBalances;
+      if (
+        typeof action.payload.currentBlockHeight === 'number' &&
+        Number.isFinite(action.payload.currentBlockHeight) &&
+        action.payload.currentBlockHeight > 0
+      ) {
+        if (action.payload.currentBlockHeight > state.currentBlockHeight) {
+          state.currentBlockHeight = action.payload.currentBlockHeight;
+        }
+        state.pendingActions = prunePendingActionsMap(
+          state.pendingActions,
+          state.currentBlockHeight
+        );
+      }
       state.networkVaultCount =
         action.payload.networkVaultCount ?? action.payload.vaults.length;
       state.networkCollateralValue =
@@ -89,6 +124,28 @@ const vaultsSlice = createSlice({
       state.actionTxId = action.payload;
       state.actionError = '';
     },
+    recordPendingVaultAction(state, action: PayloadAction<PendingVaultAction>) {
+      const entry = action.payload;
+      if (!entry.vaultId || !entry.txId) {
+        return;
+      }
+      const existing = state.pendingActions[entry.vaultId] || [];
+      if (!existing.some((item) => item.txId === entry.txId)) {
+        state.pendingActions[entry.vaultId] = [...existing, entry];
+      }
+    },
+    prunePendingVaultActions(state, action: PayloadAction<number>) {
+      const height = action.payload;
+      if (typeof height === 'number' && Number.isFinite(height) && height > 0) {
+        if (height > state.currentBlockHeight) {
+          state.currentBlockHeight = height;
+        }
+        state.pendingActions = prunePendingActionsMap(
+          state.pendingActions,
+          state.currentBlockHeight
+        );
+      }
+    },
     vaultActionFailure(state, action: PayloadAction<string>) {
       state.isSubmittingAction = false;
       state.actionError = action.payload;
@@ -112,6 +169,8 @@ export const {
   createVaultRequest,
   executeVaultActionRequest,
   vaultActionSuccess,
+  recordPendingVaultAction,
+  prunePendingVaultActions,
   vaultActionFailure,
   clearVaultActionFeedback,
 } = actions;

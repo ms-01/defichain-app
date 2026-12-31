@@ -1,6 +1,11 @@
 import React from 'react';
 import { Pagination, PaginationItem, PaginationLink } from 'reactstrap';
-import { MdFirstPage, MdChevronLeft, MdChevronRight } from 'react-icons/md';
+import {
+  MdFirstPage,
+  MdLastPage,
+  MdChevronLeft,
+  MdChevronRight,
+} from 'react-icons/md';
 import { I18n } from '../../utils/i18n';
 import styles from './CustomPagination.module.scss';
 
@@ -24,6 +29,9 @@ const CustomPaginationComponent: React.FunctionComponent<ICustomPaginationCompon
   };
 
   const { currentPage, pagesCount, data, label } = props;
+  const isLastDisabled =
+    disableNextLink() || data.length < 10 || pagesCount <= 0;
+
   return (
     <div className='d-flex text-right justify-content-between align-items-center mt-3'>
       <div>{label}</div>
@@ -71,6 +79,19 @@ const CustomPaginationComponent: React.FunctionComponent<ICustomPaginationCompon
             <MdChevronRight />
           </PaginationLink>
         </PaginationItem>
+        {!props.showNextOnly && pagesCount > 0 && (
+          <PaginationItem disabled={isLastDisabled}>
+            <PaginationLink
+              last
+              aria-label={I18n.t('components.pagination.last')}
+              onClick={(e) =>
+                props.handlePageClick(pagesCount, props.cancelToken)
+              }
+            >
+              <MdLastPage />
+            </PaginationLink>
+          </PaginationItem>
+        )}
       </Pagination>
     </div>
   );
