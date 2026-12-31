@@ -309,6 +309,32 @@ describe('ConvertPage', () => {
     ).toBe(true);
   });
 
+  it('shows separate warning when unsolvable Token DFI exists in Token -> UTXO mode', async () => {
+    mockFetchConvertBalances.mockResolvedValue({
+      utxoDfi: new BigNumber('10'),
+      accountDfi: new BigNumber('651'),
+      unsolvableAccountDfi: new BigNumber('700'),
+    });
+    renderConvertPage('en');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('convert-source-balance').textContent).toContain(
+        '10.00000000'
+      );
+    });
+    expect(
+      screen.queryByTestId('convert-unsolvable-balance-warning')
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('convert-toggle-direction'));
+    expect(screen.getByTestId('convert-source-balance').textContent).toContain(
+      '651.00000000'
+    );
+    expect(
+      screen.getByTestId('convert-unsolvable-balance-warning')
+    ).toHaveTextContent('700.00000000');
+  });
+
   it('resolves all convertPage translation keys in EN and DE', () => {
     const enKeys = Object.keys(en.containers.wallet.convertPage);
     const deKeys = Object.keys(de.containers.wallet.convertPage);
@@ -317,7 +343,11 @@ describe('ConvertPage', () => {
     makeStore('de');
     for (const key of enKeys) {
       const fullKey = `containers.wallet.convertPage.${key}`;
-      const rendered = I18n.t(fullKey, { fee: '0.0001', reserve: '0.01' });
+      const rendered = I18n.t(fullKey, {
+        fee: '0.0001',
+        reserve: '0.01',
+        amount: '700.00000000',
+      });
       expect(rendered).not.toBe(fullKey);
     }
   });

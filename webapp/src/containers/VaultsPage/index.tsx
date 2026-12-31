@@ -24,6 +24,7 @@ import {
   createVaultRequest,
   executeVaultActionRequest,
   fetchVaultsRequest,
+  prunePendingVaultActions,
   setVaultScopeFilter,
 } from './reducer';
 import {
@@ -36,6 +37,7 @@ import {
 } from './service';
 import {
   CreateVaultPayload,
+  PendingVaultAction,
   VaultActionKind,
   VaultActionPayload,
   VaultItem,
@@ -73,6 +75,8 @@ const VaultsPage: React.FC = () => {
     loanTokens,
     walletAddresses,
     tokenBalances,
+    currentBlockHeight,
+    pendingActions,
     networkVaultCount,
     networkCollateralValue,
     networkLoanValue,
@@ -90,6 +94,9 @@ const VaultsPage: React.FC = () => {
   const hideBalances = useSelector((state: RootState) =>
     Boolean(state?.settings?.hideBalances)
   );
+  const blockchainBlockCount = useSelector((state: RootState) =>
+    Number((state as any)?.blockchain?.blockCount || 0)
+  );
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
@@ -101,6 +108,27 @@ const VaultsPage: React.FC = () => {
   useEffect(() => {
     dispatch(fetchVaultsRequest());
   }, [dispatch]);
+
+  const hasAnyPendingActions = useMemo(
+    () => Object.keys(pendingActions || {}).length > 0,
+    [pendingActions]
+  );
+
+  useEffect(() => {
+    if (
+      hasAnyPendingActions &&
+      blockchainBlockCount > 0 &&
+      blockchainBlockCount > currentBlockHeight
+    ) {
+      dispatch(prunePendingVaultActions(blockchainBlockCount));
+      dispatch(fetchVaultsRequest());
+    }
+  }, [
+    dispatch,
+    hasAnyPendingActions,
+    blockchainBlockCount,
+    currentBlockHeight,
+  ]);
 
   const schemeById = useMemo(() => {
     const map = new Map<string, { mincolratio: number; interestrate: number }>();
@@ -210,18 +238,48 @@ const VaultsPage: React.FC = () => {
           },
           { value: 'frozen', label: I18n.t('containers.vaults.states.frozen') },
         ],
-        render: (v) => (
-          <div className='d-flex flex-wrap align-items-center gap-1'>
-            <Badge color={getStateBadgeColor(v.state)}>
-              {I18n.t(`containers.vaults.states.${v.state}`)}
-            </Badge>
-            {v.isMine && (
-              <Badge color='primary' pill>
-                {I18n.t('containers.vaults.mineBadge')}
+        render: (v) => {
+          const vaultPending: PendingVaultAction[] =
+            (pendingActions && pendingActions[v.vaultId]) || [];
+          return (
+            <div className='d-flex flex-wrap align-items-center gap-1'>
+              <Badge color={getStateBadgeColor(v.state)}>
+                {I18n.t(`containers.vaults.states.${v.state}`)}
               </Badge>
-            )}
-          </div>
-        ),
+              {v.isMine && (
+                <Badge color='primary' pill>
+                  {I18n.t('containers.vaults.mineBadge')}
+                </Badge>
+              )}
+              {vaultPending.map((p) => {
+                const actionLabel = I18n.t(`containers.vaults.actions.${p.kind}`);
+                const detail =
+                  p.amount && p.symbol
+                    ? `${p.amount} ${p.symbol}`
+                    : p.loanSchemeId || '';
+                const text = detail
+                  ? I18n.t('containers.vaults.pendingActionBadge', {
+                      action: actionLabel,
+                      detail,
+                    })
+                  : I18n.t('containers.vaults.pendingActionBadgeShort', {
+                      action: actionLabel,
+                    });
+                return (
+                  <Badge
+                    key={p.txId}
+                    color='warning'
+                    className='text-dark'
+                    title={`${text} (${p.txId})`}
+                    data-testid={`vault-pending-action-${v.vaultId}`}
+                  >
+                    {text}
+                  </Badge>
+                );
+              })}
+            </div>
+          );
+        },
       },
       {
         key: 'vaultId',
@@ -384,9 +442,21 @@ const VaultsPage: React.FC = () => {
           const isTokenLocked = v.collateralValue === -1 && v.loanValue === -1;
           const hasNoLoan =
             v.loanAmounts.length === 0 && v.collateralRatio < 0 && !isTokenLocked;
+          const pendingTakeLoan = (
+            (pendingActions && pendingActions[v.vaultId]) ||
+            []
+          ).find((p) => p.kind === 'takeLoan');
           return (
             <div className='text-nowrap'>
-              {hasNoLoan ? (
+              {hasNoLoan && pendingTakeLoan ? (
+                <Badge
+                  color='warning'
+                  className='text-dark'
+                  data-testid={`vault-pending-loan-${v.vaultId}`}
+                >
+                  {I18n.t('containers.vaults.loanPendingBadge')}
+                </Badge>
+              ) : hasNoLoan ? (
                 <Badge
                   className={styles.noLoanBadge}
                   data-testid={`vault-noloan-${v.vaultId}`}
@@ -506,7 +576,14 @@ const VaultsPage: React.FC = () => {
     }
 
     return baseCols;
-  }, [appLocale, copiedKey, schemeById, hasAnyActionableVault, hideBalances]);
+  }, [
+    appLocale,
+    copiedKey,
+    schemeById,
+    hasAnyActionableVault,
+    hideBalances,
+    pendingActions,
+  ]);
 
   return (
     <div className='main-wrapper'>
@@ -681,6 +758,12 @@ const VaultsPage: React.FC = () => {
         collateralTokens={collateralTokens}
         loanTokens={loanTokens}
         tokenBalances={tokenBalances}
+        pendingActions={
+          actionModalState.vault
+            ? (pendingActions && pendingActions[actionModalState.vault.vaultId]) ||
+              []
+            : []
+        }
         isSubmitting={isSubmittingAction}
         txId={actionTxId}
         error={actionError}

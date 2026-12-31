@@ -364,6 +364,7 @@ describe('accountHistoryQueue', () => {
       vout: 0,
       confirmations: 0,
       isPending: true,
+      notInMempool: false,
       amounts: ['-2.00000000@DFI'],
     });
     expect(history[1]).toEqual({
@@ -807,6 +808,8 @@ describe('accountHistoryQueue', () => {
           return { data: { result: [] } };
         case 'listtransactions':
           return { data: { result: listTxns } };
+        case 'getmempoolentry':
+          return { data: { result: { vsize: 225 } } };
         default:
           throw new Error(`Unexpected RPC method: ${body.method}`);
       }
@@ -836,5 +839,123 @@ describe('accountHistoryQueue', () => {
     expect(updatedHistory).toHaveLength(1);
     expect(updatedHistory[0].txid).toBe('tx-pending-send');
     expect(updatedHistory[0].isPending).toBe(true);
+    expect(updatedHistory[0].notInMempool).toBe(false);
+  });
+
+  it('flags 0-confirmation sends missing from mempool and clears them immediately after abandontransaction', async () => {
+    const { default: RpcClient } = await import('../rpc-client');
+    const { default: axios } = await import('axios');
+    const { default: store } = await import('../../app/rootStore');
+    const baseState = store.getState();
+    vi.spyOn(store, 'getState').mockReturnValue({
+      ...baseState,
+      app: {
+        ...baseState.app,
+        activeNetwork: 'regtest',
+        rpcConfig: {
+          rpcuser: 'u',
+          rpcpassword: 'p',
+          rpcconnect: '127.0.0.1',
+          regtest: { rpcport: 19554 },
+        },
+      },
+    } as any);
+
+    let balance = 498.99;
+    let abandoned = false;
+    const mockPost = vi.fn(async (_path: string, body: any) => {
+      switch (body.method) {
+        case 'getbestblockhash':
+          return { data: { result: 'reset-tip-hash' } };
+        case 'getblockcount':
+          return { data: { result: 6564040 } };
+        case 'getbalance':
+          return { data: { result: balance } };
+        case 'listaccounthistory':
+          return { data: { result: [] } };
+        case 'listtransactions':
+          return {
+            data: {
+              result: [
+                {
+                  address: 'dExternalOldChain',
+                  category: 'send',
+                  amount: -100,
+                  vout: 0,
+                  confirmations: 0,
+                  abandoned,
+                  time: 1700004000,
+                  txid: 'tx-old-chain-dropped',
+                },
+                {
+                  address: 'dExternalActiveMempool',
+                  category: 'send',
+                  amount: -5,
+                  vout: 0,
+                  confirmations: 0,
+                  abandoned: false,
+                  time: 1700004100,
+                  txid: 'tx-in-mempool',
+                },
+              ],
+            },
+          };
+        case 'getmempoolentry': {
+          const txid = body.params?.[0];
+          if (txid === 'tx-old-chain-dropped') {
+            const err: any = new Error('Request failed with status code 500');
+            err.response = {
+              data: {
+                result: null,
+                error: { code: -5, message: 'Transaction not in mempool' },
+              },
+            };
+            throw err;
+          }
+          return { data: { result: { vsize: 220 } } };
+        }
+        case 'abandontransaction': {
+          abandoned = true;
+          balance = 847.99;
+          return { data: { result: null, error: null } };
+        }
+        default:
+          throw new Error(`Unexpected RPC method: ${body.method}`);
+      }
+    });
+    vi.spyOn(axios, 'create').mockReturnValue({ post: mockPost } as any);
+
+    const rpcClient = new RpcClient();
+    expect(await rpcClient.getBalance()).toBe(498.99);
+
+    const beforeAbandon = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, no_rewards: true, token: '' },
+      ['bcrt1qown']
+    );
+    expect(beforeAbandon).toHaveLength(2);
+    const dropped = beforeAbandon.find(
+      (row) => row.txid === 'tx-old-chain-dropped'
+    );
+    const livePending = beforeAbandon.find(
+      (row) => row.txid === 'tx-in-mempool'
+    );
+    expect(dropped.isPending).toBe(true);
+    expect(dropped.notInMempool).toBe(true);
+    expect(livePending.isPending).toBe(true);
+    expect(livePending.notInMempool).toBe(false);
+
+    // Abandon on the SAME block hash — must invalidate wallet caches immediately
+    await rpcClient.abandonTransaction('tx-old-chain-dropped');
+
+    expect(await rpcClient.getBalance()).toBe(847.99);
+    const afterAbandon = await getMergedAccountHistory(
+      rpcClient,
+      { limit: 10, no_rewards: true, token: '' },
+      ['bcrt1qown']
+    );
+    expect(afterAbandon).toHaveLength(1);
+    expect(afterAbandon[0].txid).toBe('tx-in-mempool');
+    expect(afterAbandon[0].notInMempool).toBe(false);
   });
 });

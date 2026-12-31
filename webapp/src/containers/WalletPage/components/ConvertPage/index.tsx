@@ -66,6 +66,9 @@ const ConvertPage: React.FunctionComponent = () => {
     useState<ConvertDirection>('utxosToAccount');
   const [utxoDfi, setUtxoDfi] = useState<BigNumber>(new BigNumber(0));
   const [accountDfi, setAccountDfi] = useState<BigNumber>(new BigNumber(0));
+  const [unsolvableAccountDfi, setUnsolvableAccountDfi] = useState<BigNumber>(
+    new BigNumber(0)
+  );
   const [estimatedFee, setEstimatedFee] = useState<BigNumber>(
     DEFAULT_CONVERT_FEE
   );
@@ -83,13 +86,20 @@ const ConvertPage: React.FunctionComponent = () => {
 
   const loadBalances = useCallback(async () => {
     try {
-      const [{ utxoDfi: utxo, accountDfi: account }, ownRes] =
-        await Promise.all([
-          fetchConvertBalances(),
-          loadOwnWalletAddresses().catch(() => ({ addresses: [], error: '' })),
-        ]);
+      const [
+        {
+          utxoDfi: utxo,
+          accountDfi: account,
+          unsolvableAccountDfi: unsolvableAccount,
+        },
+        ownRes,
+      ] = await Promise.all([
+        fetchConvertBalances(),
+        loadOwnWalletAddresses().catch(() => ({ addresses: [], error: '' })),
+      ]);
       setUtxoDfi(new BigNumber(utxo || 0));
       setAccountDfi(new BigNumber(account || 0));
+      setUnsolvableAccountDfi(new BigNumber(unsolvableAccount || 0));
       const ownAddresses = ownRes.addresses || [];
       setWalletAddresses(ownAddresses);
       setWalletAddressesLoaded(true);
@@ -391,6 +401,21 @@ const ConvertPage: React.FunctionComponent = () => {
                         <NumberMask value={sourceBalance.toFixed(8)} /> DFI
                       </span>
                     </div>
+
+                    {!isUtxoToToken && unsolvableAccountDfi.gt(0) && (
+                      <Alert
+                        color='warning'
+                        className='small mb-3'
+                        data-testid='convert-unsolvable-balance-warning'
+                      >
+                        {I18n.t(
+                          'containers.wallet.convertPage.unsolvableTokenBalanceNotice',
+                          {
+                            amount: unsolvableAccountDfi.toFixed(8),
+                          }
+                        )}
+                      </Alert>
+                    )}
 
                     <FormGroup>
                       <Label for='convertAmount'>

@@ -74,6 +74,7 @@ const MasterNodeDetailPage: React.FunctionComponent<
     hash,
     mintedBlocks,
     isMyMasternode,
+    ownerIsMine,
   } = masternode || {};
 
   if (isEmpty(masternode)) {
@@ -204,21 +205,23 @@ const MasterNodeDetailPage: React.FunctionComponent<
                 {I18n.t(`containers.masterNodes.masterNodesPage.enable`)}
               </Label>
             </FormGroup>
-            <ButtonGroup className='ml-1'>
-              <Button
-                color='link'
-                onClick={() =>
-                  setIsConfirmationModalOpen(MasterNodesPageStates.confirm)
-                }
-              >
-                <MdDelete />
-                <span>
-                  {I18n.t(
-                    'containers.masterNodes.masternodeDetailPage.resignMasterNode'
-                  )}
-                </span>
-              </Button>
-            </ButtonGroup>
+            {ownerIsMine && (
+              <ButtonGroup className='ml-1'>
+                <Button
+                  color='link'
+                  onClick={() =>
+                    setIsConfirmationModalOpen(MasterNodesPageStates.confirm)
+                  }
+                >
+                  <MdDelete />
+                  <span>
+                    {I18n.t(
+                      'containers.masterNodes.masternodeDetailPage.resignMasterNode'
+                    )}
+                  </span>
+                </Button>
+              </ButtonGroup>
+            )}
           </div>
         )}
       </Header>

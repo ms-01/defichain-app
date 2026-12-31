@@ -1091,18 +1091,90 @@ export type ConvertDirection = 'utxosToAccount' | 'accountToUtxos';
 
 export const DEFAULT_CONVERT_FEE = new BigNumber('0.0001');
 
+export interface SolvableAccountDfiSummary {
+  solvableDfi: BigNumber;
+  unsolvableDfi: BigNumber;
+  solvableEntries: Array<{ address: string; amount: BigNumber }>;
+}
+
+export const getSolvableAccountDfiSummary = async (
+  rpcClient: RpcClient = new RpcClient()
+): Promise<SolvableAccountDfiSummary> => {
+  const addressesList = await getAddressAndAmountListForAccount();
+  const dfiEntries: Array<{ address: string; amount: BigNumber }> = [];
+  for (const entry of addressesList || []) {
+    const addr = typeof entry?.address === 'string' ? entry.address.trim() : '';
+    const amountObj = entry?.amount;
+    if (!addr || !amountObj || typeof amountObj !== 'object') {
+      continue;
+    }
+    const rawVal = amountObj[DFI_SYMBOL];
+    if (rawVal === undefined || rawVal === null) {
+      continue;
+    }
+    const bn = new BigNumber(rawVal);
+    if (bn.isFinite() && bn.gt(0)) {
+      dfiEntries.push({ address: addr, amount: bn });
+    }
+  }
+
+  if (dfiEntries.length === 0) {
+    return {
+      solvableDfi: new BigNumber(0),
+      unsolvableDfi: new BigNumber(0),
+      solvableEntries: [],
+    };
+  }
+
+  const solvableSet = new Set(
+    await filterSolvableAddresses(
+      rpcClient,
+      dfiEntries.map((e) => e.address)
+    )
+  );
+
+  let solvableDfi = new BigNumber(0);
+  let unsolvableDfi = new BigNumber(0);
+  const byAddress = new Map<string, BigNumber>();
+
+  for (const entry of dfiEntries) {
+    if (solvableSet.has(entry.address)) {
+      solvableDfi = solvableDfi.plus(entry.amount);
+      byAddress.set(
+        entry.address,
+        (byAddress.get(entry.address) || new BigNumber(0)).plus(entry.amount)
+      );
+    } else {
+      unsolvableDfi = unsolvableDfi.plus(entry.amount);
+    }
+  }
+
+  const solvableEntries = Array.from(byAddress.entries())
+    .map(([address, amount]) => ({ address, amount }))
+    .sort((a, b) => b.amount.comparedTo(a.amount));
+
+  return { solvableDfi, unsolvableDfi, solvableEntries };
+};
+
 export const fetchConvertBalances = async (): Promise<{
   utxoDfi: BigNumber;
   accountDfi: BigNumber;
+  unsolvableAccountDfi: BigNumber;
 }> => {
-  const [utxoDfi, accountDfi] = await Promise.all([
+  const [utxoDfi, summary] = await Promise.all([
     handleFetchRegularDFI(),
-    handleFetchAccountDFI(),
+    getSolvableAccountDfiSummary(),
   ]);
   return {
     utxoDfi: new BigNumber(utxoDfi || 0),
-    accountDfi: new BigNumber(accountDfi || 0),
+    accountDfi: summary.solvableDfi,
+    unsolvableAccountDfi: summary.unsolvableDfi,
   };
+};
+
+export const abandonWalletTransaction = async (txId: string): Promise<void> => {
+  const rpcClient = new RpcClient();
+  await rpcClient.abandonTransaction(txId);
 };
 
 export const resolveExistingWalletAddress = async (
@@ -1210,27 +1282,59 @@ export const convertAccountToUtxos = async (
   onConsolidating?: () => void
 ): Promise<string> => {
   const rpcClient = new RpcClient();
-  const accountBalance = await handleFetchAccountDFI();
-  if (amount.gt(accountBalance)) {
+  const { solvableDfi, unsolvableDfi, solvableEntries } =
+    await getSolvableAccountDfiSummary(rpcClient);
+
+  if (amount.gt(solvableDfi)) {
+    if (unsolvableDfi.gt(0) && amount.lte(solvableDfi.plus(unsolvableDfi))) {
+      throw new Error(
+        `Insufficient signable DFI in account (${solvableDfi.toFixed(
+          8
+        )} DFI signable; ${unsolvableDfi.toFixed(
+          8
+        )} DFI is on an address this wallet cannot sign for)`
+      );
+    }
     throw new Error('Insufficient DFI in account');
   }
-  const addressesList = await getAddressAndAmountListForAccount();
-  const { address: fromAddress, amount: maxAmount } =
-    await getHighestAmountAddressForSymbol(DFI_SYMBOL, addressesList);
-  if (!fromAddress) {
-    throw new Error('No account address found with DFI balance');
+
+  const best = solvableEntries[0];
+  if (!best?.address) {
+    throw new Error('No signable account address found with DFI balance');
   }
+  const fromAddress = best.address;
+  const maxAmount = best.amount;
 
   if (amount.gt(maxAmount)) {
     if (onConsolidating) {
       onConsolidating();
     }
-    const consolidateTxHash = await sendTokensToAddress(
-      fromAddress,
-      `${accountBalance.toFixed(8)}@DFI`
-    );
-    log.info(`convert consolidation tx id=${consolidateTxHash}`);
-    await getTransactionInfo(consolidateTxHash);
+    if (unsolvableDfi.gt(0)) {
+      // Consolidate explicitly from other solvable addresses only so defid never
+      // attempts to spend from an unsolvable address.
+      let remaining = amount.minus(maxAmount);
+      for (const entry of solvableEntries.slice(1)) {
+        if (remaining.lte(0)) {
+          break;
+        }
+        const moveAmount = BigNumber.min(entry.amount, remaining);
+        const consolidateTxHash = await accountToAccount(
+          entry.address,
+          fromAddress,
+          `${moveAmount.toFixed(8)}@DFI`
+        );
+        log.info(`convert solvable consolidation tx id=${consolidateTxHash}`);
+        await getTransactionInfo(consolidateTxHash);
+        remaining = remaining.minus(moveAmount);
+      }
+    } else {
+      const consolidateTxHash = await sendTokensToAddress(
+        fromAddress,
+        `${solvableDfi.toFixed(8)}@DFI`
+      );
+      log.info(`convert consolidation tx id=${consolidateTxHash}`);
+      await getTransactionInfo(consolidateTxHash);
+    }
   }
 
   const txId = await rpcClient.accountToUtxos(

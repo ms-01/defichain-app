@@ -159,7 +159,7 @@ export function* handleRestartNode() {
 function MasterNodeOwnerInfo(masterNode: MasterNodeObject) {
   return {
     ...masterNode,
-    isMyMasternode: masterNode.ownerIsMine,
+    isMyMasternode: Boolean(masterNode.ownerIsMine || masterNode.operatorIsMine),
   };
 }
 

@@ -445,6 +445,18 @@ export const handleFetchVaultsData = async (
     visibleWalletAddresses
   );
 
+  let currentBlockHeight: number | undefined;
+  if (typeof rpcClient.getLatestSyncedBlock === 'function') {
+    try {
+      const height = await rpcClient.getLatestSyncedBlock();
+      if (typeof height === 'number' && Number.isFinite(height) && height >= 0) {
+        currentBlockHeight = height;
+      }
+    } catch {
+      currentBlockHeight = undefined;
+    }
+  }
+
   return {
     vaults,
     loanSchemes,
@@ -452,6 +464,7 @@ export const handleFetchVaultsData = async (
     loanTokens,
     walletAddresses: solvableWalletAddresses,
     tokenBalances: walletInfo.tokenBalances,
+    currentBlockHeight,
     networkVaultCount,
     networkCollateralValue,
     networkLoanValue,

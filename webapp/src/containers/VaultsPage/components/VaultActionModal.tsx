@@ -18,11 +18,23 @@ import {
   CollateralTokenItem,
   LoanSchemeItem,
   LoanTokenItem,
+  PendingVaultAction,
   VaultActionKind,
   VaultActionPayload,
   VaultItem,
 } from '../interfaces';
 import styles from '../vaults.module.scss';
+
+const formatPendingActionSummary = (action: PendingVaultAction): string => {
+  const label = I18n.t(`containers.vaults.actions.${action.kind}`);
+  if (action.amount && action.symbol) {
+    return `${label}: ${action.amount} ${action.symbol}`;
+  }
+  if (action.loanSchemeId) {
+    return `${label}: ${action.loanSchemeId}`;
+  }
+  return label;
+};
 
 interface VaultActionModalProps {
   isOpen: boolean;
@@ -32,6 +44,7 @@ interface VaultActionModalProps {
   collateralTokens: CollateralTokenItem[];
   loanTokens: LoanTokenItem[];
   tokenBalances: Record<string, string>;
+  pendingActions?: PendingVaultAction[];
   isSubmitting: boolean;
   txId: string;
   error: string;
@@ -47,6 +60,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
   collateralTokens,
   loanTokens,
   tokenBalances,
+  pendingActions = [],
   isSubmitting,
   txId,
   error,
@@ -57,6 +71,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
   const [amount, setAmount] = useState('');
   const [address, setAddress] = useState('');
   const [loanSchemeId, setLoanSchemeId] = useState('');
+  const [confirmDuplicate, setConfirmDuplicate] = useState(false);
 
   const tokenOptions = useMemo(() => {
     if (!vault || !kind) return [];
@@ -104,6 +119,7 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
     setAmount('');
     setSymbol(firstTokenSymbol);
     setLoanSchemeId(vaultScheme || firstSchemeId);
+    setConfirmDuplicate(false);
     if (kind === 'withdraw' || kind === 'closeVault' || kind === 'takeLoan') {
       setAddress(vaultOwner);
     } else {
@@ -123,9 +139,15 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
     kind === 'paybackLoan';
 
   const hasSubmitted = Boolean(txId);
+  const matchingPendingActions = pendingActions.filter(
+    (entry) => entry.kind === kind || entry.kind === 'closeVault'
+  );
+  const requiresDuplicateConfirmation =
+    !hasSubmitted && matchingPendingActions.length > 0;
 
   const canSubmit = (() => {
     if (isSubmitting || hasSubmitted) return false;
+    if (requiresDuplicateConfirmation && !confirmDuplicate) return false;
     if (needsTokenAndAmount) {
       return Boolean(symbol && amount && Number(amount) > 0);
     }
@@ -174,6 +196,45 @@ const VaultActionModal: React.FC<VaultActionModalProps> = ({
             <Alert color='success' data-testid='vault-action-success'>
               <div>{I18n.t('containers.vaults.actionSuccess')}</div>
               <div className={styles.mono}>{txId}</div>
+            </Alert>
+          )}
+
+          {!hasSubmitted && pendingActions.length > 0 && (
+            <Alert color='warning' data-testid='vault-action-pending-warning'>
+              <div className='font-weight-bold mb-1'>
+                {I18n.t('containers.vaults.actionModal.pendingActionTitle')}
+              </div>
+              <ul className='mb-1 pl-3 small'>
+                {pendingActions.map((entry) => (
+                  <li key={entry.txId}>
+                    <span>{formatPendingActionSummary(entry)}</span>
+                    {entry.txId && (
+                      <span className={`ml-1 text-muted ${styles.mono}`}>
+                        ({entry.txId.slice(0, 10)}…)
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className='small'>
+                {I18n.t('containers.vaults.actionModal.pendingActionHint')}
+              </div>
+              {requiresDuplicateConfirmation && (
+                <FormGroup check className='mt-2 mb-0'>
+                  <Label check className='small font-weight-bold'>
+                    <Input
+                      type='checkbox'
+                      checked={confirmDuplicate}
+                      onChange={(e) => setConfirmDuplicate(e.target.checked)}
+                      disabled={isSubmitting}
+                      data-testid='vault-action-confirm-duplicate'
+                    />{' '}
+                    {I18n.t(
+                      'containers.vaults.actionModal.confirmDuplicateAction'
+                    )}
+                  </Label>
+                </FormGroup>
+              )}
             </Alert>
           )}
 

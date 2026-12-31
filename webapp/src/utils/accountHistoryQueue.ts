@@ -30,6 +30,7 @@ export interface AccountHistoryRpcClient {
     owner: string
   ) => Promise<string | number>;
   listWalletTransactions?: (count: number, skip: number) => Promise<any[]>;
+  getMempoolEntry?: (txId: string) => Promise<any | null>;
   getListreceivedAddress?: (
     minConf?: number,
     allAddresses?: boolean
@@ -411,6 +412,7 @@ const fetchExternalOutgoingSends = async (
           vout: tx.vout,
           confirmations: 0,
           isPending: true,
+          notInMempool: false,
           amounts: [formatNegativeDfiAmount(tx.amount)],
         });
         continue;
@@ -449,6 +451,47 @@ const fetchExternalOutgoingSends = async (
 
     if (scanned >= maxScan) {
       truncated = true;
+    }
+  }
+
+  if (typeof rpcClient.getMempoolEntry === 'function') {
+    const pendingTxIds = Array.from(
+      new Set(
+        results
+          .filter(
+            (entry) =>
+              entry.isPending && typeof entry.txid === 'string' && entry.txid
+          )
+          .map((entry) => entry.txid as string)
+      )
+    );
+    const notInMempoolByTxId = new Map<string, boolean>();
+    for (const txid of pendingTxIds) {
+      if (shutdownRequested || isCancelled()) {
+        throw createCancelledError();
+      }
+      try {
+        const mempoolEntry = await enqueueHistoryRpc(
+          `getmempoolentry.${blockHash}.${txid}`,
+          () => rpcClient.getMempoolEntry!(txid),
+          isCancelled
+        );
+        notInMempoolByTxId.set(txid, mempoolEntry === null);
+      } catch (err: any) {
+        if (isHistoryCancelledError(err)) {
+          throw err;
+        }
+        const rpcErr = err?.response?.data?.error;
+        const errMsg = String(rpcErr?.message || err?.message || '');
+        if (rpcErr?.code === -5 || /not in mempool/i.test(errMsg)) {
+          notInMempoolByTxId.set(txid, true);
+        }
+      }
+    }
+    for (const entry of results) {
+      if (entry.isPending && entry.txid && notInMempoolByTxId.has(entry.txid)) {
+        entry.notInMempool = notInMempoolByTxId.get(entry.txid);
+      }
     }
   }
 

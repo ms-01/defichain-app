@@ -137,8 +137,14 @@
         "amountLabel": "Betrag",
         "walletBalance": "Wallet-Guthaben",
         "destinationLabel": "Zieladresse",
-        "closeWarning": "Beim Schließen werden alle verbleibenden Sicherheiten und die erstattungsfähige Gebühr an die Zieladresse ausgezahlt. Alle Darlehen müssen vorher zurückgezahlt sein."
-      }
+        "closeWarning": "Beim Schließen werden alle verbleibenden Sicherheiten und die erstattungsfähige Gebühr an die Zieladresse ausgezahlt. Alle Darlehen müssen vorher zurückgezahlt sein.",
+        "pendingActionTitle": "Ausstehende Aktion wartet auf den nächsten Block",
+        "pendingActionHint": "Die Vault-Tabelle aktualisiert sich erst nach Bestätigung im nächsten Block. Ein erneutes Absenden vorher erzeugt eine zweite Transaktion.",
+        "confirmDuplicateAction": "Mir ist bewusst, dass bereits eine Aktion aussteht, und ich möchte dennoch eine weitere senden"
+      },
+      "pendingActionBadge": "Ausstehend: %{action} (%{detail})",
+      "pendingActionBadgeShort": "Ausstehend: %{action}",
+      "loanPendingBadge": "Loan ausstehend"
     },
     "icx": {
       "title": "Atomic Swap (ICX)",
@@ -492,7 +498,7 @@
         "title": "Masternodes",
         "createMasterNode": "Erstellen",
         "masterNodes": "Masternodes",
-      "governance": "Governance",
+        "governance": "Governance",
         "statistics": "Statistik",
         "list": "Liste",
         "weeklyIncome": "Wöchentliches Einkommen",
@@ -525,7 +531,11 @@
         "tooltipMasternode": "Wenn du einen Masternode hast und minten möchtest, muss deine Wallet offen und entsperrt bleiben.",
         "preenabled": "Voraktiviert",
         "prebanned": "Pre-banned",
-        "banned": "Banned"
+        "banned": "Banned",
+        "emptyMineTitle": "Keine Masternodes für dieses Wallet gefunden",
+        "emptyMineHint": "Dieser Tab zeigt Masternodes, deren Owner- oder Operator-Schlüssel in diesem Wallet liegen. Falls sich die Schlüssel in einem anderen Wallet befinden, wechseln Sie zum Tab „Alle“.",
+        "showAllMasternodes": "Alle Masternodes anzeigen",
+        "operatorOnly": "Nur Operator"
       },
       "masterNodesList": {
         "status": "Status",
@@ -1233,7 +1243,15 @@
         "utxoVsToken": "UTXO vs Token",
         "twoForms": "DFI existiert in zwei Formen - UTXO und Token, die je nach Verwendung ausgetauscht werden können. Du kannst innerhalb der App leicht zwischen den beiden Formen wechseln.",
         "mainForm": "UTXO DFI ist die Hauptform von DFI und wird für die Kernaufgaben der Kryptowährung wie das Senden, das Empfangen oder Gebühren, benutzt. Token-DFI werden für DeFi-Funktionen, wie Tauschgeschäfte und Liquiditätsmining verwendet.",
-        "dfiBalance": "Dein angezeigtes DFI Guthaben umfasst beides, DFI in UTXO- und in Token-Form."
+        "dfiBalance": "Dein angezeigtes DFI Guthaben umfasst beides, DFI in UTXO- und in Token-Form.",
+        "notInMempool": "Nicht bestätigt, nicht im Mempool",
+        "notInMempoolNotice": "Mindestens eine unbestätigte Transaktion befindet sich nicht mehr im Mempool (z. B. nach einem Chain-Reset). Die zugehörigen Inputs inklusive Wechselgeld werden vom verfügbaren Guthaben abgezogen, bis die Transaktion verworfen wird. Es gehen keine DFI verloren.",
+        "abandonTx": "Verwerfen",
+        "abandonTxModalTitle": "Unbestätigte Transaktion verwerfen",
+        "abandonTxModalWarning": "Durch das Verwerfen wird diese unbestätigte Transaktion lokal im Wallet als abgebrochen markiert und die gesperrten Inputs (inkl. Wechselgeld) werden sofort wieder dem verfügbaren Guthaben gutgeschrieben. Verwerfen Sie nur Transaktionen, die sich nicht im Mempool befinden und nicht mehr bestätigt werden (z. B. Zahlungen von einer alten Chain nach einem Reset).",
+        "abandonTxConfirm": "Transaktion verwerfen",
+        "transactionId": "Transaktions-ID",
+        "cancel": "Abbrechen"
       },
       "walletWalletsPage": {
         "walletWallets": "Wallets",
@@ -1300,7 +1318,8 @@
         "noWalletAddressTitle": "Eigene Wallet-Adresse erforderlich",
         "noWalletAddressMessage": "Für das korrekte Funktionieren von Convert DFI (UTXO → Token) ist eine eigene Wallet-Adresse notwendig. Bitte lege zuerst im Adressbuch oder unter Empfangen eine Adresse an.",
         "openAddressBook": "Adressbuch öffnen",
-        "genericError": "Konvertierung fehlgeschlagen. Bitte versuche es erneut."
+        "genericError": "Konvertierung fehlgeschlagen. Bitte versuche es erneut.",
+        "unsolvableTokenBalanceNotice": "%{amount} DFI (Token) befinden sich auf einer Adresse, für die dieses Wallet nicht signieren kann, und sind im oben angezeigten konvertierbaren Guthaben nicht enthalten."
       },
       "encryptWalletPage": {
         "title": "Wallet verschlüsseln",

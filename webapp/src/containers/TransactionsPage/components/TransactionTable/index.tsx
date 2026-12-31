@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Badge, Card, Table, CardBody, FormGroup, Row, Col } from 'reactstrap';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Table,
+  CardBody,
+  FormGroup,
+  Row,
+  Col,
+} from 'reactstrap';
 import { CustomInput } from '../../../../components/BootstrapCompat';
 import styles from './TransactionTable.module.scss';
 import { I18n } from '../../../../utils/i18n';
@@ -17,6 +27,11 @@ import {
   fetchWalletTokenTransactionsListResetRequest,
   accountHistoryCountRequest,
 } from '../../reducer';
+import {
+  fetchInstantBalanceRequest,
+  fetchInstantPendingBalanceRequest,
+  fetchAccountTokensRequest,
+} from '../../../WalletPage/reducer';
 import {
   ACCOUNT_TO_ACCOUNT_LABEL,
   ACCOUNT_TO_UTXOS_LABEL,
@@ -36,6 +51,9 @@ import {
 import { getErrorMessage, getFormattedTime } from '../../../../utils/utility';
 import BigNumber from 'bignumber.js';
 import CustomPaginationComponent from '../../../../components/CustomPagination';
+import AbandonTxModal, {
+  AbandonTxTarget,
+} from '../../../../components/AbandonTxModal';
 import { getListAccountHistory } from '../../service';
 import { isHistoryCancelledError } from '../../../../utils/accountHistoryQueue';
 import Loader from '../../../../components/Loader';
@@ -82,6 +100,9 @@ interface TransactionProps {
   fetchWalletTokenTransactionsListResetRequest: () => void;
   accountHistoryCountRequest: ({ no_rewards, token }) => void;
   fetchBlockCount: () => void;
+  fetchInstantBalanceRequest?: () => void;
+  fetchInstantPendingBalanceRequest?: () => void;
+  fetchAccountTokensRequest?: () => void;
   CsvModalOpen: boolean;
   setCsvModalOpen: (value: boolean | ((prevVar: boolean) => boolean)) => void;
   isOpen: boolean;
@@ -106,6 +127,9 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
     combineAccountHistoryData,
     blockCount,
     fetchBlockCount,
+    fetchInstantBalanceRequest: refreshBalance,
+    fetchInstantPendingBalanceRequest: refreshPendingBalance,
+    fetchAccountTokensRequest: refreshAccountTokens,
     CsvModalOpen,
     handleCsvButtonClick,
     tokens,
@@ -115,6 +139,9 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
 
   const [currentPage, setCurrentPage] = useState(1);
   const [tableRows, setTableRows] = useState<any[]>([]);
+  const [abandonTarget, setAbandonTarget] = useState<AbandonTxTarget | null>(
+    null
+  );
   const [transactionData, setTransationData] = useState<any>([]);
   const [includeRewards, setIncludeRewards] = useState(false);
   const [downloadDisable, setDownloadDisable] = useState(false);
@@ -159,7 +186,11 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
         txns = txns.map((txn) => {
           return {
             ...txn,
-            blockHeight: txn.isPending ? 'Pending' : txn.blockHeight,
+            blockHeight: txn.notInMempool
+              ? 'Not in mempool'
+              : txn.isPending
+              ? 'Pending'
+              : txn.blockHeight,
             blockTime: txn.blockTime
               ? moment.unix(txn.blockTime).format(DATE_FORMAT_CSV)
               : '',
@@ -408,8 +439,32 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
         </Card>
       );
 
+    const hasNotInMempool = tableRows.some((item) => item.notInMempool);
+
+    const handleTxAbandoned = () => {
+      refreshBalance?.();
+      refreshPendingBalance?.();
+      refreshAccountTokens?.();
+      accountHistoryCountRequest({
+        no_rewards: !includeRewards,
+        token: tokenSymbol,
+      });
+      const refreshSource = axios.CancelToken.source();
+      sourceArray.current.push(refreshSource);
+      fetchData(currentPage, refreshSource.token);
+    };
+
     return (
       <>
+        {hasNotInMempool && (
+          <Alert
+            color='warning'
+            className='small mb-3'
+            data-testid='tx-not-in-mempool-alert'
+          >
+            {I18n.t('containers.wallet.walletPage.notInMempoolNotice')}
+          </Alert>
+        )}
         <Card className={`${styles.card} table-responsive-md`}>
           <Table className={styles.table}>
             <tbody>
@@ -417,12 +472,43 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
                 <tr key={`${currentPage}-${id}`}>
                   <td>{getTxnsTypeIcon(item.type)}</td>
                   <td>
-                    <div className='d-flex align-items-center gap-2'>
+                    <div className='d-flex flex-wrap align-items-center gap-2'>
                       <span>{getTxnsType(item.type)}</span>
-                      {item.isPending && (
-                        <Badge color='warning' data-testid='tx-pending-badge'>
-                          {I18n.t('containers.wallet.walletPage.pending')}
-                        </Badge>
+                      {item.notInMempool ? (
+                        <>
+                          <Badge
+                            color='danger'
+                            data-testid='tx-not-in-mempool-badge'
+                          >
+                            {I18n.t(
+                              'containers.wallet.walletPage.notInMempool'
+                            )}
+                          </Badge>
+                          {item.txid && (
+                            <Button
+                              size='sm'
+                              color='outline-danger'
+                              className='py-0 px-2'
+                              data-testid='tx-abandon-btn'
+                              onClick={() =>
+                                setAbandonTarget({
+                                  txid: item.txid,
+                                  amountSummary: (item.amountData || [])
+                                    .map((a) => `${a.amount} ${a.unit}`)
+                                    .join(', '),
+                                })
+                              }
+                            >
+                              {I18n.t('containers.wallet.walletPage.abandonTx')}
+                            </Button>
+                          )}
+                        </>
+                      ) : (
+                        item.isPending && (
+                          <Badge color='warning' data-testid='tx-pending-badge'>
+                            {I18n.t('containers.wallet.walletPage.pending')}
+                          </Badge>
+                        )
                       )}
                     </div>
                     <div className={styles.unit}>{item.blockTime}</div>
@@ -477,6 +563,11 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
           pagesCount={pagesCount}
           handlePageClick={fetchData}
           cancelToken={source?.token}
+        />
+        <AbandonTxModal
+          target={abandonTarget}
+          onClose={() => setAbandonTarget(null)}
+          onAbandoned={handleTxAbandoned}
         />
       </>
     );
@@ -587,6 +678,9 @@ const mapDispatchToProps = {
   accountHistoryCountRequest: ({ no_rewards, token }) =>
     accountHistoryCountRequest({ no_rewards, token }),
   fetchBlockCount: () => fetchBlockCountRequest(),
+  fetchInstantBalanceRequest: () => fetchInstantBalanceRequest(),
+  fetchInstantPendingBalanceRequest: () => fetchInstantPendingBalanceRequest(),
+  fetchAccountTokensRequest: () => fetchAccountTokensRequest(),
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(TransactionTable);
