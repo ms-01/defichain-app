@@ -24,7 +24,6 @@ import {
   createVaultRequest,
   executeVaultActionRequest,
   fetchVaultsRequest,
-  prunePendingVaultActions,
   setVaultScopeFilter,
 } from './reducer';
 import {
@@ -97,6 +96,13 @@ const VaultsPage: React.FC = () => {
   const blockchainBlockCount = useSelector((state: RootState) =>
     Number((state as any)?.blockchain?.blockCount || 0)
   );
+  const latestSyncedBlock = useSelector((state: RootState) =>
+    Number((state as any)?.syncstatus?.latestSyncedBlock || 0)
+  );
+  const effectiveBlockHeight = Math.max(
+    blockchainBlockCount,
+    latestSyncedBlock
+  );
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
@@ -117,16 +123,15 @@ const VaultsPage: React.FC = () => {
   useEffect(() => {
     if (
       hasAnyPendingActions &&
-      blockchainBlockCount > 0 &&
-      blockchainBlockCount > currentBlockHeight
+      effectiveBlockHeight > 0 &&
+      effectiveBlockHeight > currentBlockHeight
     ) {
-      dispatch(prunePendingVaultActions(blockchainBlockCount));
       dispatch(fetchVaultsRequest());
     }
   }, [
     dispatch,
     hasAnyPendingActions,
-    blockchainBlockCount,
+    effectiveBlockHeight,
     currentBlockHeight,
   ]);
 

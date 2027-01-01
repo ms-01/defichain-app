@@ -31,6 +31,7 @@ export interface AccountHistoryRpcClient {
   ) => Promise<string | number>;
   listWalletTransactions?: (count: number, skip: number) => Promise<any[]>;
   getMempoolEntry?: (txId: string) => Promise<any | null>;
+  getCustomTx?: (txId: string) => Promise<any | null>;
   getListreceivedAddress?: (
     minConf?: number,
     allAddresses?: boolean
@@ -345,6 +346,21 @@ const fetchExternalOutgoingSends = async (
   }
 
   const results: any[] = [];
+  const pendingByTxId = new Map<
+    string,
+    {
+      firstOwner: string;
+      firstBlockTime: number;
+      entries: Array<{
+        recipient: string;
+        isOwnRecipient: boolean;
+        rawAmount: unknown;
+        hasPositiveAbsAmount: boolean;
+        vout: unknown;
+        blockTime: number;
+      }>;
+    }
+  >();
   let truncated = false;
   let scanned = 0;
 
@@ -379,9 +395,7 @@ const fetchExternalOutgoingSends = async (
       }
 
       const amountBn = new BigNumber(String(tx.amount ?? 0));
-      if (!amountBn.isFinite() || amountBn.abs().lte(0)) {
-        continue;
-      }
+      const hasPositiveAbsAmount = amountBn.isFinite() && amountBn.abs().gt(0);
 
       const confirmations = Number(tx.confirmations ?? 0);
       if (!Number.isFinite(confirmations) || confirmations < 0) {
@@ -390,31 +404,61 @@ const fetchExternalOutgoingSends = async (
 
       const recipient =
         typeof tx.address === 'string' ? tx.address.trim() : '';
+      const isOwnRecipient = Boolean(
+        recipient && ownedAddressSet.has(recipient)
+      );
+
+      if (confirmations === 0) {
+        const txid = typeof tx.txid === 'string' ? tx.txid.trim() : '';
+        const blockTime = tx.time ?? tx.timereceived ?? tx.blocktime ?? 0;
+        if (!txid) {
+          if (!isOwnRecipient && hasPositiveAbsAmount) {
+            results.push({
+              owner: recipient,
+              blockHeight: 0,
+              blockHash: '',
+              blockTime,
+              type: 'sent',
+              txn: 0,
+              txid: '',
+              vout: tx.vout,
+              confirmations: 0,
+              isPending: true,
+              notInMempool: false,
+              amounts: [formatNegativeDfiAmount(tx.amount)],
+            });
+          }
+          continue;
+        }
+        let group = pendingByTxId.get(txid);
+        if (!group) {
+          group = {
+            firstOwner: recipient,
+            firstBlockTime: blockTime,
+            entries: [],
+          };
+          pendingByTxId.set(txid, group);
+        }
+        group.entries.push({
+          recipient,
+          isOwnRecipient,
+          rawAmount: tx.amount,
+          hasPositiveAbsAmount,
+          vout: tx.vout,
+          blockTime,
+        });
+        continue;
+      }
+
+      if (!hasPositiveAbsAmount) {
+        continue;
+      }
 
       // Confirmed sends to owned addresses are already returned by per-address
       // listaccounthistory; skip them to avoid duplicates. Keep:
       //  1) sends to external addresses,
-      //  2) non-zero addressless burn/fee outputs (e.g. 10 DFI masternode fee),
-      //  3) 0-confirmation pending sends (not yet in listaccounthistory).
-      if (confirmations > 0 && recipient && ownedAddressSet.has(recipient)) {
-        continue;
-      }
-
-      if (confirmations === 0) {
-        results.push({
-          owner: recipient,
-          blockHeight: 0,
-          blockHash: '',
-          blockTime: tx.time ?? tx.timereceived ?? tx.blocktime ?? 0,
-          type: 'sent',
-          txn: 0,
-          txid: tx.txid ?? '',
-          vout: tx.vout,
-          confirmations: 0,
-          isPending: true,
-          notInMempool: false,
-          amounts: [formatNegativeDfiAmount(tx.amount)],
-        });
+      //  2) non-zero addressless burn/fee outputs (e.g. 10 DFI masternode fee).
+      if (isOwnRecipient) {
         continue;
       }
 
@@ -451,6 +495,85 @@ const fetchExternalOutgoingSends = async (
 
     if (scanned >= maxScan) {
       truncated = true;
+    }
+  }
+
+  for (const [txid, group] of pendingByTxId.entries()) {
+    if (shutdownRequested || isCancelled()) {
+      throw createCancelledError();
+    }
+
+    const mayBeCustomTx = group.entries.some(
+      (entry) =>
+        entry.isOwnRecipient ||
+        !entry.recipient ||
+        !entry.hasPositiveAbsAmount
+    );
+
+    let customType = '';
+    if (mayBeCustomTx && typeof rpcClient.getCustomTx === 'function') {
+      try {
+        const customTx = await enqueueHistoryRpc(
+          `getcustomtx.${blockHash}.${txid}`,
+          () => rpcClient.getCustomTx!(txid),
+          isCancelled
+        );
+        if (
+          customTx &&
+          typeof customTx === 'object' &&
+          typeof customTx.type === 'string' &&
+          customTx.type.trim()
+        ) {
+          customType = customTx.type.trim();
+        }
+      } catch (err) {
+        if (isHistoryCancelledError(err)) {
+          throw err;
+        }
+      }
+    }
+
+    if (customType) {
+      // Custom DfTx transactions (PoolSwap, TakeLoan, DepositToVault,
+      // AccountToAccount, etc.) return change to an owned address in
+      // listtransactions. Never display that change as an outgoing DFI send.
+      const externalBurnOrFeeAmounts = group.entries
+        .filter((entry) => !entry.isOwnRecipient && entry.hasPositiveAbsAmount)
+        .map((entry) => formatNegativeDfiAmount(entry.rawAmount));
+      results.push({
+        owner: group.firstOwner,
+        blockHeight: 0,
+        blockHash: '',
+        blockTime: group.firstBlockTime,
+        type: customType,
+        txn: 0,
+        txid,
+        confirmations: 0,
+        isPending: true,
+        notInMempool: false,
+        amounts: externalBurnOrFeeAmounts,
+      });
+      continue;
+    }
+
+    for (const entry of group.entries) {
+      if (entry.isOwnRecipient || !entry.hasPositiveAbsAmount) {
+        continue;
+      }
+      results.push({
+        owner: entry.recipient,
+        blockHeight: 0,
+        blockHash: '',
+        blockTime: entry.blockTime,
+        type: 'sent',
+        txn: 0,
+        txid,
+        vout: entry.vout,
+        confirmations: 0,
+        isPending: true,
+        notInMempool: false,
+        amounts: [formatNegativeDfiAmount(entry.rawAmount)],
+      });
     }
   }
 

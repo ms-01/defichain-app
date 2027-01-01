@@ -715,7 +715,7 @@
         "continue": "continue",
         "pleaseVerifyAmount": "Please verify amount",
         "completeMint": "Complete mint",
-        "transactionSuccessMsg": "Transaction successful. Your token balance will update once the transaction has been confirmed by DeFiChain.",
+        "transactionSuccessMsg": "Transaction submitted. Your token balance will update once the transaction has been confirmed by DeFiChain.",
         "backToToken": "Back to tokens"
       },
       "transfersList": {
@@ -1114,7 +1114,8 @@
         "pleaseVerifyAmount": "Please verify the amount and recipient",
         "completeSend": "Complete send",
         "sendFailed": "Error occurred while sending amount",
-        "transactionSuccessMsg": "Transaction successful. Your wallet balance will update once the transaction has been confirmed by DeFiChain.",
+        "transactionSuccessMsg": "Transaction submitted. Your wallet balance will update once the transaction has been confirmed by DeFiChain.",
+        "transactionSavedNotSentMsg": "Saved, but not sent. The transaction is not in the mempool (for example because walletbroadcast=0 is set). It will be broadcast automatically once walletbroadcast=0 is removed — do not enter the payment twice.",
         "backToWallet": "Back to wallet",
         "dfiAddress": "DFI address",
         "pleaseTransferFunds": "Please transfer some DFIs to your account",
@@ -1245,7 +1246,7 @@
         "mainForm": "UTXO DFI is the main form DFI and is used for core cryptocurrency purposes like send, receive and fees. Token DFI are used for DeFi functions such as swaps and liquidity mining.",
         "dfiBalance": "Your DFI balance includes both UTXO and Token form.",
         "notInMempool": "Not confirmed, not in mempool",
-        "notInMempoolNotice": "One or more unconfirmed transactions are no longer in the mempool (for example after a chain reset). Their inputs, including change, are excluded from your available balance until you abandon them. No funds are lost.",
+        "notInMempoolNotice": "Some of your payments were never confirmed, for example because of the chain reset. As long as they are listed here, your balance looks too low. Your DFI are not lost. Click Abandon to release a payment. If you still want to make it, send it again after that.",
         "abandonTx": "Abandon",
         "abandonTxModalTitle": "Abandon unconfirmed transaction",
         "abandonTxModalWarning": "Abandoning marks this unconfirmed transaction as cancelled in your local wallet and immediately restores its locked inputs (including change) to your available balance. Only abandon transactions that are not in the mempool and will not be confirmed (such as payments from a previous chain after a reset).",

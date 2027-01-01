@@ -35,7 +35,8 @@ export const initialState: VaultsState = {
 
 const prunePendingActionsMap = (
   pendingActions: Record<string, PendingVaultAction[]>,
-  blockHeight: number
+  blockHeight: number,
+  activeMempoolTxIds?: ReadonlySet<string>
 ): Record<string, PendingVaultAction[]> => {
   if (!Number.isFinite(blockHeight) || blockHeight <= 0) {
     return pendingActions;
@@ -43,7 +44,9 @@ const prunePendingActionsMap = (
   const next: Record<string, PendingVaultAction[]> = {};
   for (const [vaultId, actions] of Object.entries(pendingActions)) {
     const remaining = actions.filter(
-      (entry) => entry.blockHeight >= blockHeight
+      (entry) =>
+        (activeMempoolTxIds && activeMempoolTxIds.has(entry.txId)) ||
+        entry.blockHeight >= blockHeight
     );
     if (remaining.length > 0) {
       next[vaultId] = remaining;
@@ -75,9 +78,15 @@ const vaultsSlice = createSlice({
         if (action.payload.currentBlockHeight > state.currentBlockHeight) {
           state.currentBlockHeight = action.payload.currentBlockHeight;
         }
+        const activeMempoolSet = Array.isArray(
+          action.payload.activeMempoolTxIds
+        )
+          ? new Set(action.payload.activeMempoolTxIds)
+          : undefined;
         state.pendingActions = prunePendingActionsMap(
           state.pendingActions,
-          state.currentBlockHeight
+          state.currentBlockHeight,
+          activeMempoolSet
         );
       }
       state.networkVaultCount =

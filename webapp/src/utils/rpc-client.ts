@@ -63,6 +63,7 @@ export const WALLET_CACHE_PREFIXES = [
   'rpc.getListAccountHistory.',
   'rpc.accountHistoryCount.',
   'rpc.getMempoolEntry.',
+  'rpc.getCustomTx.',
   'history.externalOutgoingSends.',
 ];
 
@@ -552,6 +553,39 @@ export default class RpcClient {
         return null;
       }
       throw err;
+    }
+  };
+
+  getCustomTx = async (txId: string): Promise<any | null> => {
+    const trimmed = (txId || '').trim();
+    if (!trimmed) {
+      return null;
+    }
+    const bestBlockHash = await this.getBestBlockHash();
+    const cacheKey = `rpc.getCustomTx.${bestBlockHash}.${trimmed}`;
+    const cached = lruCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+    try {
+      const { data } = await this.call('/', methodNames.GET_CUSTOM_TX, [
+        trimmed,
+      ]);
+      const result = data?.result;
+      if (
+        result &&
+        typeof result === 'object' &&
+        typeof result.type === 'string' &&
+        result.type.trim()
+      ) {
+        lruCache.put(cacheKey, result);
+        return result;
+      }
+      lruCache.put(cacheKey, null);
+      return null;
+    } catch {
+      lruCache.put(cacheKey, null);
+      return null;
     }
   };
 
