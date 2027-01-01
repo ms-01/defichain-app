@@ -79,6 +79,7 @@ export interface VaultsBootstrapData {
   walletAddresses: string[];
   tokenBalances: Record<string, string>;
   currentBlockHeight?: number;
+  activeMempoolTxIds?: string[];
   networkVaultCount?: number;
   networkCollateralValue?: number;
   networkLoanValue?: number;

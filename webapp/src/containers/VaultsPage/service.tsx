@@ -472,6 +472,53 @@ export const handleFetchVaultsData = async (
   };
 };
 
+export const handleGetCurrentBlockHeight = async (
+  rpcClient: RpcClient = new RpcClient()
+): Promise<number> => {
+  if (typeof rpcClient.getLatestSyncedBlock !== 'function') {
+    return 0;
+  }
+  try {
+    const height = await rpcClient.getLatestSyncedBlock();
+    return typeof height === 'number' && Number.isFinite(height) && height > 0
+      ? height
+      : 0;
+  } catch {
+    return 0;
+  }
+};
+
+export const handleGetPendingMempoolTxIds = async (
+  txIds: string[],
+  rpcClient: RpcClient = new RpcClient()
+): Promise<string[]> => {
+  const uniqueTxIds = Array.from(
+    new Set(
+      (txIds || [])
+        .map((id) => (typeof id === 'string' ? id.trim() : ''))
+        .filter(Boolean)
+    )
+  );
+  if (
+    uniqueTxIds.length === 0 ||
+    typeof rpcClient.getMempoolEntry !== 'function'
+  ) {
+    return [];
+  }
+  const active: string[] = [];
+  for (const txId of uniqueTxIds) {
+    try {
+      const entry = await rpcClient.getMempoolEntry(txId);
+      if (entry !== null) {
+        active.push(txId);
+      }
+    } catch {
+      // Non-fatal: fall back to block-height pruning for this txId
+    }
+  }
+  return active;
+};
+
 export const handleCreateVault = async (
   payload: CreateVaultPayload,
   rpcClient: RpcClient = new RpcClient()

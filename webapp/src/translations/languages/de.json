@@ -715,7 +715,7 @@
         "continue": "Weiter",
         "pleaseVerifyAmount": "Bitte überprüfe den Betrag",
         "completeMint": "Erstellung abschließen",
-        "transactionSuccessMsg": "Die Transaktion war erfolgreich. Dein Token-Saldo wird aktualisiert, sobald die Transaktion von der DeFiChain bestätigt wurde.",
+        "transactionSuccessMsg": "Transaktion eingereicht. Dein Token-Saldo wird aktualisiert, sobald die Transaktion von der DeFiChain bestätigt wurde.",
         "backToToken": "Zurück zum Token"
       },
       "transfersList": {
@@ -1114,7 +1114,8 @@
         "pleaseVerifyAmount": "Bitte überprüfe den Betrag und Empfänger",
         "completeSend": "Senden abschließen",
         "sendFailed": "Beim Senden des Betrags ist ein Fehler aufgetreten",
-        "transactionSuccessMsg": "Die Transaktion war erfolgreich. Dein Wallet-Guthaben wird aktualisiert, sobald die Transaktion durch die DeFiChain bestätigt ist.",
+        "transactionSuccessMsg": "Transaktion eingereicht. Dein Wallet-Guthaben wird aktualisiert, sobald die Transaktion durch die DeFiChain bestätigt ist.",
+        "transactionSavedNotSentMsg": "Gespeichert, aber nicht gesendet. Die Transaktion befindet sich nicht im Mempool (z. B. weil walletbroadcast=0 gesetzt ist). Sie wird automatisch gesendet, sobald walletbroadcast=0 entfernt wird — gib die Zahlung nicht doppelt ein.",
         "backToWallet": "Zurück zur Wallet",
         "dfiAddress": "DFI-Adresse",
         "pleaseTransferFunds": "Bitte überweise einige DFI auf dein Konto",
@@ -1245,7 +1246,7 @@
         "mainForm": "UTXO DFI ist die Hauptform von DFI und wird für die Kernaufgaben der Kryptowährung wie das Senden, das Empfangen oder Gebühren, benutzt. Token-DFI werden für DeFi-Funktionen, wie Tauschgeschäfte und Liquiditätsmining verwendet.",
         "dfiBalance": "Dein angezeigtes DFI Guthaben umfasst beides, DFI in UTXO- und in Token-Form.",
         "notInMempool": "Nicht bestätigt, nicht im Mempool",
-        "notInMempoolNotice": "Mindestens eine unbestätigte Transaktion befindet sich nicht mehr im Mempool (z. B. nach einem Chain-Reset). Die zugehörigen Inputs inklusive Wechselgeld werden vom verfügbaren Guthaben abgezogen, bis die Transaktion verworfen wird. Es gehen keine DFI verloren.",
+        "notInMempoolNotice": "Einige deiner Zahlungen wurden nie bestätigt, zum Beispiel wegen des Chain-Resets. Solange sie hier aufgeführt sind, erscheint dein Guthaben zu niedrig. Deine DFI sind nicht verloren. Klicke auf „Verwerfen“, um eine Zahlung freizugeben. Wenn du sie weiterhin ausführen möchtest, sende sie danach erneut.",
         "abandonTx": "Verwerfen",
         "abandonTxModalTitle": "Unbestätigte Transaktion verwerfen",
         "abandonTxModalWarning": "Durch das Verwerfen wird diese unbestätigte Transaktion lokal im Wallet als abgebrochen markiert und die gesperrten Inputs (inkl. Wechselgeld) werden sofort wieder dem verfügbaren Guthaben gutgeschrieben. Verwerfen Sie nur Transaktionen, die sich nicht im Mempool befinden und nicht mehr bestätigt werden (z. B. Zahlungen von einer alten Chain nach einem Reset).",

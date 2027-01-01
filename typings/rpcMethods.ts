@@ -103,6 +103,7 @@ export const GET_NETWORK_INFO = 'getnetworkinfo';
 export const GET_NET_TOTALS = 'getnettotals';
 export const GET_MEMPOOL_INFO = 'getmempoolinfo';
 export const GET_MEMPOOL_ENTRY = 'getmempoolentry';
+export const GET_CUSTOM_TX = 'getcustomtx';
 export const ABANDON_TRANSACTION = 'abandontransaction';
 export const GET_BLOCK_HEADER = 'getblockheader';
 export const LIST_GOV_PROPOSALS = 'listgovproposals';

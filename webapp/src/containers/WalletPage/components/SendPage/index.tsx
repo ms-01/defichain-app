@@ -10,6 +10,7 @@ import {
   MdCheckCircle,
   MdErrorOutline,
   MdContacts,
+  MdWarning,
 } from 'react-icons/md';
 import { NavLink } from 'react-router-dom';
 import UIfx from 'uifx';
@@ -29,6 +30,7 @@ import {
   getWalletPathAddress,
   handleFallbackSendToken,
   handleFetchRegularDFI,
+  isTransactionInMempool,
   sendToAddress,
   sendTokensToAddress,
 } from '../../service';
@@ -98,6 +100,7 @@ interface SendPageState {
   errMessage: string;
   regularDFI: BigNumber;
   txHash: string;
+  isSavedNotSent: boolean;
   isSendLPConfirmed: boolean;
   estimatedFee: BigNumber | null;
   isEstimatingFee: boolean;
@@ -108,6 +111,7 @@ interface SendPageState {
 //* TODO Convert to React Hooks
 class SendPage extends Component<SendPageProps, SendPageState> {
   waitToSendInterval;
+  isUnmounted = false;
   feeEstimateRequestId = 0;
   addressValidationRequestId = 0;
   urlParams = new URLSearchParams(this.props.location.search);
@@ -138,6 +142,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     errMessage: '',
     regularDFI: new BigNumber(0),
     txHash: '',
+    isSavedNotSent: false,
     isSendLPConfirmed: false,
     estimatedFee: null,
     isEstimatingFee: false,
@@ -159,6 +164,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
   }
 
   componentWillUnmount() {
+    this.isUnmounted = true;
     this.feeEstimateRequestId += 1;
     this.addressValidationRequestId += 1;
     clearInterval(this.waitToSendInterval);
@@ -277,16 +283,25 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     log.error(err);
   };
 
-  handleSuccess = (txHash) => {
+  handleSuccess = async (txHash) => {
     invalidateWalletCaches();
     this.props.fetchInstantBalanceRequest?.();
     this.props.fetchInstantPendingBalanceRequest?.();
     this.props.fetchAccountTokensRequest?.();
     this.props.fetchSendDataRequest?.();
+    let isSavedNotSent = false;
+    if (!this.isSPV && typeof txHash === 'string' && txHash.trim()) {
+      const inMempool = await isTransactionInMempool(txHash);
+      isSavedNotSent = inMempool === false;
+    }
+    if (this.isUnmounted) {
+      return;
+    }
     this.setState({
       sendStep: 'success',
       showBackdrop: 'show-backdrop',
       txHash,
+      isSavedNotSent,
     });
   };
 
@@ -302,6 +317,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
     this.setState({
       sendStep: 'loading',
       showBackdrop: '',
+      isSavedNotSent: false,
     });
   };
 
@@ -314,6 +330,7 @@ class SendPage extends Component<SendPageProps, SendPageState> {
       estimatedFee: null,
       isEstimatingFee: false,
       subtractFeeFromAmount: false,
+      isSavedNotSent: false,
     });
     clearInterval(this.waitToSendInterval);
   };
@@ -881,10 +898,28 @@ class SendPage extends Component<SendPageProps, SendPageState> {
           >
             <div className='footer-sheet'>
               <div className='text-center'>
-                <MdCheckCircle className='footer-sheet-icon' />
-                <p>
-                  {I18n.t('containers.wallet.sendPage.transactionSuccessMsg')}
-                </p>
+                {this.state.isSavedNotSent ? (
+                  <>
+                    <MdWarning
+                      className='footer-sheet-icon text-warning'
+                      data-testid='send-saved-not-sent-icon'
+                    />
+                    <p data-testid='send-saved-not-sent-msg'>
+                      {I18n.t(
+                        'containers.wallet.sendPage.transactionSavedNotSentMsg'
+                      )}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <MdCheckCircle className='footer-sheet-icon' />
+                    <p data-testid='send-submitted-msg'>
+                      {I18n.t(
+                        'containers.wallet.sendPage.transactionSuccessMsg'
+                      )}
+                    </p>
+                  </>
+                )}
                 <div>
                   <b>{I18n.t('containers.wallet.sendPage.txHash')}</b> : &nbsp;
                   <span>{this.state.txHash}</span>

@@ -1345,3 +1345,25 @@ export const convertAccountToUtxos = async (
   log.info(`accountToUtxos tx id=${txId}`);
   return txId;
 };
+
+/**
+ * Checks whether a freshly submitted transaction is present in the local node's
+ * mempool. Returns `true` if in mempool, `false` if absent (for example when
+ * `walletbroadcast=0` is configured), or `null` if mempool status could not be
+ * queried.
+ */
+export const isTransactionInMempool = async (
+  txId: string,
+  rpcClient: RpcClient = new RpcClient()
+): Promise<boolean | null> => {
+  const trimmed = (txId || '').trim();
+  if (!trimmed) {
+    return null;
+  }
+  try {
+    const entry = await rpcClient.getMempoolEntry(trimmed);
+    return entry !== null;
+  } catch {
+    return null;
+  }
+};

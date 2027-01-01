@@ -15,10 +15,12 @@ import {
   handleCreateVault,
   handleExecuteVaultAction,
   handleFetchVaultsData,
+  handleGetCurrentBlockHeight,
+  handleGetPendingMempoolTxIds,
 } from '../service';
 
 describe('VaultsPage sagas', () => {
-  it('fetchVaults dispatches success with bootstrap data', () => {
+  it('fetchVaults dispatches success with bootstrap data when no actions are pending', () => {
     const gen = fetchVaults();
     expect(gen.next().value).toEqual(call(handleFetchVaultsData));
 
@@ -30,7 +32,35 @@ describe('VaultsPage sagas', () => {
       walletAddresses: [],
       tokenBalances: {},
     };
-    expect(gen.next(payload).value).toEqual(put(fetchVaultsSuccess(payload)));
+    const selectPending: any = gen.next(payload).value;
+    expect(selectPending?.type).toBe('SELECT');
+    expect(gen.next({}).value).toEqual(put(fetchVaultsSuccess(payload)));
+    expect(gen.next().done).toBe(true);
+  });
+
+  it('fetchVaults checks mempool for tracked pending vault actions', () => {
+    const gen = fetchVaults();
+    expect(gen.next().value).toEqual(call(handleFetchVaultsData));
+
+    const payload = {
+      vaults: [],
+      loanSchemes: [],
+      collateralTokens: [],
+      loanTokens: [],
+      walletAddresses: [],
+      tokenBalances: {},
+      currentBlockHeight: 1052,
+    };
+    const selectPending: any = gen.next(payload).value;
+    expect(selectPending?.type).toBe('SELECT');
+    expect(
+      gen.next({
+        v1: [{ vaultId: 'v1', kind: 'takeLoan', txId: 'txLoan99', blockHeight: 1050, createdAt: 1 }],
+      }).value
+    ).toEqual(call(handleGetPendingMempoolTxIds, ['txLoan99']));
+    expect(gen.next(['txLoan99']).value).toEqual(
+      put(fetchVaultsSuccess({ ...payload, activeMempoolTxIds: ['txLoan99'] }))
+    );
     expect(gen.next().done).toBe(true);
   });
 
@@ -67,7 +97,7 @@ describe('VaultsPage sagas', () => {
     expect(gen.next().done).toBe(true);
   });
 
-  it('executeVaultAction records pending action, dispatches txid and triggers vaults refresh', () => {
+  it('executeVaultAction queries live block height, records pending action, dispatches txid and triggers vaults refresh', () => {
     const action = executeVaultActionRequest({
       kind: 'takeLoan',
       vaultId: 'v1',
@@ -75,7 +105,8 @@ describe('VaultsPage sagas', () => {
       amount: '100',
     });
     const gen = executeVaultAction(action);
-    expect(gen.next().value).toEqual(
+    expect(gen.next().value).toEqual(call(handleGetCurrentBlockHeight));
+    expect(gen.next(1052).value).toEqual(
       call(handleExecuteVaultAction, action.payload)
     );
     const selectEffect: any = gen.next('txLoan99').value;
@@ -91,9 +122,33 @@ describe('VaultsPage sagas', () => {
       symbol: 'DUSD',
       amount: '100',
       txId: 'txLoan99',
-      blockHeight: 1050,
+      blockHeight: 1052,
     });
     expect(gen.next().value).toEqual(put(vaultActionSuccess('txLoan99')));
+    expect(gen.next().value).toEqual(put(fetchVaultsRequest()));
+    expect(gen.next().done).toBe(true);
+  });
+
+  it('executeVaultAction falls back to store height when live block height is unavailable', () => {
+    const action = executeVaultActionRequest({
+      kind: 'takeLoan',
+      vaultId: 'v1',
+      symbol: 'DUSD',
+      amount: '10',
+    });
+    const gen = executeVaultAction(action);
+    expect(gen.next().value).toEqual(call(handleGetCurrentBlockHeight));
+    expect(gen.next(0).value).toEqual(
+      call(handleExecuteVaultAction, action.payload)
+    );
+    const selectEffect: any = gen.next('txLoanFallback').value;
+    expect(selectEffect?.type).toBe('SELECT');
+    const pendingEffect: any = gen.next(1055).value;
+    expect(pendingEffect?.payload?.action?.payload).toMatchObject({
+      txId: 'txLoanFallback',
+      blockHeight: 1055,
+    });
+    expect(gen.next().value).toEqual(put(vaultActionSuccess('txLoanFallback')));
     expect(gen.next().value).toEqual(put(fetchVaultsRequest()));
     expect(gen.next().done).toBe(true);
   });
@@ -105,7 +160,10 @@ describe('VaultsPage sagas', () => {
       address: 'dOwner1',
     });
     const gen = executeVaultAction(action);
-    gen.next();
+    expect(gen.next().value).toEqual(call(handleGetCurrentBlockHeight));
+    expect(gen.next(1052).value).toEqual(
+      call(handleExecuteVaultAction, action.payload)
+    );
     expect(gen.throw(new Error('Vault has active loans')).value).toEqual(
       put(vaultActionFailure('Vault has active loans'))
     );

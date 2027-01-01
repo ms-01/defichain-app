@@ -155,7 +155,14 @@ export function* fetchWalletTokenTransactionsList(action) {
         : 0;
 
     const parsedData = data.map((d) => {
-      const amounts = Array.isArray(d.amounts) ? d.amounts : [d.amounts];
+      const amounts = Array.isArray(d.amounts)
+        ? d.amounts.filter(
+            (amount) =>
+              typeof amount === 'string' && amount.includes(AMOUNT_SEPARATOR)
+          )
+        : typeof d.amounts === 'string' && d.amounts.includes(AMOUNT_SEPARATOR)
+        ? [d.amounts]
+        : [];
       return {
         owner: d.owner,
         blockHeight: d.blockHeight,

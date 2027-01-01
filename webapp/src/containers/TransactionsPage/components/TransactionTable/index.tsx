@@ -514,23 +514,27 @@ const TransactionTable: React.FunctionComponent<TransactionProps> = (
                     <div className={styles.unit}>{item.blockTime}</div>
                   </td>
                   <td>
-                    {item.amountData.map((amountD, amountId) => (
-                      <div
-                        key={`${amountD.unit}-${amountId}`}
-                        className={
-                          item.type === REWARD_CATEGORY_LABEL ||
-                          item.type === RECIEVEE_CATEGORY_LABEL ||
-                          item.type === REWARDS_CATEGORY_LABEL ||
-                          new BigNumber(amountD.amount).gt(0)
-                            ? `${styles.colorGreen} ${styles.amount}`
-                            : styles.amount
-                        }
-                      >
-                        {amountD.amount}
-                        &nbsp;
-                        <span className={styles.unit}>{amountD.unit}</span>
-                      </div>
-                    ))}
+                    {item.amountData.length > 0 ? (
+                      item.amountData.map((amountD, amountId) => (
+                        <div
+                          key={`${amountD.unit}-${amountId}`}
+                          className={
+                            item.type === REWARD_CATEGORY_LABEL ||
+                            item.type === RECIEVEE_CATEGORY_LABEL ||
+                            item.type === REWARDS_CATEGORY_LABEL ||
+                            new BigNumber(amountD.amount).gt(0)
+                              ? `${styles.colorGreen} ${styles.amount}`
+                              : styles.amount
+                          }
+                        >
+                          {amountD.amount}
+                          &nbsp;
+                          <span className={styles.unit}>{amountD.unit}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className={styles.unit}>—</div>
+                    )}
                   </td>
                   {item.txid ? (
                     <td>
